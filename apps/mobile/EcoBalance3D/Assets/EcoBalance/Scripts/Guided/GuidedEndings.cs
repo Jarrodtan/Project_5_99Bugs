@@ -30,7 +30,7 @@ public static class GuidedEndings
         new Ending {
             id = "END03", title = "Predator-Free Highlands",
             description = "Blue Sheep still graze in the highlands, but no Snow Leopards remain. The herd no longer faces Snow Leopard hunting, yet it still depends on enough vegetation and water to survive.",
-            meaning = "At least one Blue Sheep survives while the Snow Leopard population is zero. Predation pressure from Snow Leopards has disappeared, but grazing pressure and other survival needs continue. This outcome can occur even if Milo survives his story.",
+            meaning = "At least one Blue Sheep survives while the Snow Leopard population is zero. Predation pressure from Snow Leopards has disappeared, but grazing pressure and other survival needs continue. This outcome can occur even if Miloy survives his story.",
             takeaway = "Removing predators changes the food web; prey survival still depends on available resources.",
             card = "The herd lives on, but the hunters are gone.",
             sky = new Color32(0xF6, 0xC9, 0x7A, 0xFF), hills = new Color32(0x7C, 0x9A, 0x6A, 0xFF), ground = new Color32(0xB9, 0xC4, 0x6A, 0xFF) },
@@ -43,7 +43,7 @@ public static class GuidedEndings
             sky = new Color32(0xB8, 0xC6, 0xD8, 0xFF), hills = new Color32(0x7E, 0x8C, 0x9C, 0xFF), ground = new Color32(0xC9, 0xB8, 0x8E, 0xFF) },
         new Ending {
             id = "END01", title = "Thriving Highlands",
-            description = "Blue Sheep and Snow Leopards are still living in the highlands, and enough vegetation remains to support grazing. Milo's herd and Snowy's family are part of a food web that has continued through the changing seasons.",
+            description = "Blue Sheep and Snow Leopards are still living in the highlands, and enough vegetation remains to support grazing. Miloy's herd and Snowy's family are part of a food web that has continued through the changing seasons.",
             meaning = "At the evaluation point, at least five Blue Sheep and one Snow Leopard remain, with vegetation at 50% or higher. Grazing resources and predator–prey relationships remain present, although individual animals may have died and future survival is not guaranteed.",
             takeaway = "Plants support herbivores, and herbivores support predators. Protecting one part of the food web can affect the others.",
             card = "Plants, prey and predators all made it!",
