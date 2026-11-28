@@ -63,7 +63,7 @@ public static class GuidedAchievements
             objective = "Ecosystem balance",
             steps = new[] {
                 new Step(DayDone(3), "Watch the grass, the herd and the hunters until the end of Day 3"),
-                new Step(BalanceQuestion, "Answer: how does one species affect another?"),
+                new Step(BalanceQuestion, "Decide how your family shares the valley"),
             } },
     };
 

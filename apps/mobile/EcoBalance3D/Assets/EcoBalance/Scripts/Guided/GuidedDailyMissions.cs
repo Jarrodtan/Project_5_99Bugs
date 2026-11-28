@@ -289,44 +289,37 @@ public partial class GuidedChallenge
         // 28 Nov: no voice here: Shumin's VO script has no badge / mission-complete line (the card shows the text).
     }
 
-    // Ecosystem Guardian: "identify how one species affects another".
-    static readonly (string label, bool right)[] BalanceAnswers =
-    {
-        ("The herd would grow and eat much more grass", true),
-        ("Nothing would change in the highlands", false),
-        ("The Blue Sheep would start hunting", false),
-    };
-
+    // Ecosystem Guardian (Shumin's doc, Badges and Achievement): "Players must consider how their family's needs affect
+    // other animals and the wider ecosystem." 29 Nov: a decision on her event card like Missions 1 and 2, not a
+    // right / wrong quiz on a code-built card; each feedback says how the choice reaches another species.
     void ShowBalanceQuestion()
     {
-        catchesByDay.TryGetValue(3, out int caught);
-        string today = caught > 0 ? $"Today the Snow Leopards caught {caught} Blue Sheep, and the herd kept eating grass.\n\n" : "Today the herd kept eating grass while the Snow Leopards watched.\n\n";
-        var answers = new (string, UnityEngine.Events.UnityAction)[BalanceAnswers.Length];
-        for (int i = 0; i < BalanceAnswers.Length; i++)
+        string name = FocalName;
+        Choice[] choices;
+        string text;
+        if (SnowyStory)
         {
-            bool right = BalanceAnswers[i].right;
-            int index = i;
-            answers[i] = (BalanceAnswers[i].label, () => AnswerBalance(right, index));
+            text = $"{name}'s family has caught enough food for now. Snow Leopards hunt Blue Sheep, and Blue Sheep eat grass. How should the family share the valley?";
+            choices = new[] {
+                new Choice { label = "Rest and let the herd recover", feedback = "The Snow Leopards hunt less today, so more Blue Sheep survive. Watch: more sheep means more grass is eaten.",
+                             apply = () => { GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, -0.15f, 1); GuidedEffects.Add(GuidedEffects.Kind.LeopardHunger, 0.85f, 1); } },
+                new Choice { label = "Keep hunting while it is easy", feedback = "The Snow Leopards catch prey more often today. Watch: fewer sheep means the grass can grow back.",
+                             apply = () => GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, 0.15f, 1) },
+                new Choice { label = "Let nature take its course", feedback = "The family and the herd are on their own today. Watch how the leopards, sheep and grass change together.", apply = () => { } } };
         }
-        OpenMissionCard("MISSION 3 · KEEP THE BALANCE", "How does one species affect another?",
-            today + "Snow Leopards hunt Blue Sheep, and Blue Sheep eat grass. If all the Snow Leopards disappeared, what would most likely happen?",
-            null, answers);
-    }
-
-    void AnswerBalance(bool right, int index)
-    {
-        if (!right)
+        else
         {
-            missionBody.text = "Not quite! Think about who eats the grass, and who eats the Blue Sheep. Try another answer.";
-            if (index < missionButtons.Length) EndingCelebration.Wiggle((RectTransform)missionButtons[index].transform);
-            return;
+            text = $"{name}'s herd has found a meadow, but the grass is getting short. Blue Sheep eat grass, and Snow Leopards hunt Blue Sheep. What should the herd do?";
+            choices = new[] {
+                new Choice { label = "Move on and let the meadow regrow", feedback = "The Blue Sheep graze more gently today, so the grass grows back faster. Watch: more grass keeps the herd strong.",
+                             apply = () => { GuidedEffects.Add(GuidedEffects.Kind.Graze, 0.75f, 1); GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, 1.25f, 1); } },
+                new Choice { label = "Eat as much as they can", feedback = "The Blue Sheep get hungry more slowly today, but the meadow is eaten faster. Watch what happens to the grass.",
+                             apply = () => { GuidedEffects.Add(GuidedEffects.Kind.SheepHunger, 0.75f, 1); GuidedEffects.Add(GuidedEffects.Kind.Graze, 1.25f, 1); } },
+                new Choice { label = "Let nature take its course", feedback = "The herd, the hunters and the grass are on their own today. Watch how they change together.", apply = () => { } } };
         }
-        resolved.Add(GuidedAchievements.BalanceQuestion);
-        missionTitle.text = "That's right!";
-        missionBody.text = "Without Snow Leopards, more Blue Sheep survive, and more sheep eat more grass. Each species in the food web affects the others.";
-        EndingCelebration.Burst(missionPanel.transform, 50);
-        // Continue goes straight on to the Ecosystem Guardian badge card.
-        SetMissionButtons(new (string, UnityEngine.Events.UnityAction)[] { ("Continue", () => { CloseMissionCard(); UpdateMissionCards(); }) });
+        Show(new GuidedEvent {
+            id = GuidedAchievements.BalanceQuestion, title = "Mission 3: Keep the Balance",
+            text = text, eligible = () => true, choices = choices });
     }
 
     // ---------- UI ----------
