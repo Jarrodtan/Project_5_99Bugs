@@ -71,48 +71,34 @@ public class GuidedStoryPlayTests
         Shot("12_mission_tracker");
 
         // Run on; answer whatever comes (GE events, chapter cards, Mission 2, the Day 3 question) until 3 badges.
-        bool askedWrong = false, sawBadgeCard = false;
+        bool sawQuestion = false, sawBadgeCard = false;
         float end = Time.realtimeSinceStartup + 240f;
         while (GuidedAchievements.UnlockedCount < 3 && Time.realtimeSinceStartup < end)
         {
             if ((bool)Field(challenge, "missionCardOpen"))
             {
-                var title = Text("Mission", "Text", 1);
-                if (title.Contains("How does one species"))
-                {
-                    if (!askedWrong)
-                    {
-                        yield return Wait(0.6f);   // the card pops in
-                        Shot("14_question");
-                        AnyButton("Answer 2").onClick.Invoke();
-                        StringAssert.Contains("Not quite", MissionBody(challenge), "a wrong answer gets a hint, never a fail");
-                        yield return Wait(0.2f);
-                        Shot("15_question_hint");
-                        askedWrong = true;
-                        yield return null;
-                    }
-                    AnyButton("Answer 1").onClick.Invoke();
-                    yield return null;
-                    StringAssert.Contains("Each species in the food web", MissionBody(challenge));
-                }
-                else
-                {
-                    if (!sawBadgeCard) { yield return Wait(0.6f); Shot("13_badge_card"); sawBadgeCard = true; }
-                    StringAssert.Contains("MISSION", Text("Mission", "Text", 0));
-                }
+                if (!sawBadgeCard) { yield return Wait(0.6f); Shot("13_badge_card"); sawBadgeCard = true; }
+                StringAssert.Contains("MISSION", Text("Mission", "Text", 0));
                 AnyButton("Answer 1").onClick.Invoke();   // Continue / Yay! Continue
                 yield return null;
                 continue;
             }
             if (FinishEventMission(challenge)) { yield return null; continue; }   // BS/SL find-and-tap missions (taps need screen positions)
-            if ((bool)Field(challenge, "showing")) { yield return AnswerEventCard(); continue; }
+            if ((bool)Field(challenge, "showing"))
+            {
+                // 29 Nov: Mission 3 is a family decision on Shu Min's event card, like Missions 1 and 2 (her design).
+                if (!sawQuestion && ShownEventTitle().Contains("Mission 3")) { yield return Wait(0.6f); Shot("14_mission3_decision"); sawQuestion = true; }
+                yield return AnswerEventCard();
+                continue;
+            }
             if ((bool)Field(challenge, "chapterOpen")) { TapChapterContinue(); yield return null; continue; }
             if (Mascot.Showing) Mascot.Hide();
             if (!speed.IsRunning && !GuidedChallenge.PopupOpen) speed.Play();
             yield return null;
         }
         Assert.AreEqual(3, GuidedAchievements.UnlockedCount, "all three daily missions unlock their badges");
-        Assert.IsTrue(askedWrong, "the Day 3 question was asked");
+        Assert.IsTrue(sawQuestion, "Mission 3 was shown on Shu Min's event card");
+        Assert.IsTrue(resolved.Contains(GuidedAchievements.BalanceQuestion), "Mission 3's decision was made");
         Assert.IsTrue(resolved.Contains(GuidedAchievements.SafetyDecision), "Mission 2's survival decision was made");
 
         // Shumin's event missions (BS01, BS02, BS03-F): screenshot the card, the find-and-tap tracker and the
