@@ -36,16 +36,18 @@ public class DayNightLighting : MonoBehaviour
         var time = Mathf.Clamp01(_provider.TimeOfDay01);
         var sunAngle = (time - config.dialZeroTimeOfDay) * 360f;
 
-        // One smooth 0..1 "night" value (0 = day, 1 = night) that every part below uses, so dusk and
-        // dawn FADE over nightFadeSeconds instead of switching in one frame (holiday feedback: it flashed).
-        _night = Mathf.MoveTowards(_night, _provider.IsDaytime ? 0f : 1f, Time.unscaledDeltaTime / nightFadeSeconds);
+        // One 0..1 "night" value (0 = day, 1 = night) that every part below uses. It follows the CLOCK:
+        // through the evening it slowly moves to the night look, so by sunset it is already night lighting,
+        // and after sunrise it slowly returns to day (holiday feedback: dusk should ease into night, not switch).
+        _night = Mathf.MoveTowards(_night, NightFromClock(time * 24f), Time.unscaledDeltaTime / nightFadeSeconds);
         float n = Mathf.SmoothStep(0f, 1f, _night);
 
         if (directionalLight != null)
         {
             // Day light = the sun; night light = a moon half a circle round, shining down (the sun is under the
             // ground at night and lit nothing). The light swaps direction only at the dimmest middle of the fade.
-            float lightAngle = n < 0.5f ? sunAngle : sunAngle + 180f;
+            // By sunset the light is already the soft night light, so the swap from sun to moon is not visible.
+            float lightAngle = _provider.IsDaytime ? sunAngle : sunAngle + 180f;
             directionalLight.transform.rotation = Quaternion.Euler(lightAngle, config.lightYawDegrees, 0f);
 
             var dayColour = config.sunColorOverDay.Evaluate(time);
@@ -54,7 +56,6 @@ public class DayNightLighting : MonoBehaviour
             float dayI = baseI;
             float nightI = Mathf.Max(baseI * config.moonIntensity, nightMinimum);   // M3 feedback: night never pitch black
             float intensity = Mathf.Lerp(dayI, nightI, n);
-            intensity *= Mathf.Lerp(0.6f, 1f, Mathf.Abs(1f - 2f * n));   // dip a little mid-fade, where the direction swaps
 
             directionalLight.color = colour;
             directionalLight.intensity = intensity;
@@ -139,7 +140,7 @@ public class DayNightLighting : MonoBehaviour
         // _night is faded in LateUpdate (nightFadeSeconds).
         // Daytime "dim" lift: dawn, dusk and rain clouds make the sun weak (rain = 55%), and the day looked
         // darker than the night. Below dimSunThreshold, raise exposure smoothly (no blue: it is still day).
-        float dimTarget = _provider.IsDaytime ? Mathf.Clamp01((dimSunThreshold - _sunNow) / dimSunThreshold) : 0f;
+        float dimTarget = Mathf.Clamp01((dimSunThreshold - _sunNow) / dimSunThreshold) * (1f - _night);   // the night lift takes over at dusk, no double boost
         _dim = Mathf.MoveTowards(_dim, dimTarget, Time.unscaledDeltaTime / 3f);
         _grade.postExposure.Override(_dayExposure + nightExposure * _night + dimExposure * _dim);
         _grade.saturation.Override(Mathf.Lerp(_daySaturation, -35f, _night));
@@ -154,8 +155,22 @@ public class DayNightLighting : MonoBehaviour
     [Tooltip("Lowest ambient brightness at any time of day, so shadows and dawn/dusk never go black.")]
     [SerializeField, Range(0f, 1f)] float dayAmbient = 0.4f;
 
-    [Tooltip("Real seconds for the fade from day to night and back.")]
-    [SerializeField, Range(0.5f, 15f)] float nightFadeSeconds = 6f;
+    [Tooltip("Game hours before sunset that the evening starts moving to the night look.")]
+    [SerializeField, Range(0f, 6f)] float duskHours = 2.5f;
+    [Tooltip("Game hours after sunrise that the morning takes to return to the day look.")]
+    [SerializeField, Range(0f, 6f)] float dawnHours = 1.5f;
+    [Tooltip("Real seconds to catch up if the clock jumps (e.g. a loaded save). Normal play follows the clock.")]
+    [SerializeField, Range(0.1f, 10f)] float nightFadeSeconds = 1f;
+
+    /// <summary>0 in the day, 1 at night; eases up during the last duskHours before sunset and down during the first dawnHours after sunrise.</summary>
+    float NightFromClock(float hour)
+    {
+        float rise = config.sunriseHour, set = config.sunsetHour;
+        if (hour < rise || hour >= set) return 1f;
+        if (dawnHours > 0f && hour < rise + dawnHours) return 1f - (hour - rise) / dawnHours;
+        if (duskHours > 0f && hour > set - duskHours) return (hour - (set - duskHours)) / duskHours;
+        return 0f;
+    }
 
     [Header("Night (M3 feedback: too dark)")]
     [Tooltip("Moonlight colour at night.")]
