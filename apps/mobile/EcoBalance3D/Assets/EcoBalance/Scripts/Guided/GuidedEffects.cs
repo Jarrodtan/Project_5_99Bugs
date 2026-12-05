@@ -16,6 +16,10 @@ public static class GuidedEffects
         PlantRegen,                   // vegetation regeneration
         Graze,                        // vegetation eaten per bite
         HuntSuccess,                  // added to the hunt success chance (0.15 = +15 points)
+        // Holiday step 8 (PDF BS03, BS06, SL events): behaviour modifiers, all multipliers (1.2 = 20% more).
+        SheepDetection,               // how far Blue Sheep notice a Snow Leopard (vision range)
+        LeopardDetection,             // how far Snow Leopards notice Blue Sheep
+        HerdCohesion,                 // how strongly Blue Sheep keep together (above 1 = tighter herd, below 1 = spread out)
     }
 
     struct Effect { public Kind kind; public float value; public int untilDay; }
@@ -46,6 +50,8 @@ public static class GuidedEffects
     public static float Hunger(bool predator) => Product(predator ? Kind.LeopardHunger : Kind.SheepHunger);
     public static float PlantRegen => Product(Kind.PlantRegen);
     public static float Graze => Product(Kind.Graze);
+    public static float Detection(bool predator) => Product(predator ? Kind.LeopardDetection : Kind.SheepDetection);
+    public static float HerdCohesion => Product(Kind.HerdCohesion);
 
     public static float HuntSuccessBonus
     {

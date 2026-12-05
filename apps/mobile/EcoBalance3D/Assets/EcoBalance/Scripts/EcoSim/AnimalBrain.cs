@@ -2278,7 +2278,7 @@ public class AnimalBrain : MonoBehaviour
     OutsideHabitat(hit.position) +
     DangerAt(hit.position) +
     HerdCrowdingCost(hit.position) * herdSeparationWeight +
-    HerdCohesionCost(hit.position) * herdCohesionWeight +
+    HerdCohesionCost(hit.position) * herdCohesionWeight * GuidedEffects.HerdCohesion +   // holiday step 8: event effect
     HerdAlignmentCost(hit.position) * herdAlignmentWeight;
             if (score < bestScore)
             {

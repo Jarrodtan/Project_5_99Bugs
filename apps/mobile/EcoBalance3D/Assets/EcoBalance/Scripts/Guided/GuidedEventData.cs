@@ -43,7 +43,8 @@ public partial class GuidedChallenge
 
     [Serializable] class EffectDef
     {
-        public string kind;   // a GuidedEffects.Kind name: SheepThirst, LeopardThirst, SheepHunger, LeopardHunger, PlantRegen, Graze, HuntSuccess
+        public string kind;   // a GuidedEffects.Kind name: SheepThirst, LeopardThirst, SheepHunger, LeopardHunger, PlantRegen, Graze, HuntSuccess,
+                              // SheepDetection, LeopardDetection, HerdCohesion (holiday step 8)
         public float value;   // multiplier (1.5 = 50% more), or for HuntSuccess points added (0.15 = +15)
         public int days;
     }

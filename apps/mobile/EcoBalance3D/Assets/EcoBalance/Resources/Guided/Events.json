@@ -9,9 +9,26 @@
       "text": "(Test, scheduled slot) This card is set to appear on Day 4. How should we help?",
       "choices": [
         {
-          "label": "Help the grass grow",
-          "feedback": "Grass grows back 50% faster for 3 days.",
-          "effects": [ { "kind": "PlantRegen", "value": 1.5, "days": 3 } ]
+          "label": "Help the sheep stay alert",
+          "feedback": "Blue Sheep notice Snow Leopards from 30% further away for 3 days.",
+          "effects": [
+            {
+              "kind": "SheepDetection",
+              "value": 1.3,
+              "days": 3
+            }
+          ]
+        },
+        {
+          "label": "Keep the herd together",
+          "feedback": "Blue Sheep stay closer together for 3 days.",
+          "effects": [
+            {
+              "kind": "HerdCohesion",
+              "value": 2.0,
+              "days": 3
+            }
+          ]
         }
       ]
     },
@@ -29,7 +46,13 @@
         {
           "label": "Help the herd stay fed",
           "feedback": "Blue Sheep get hungry 25% more slowly for 3 days.",
-          "effects": [ { "kind": "SheepHunger", "value": 0.75, "days": 3 } ]
+          "effects": [
+            {
+              "kind": "SheepHunger",
+              "value": 0.75,
+              "days": 3
+            }
+          ]
         }
       ]
     },
@@ -45,7 +68,13 @@
         {
           "label": "Help the Blue Sheep",
           "feedback": "Blue Sheep get thirsty 20% more slowly for 3 days.",
-          "effects": [ { "kind": "SheepThirst", "value": 0.8, "days": 3 } ]
+          "effects": [
+            {
+              "kind": "SheepThirst",
+              "value": 0.8,
+              "days": 3
+            }
+          ]
         }
       ]
     },
@@ -59,7 +88,12 @@
       "triggerValue": 50,
       "title": "Test (conditional, never true)",
       "text": "(Test) You should NOT see this card: its trigger (more than 50 leopards) never happens.",
-      "choices": [ { "label": "OK", "feedback": "OK" } ]
+      "choices": [
+        {
+          "label": "OK",
+          "feedback": "OK"
+        }
+      ]
     },
     {
       "id": "TEST-C2-F",
@@ -71,7 +105,13 @@
         {
           "label": "Help the grass grow",
           "feedback": "Grass grows back 50% faster for 3 days.",
-          "effects": [ { "kind": "PlantRegen", "value": 1.5, "days": 3 } ]
+          "effects": [
+            {
+              "kind": "PlantRegen",
+              "value": 1.5,
+              "days": 3
+            }
+          ]
         }
       ]
     }
