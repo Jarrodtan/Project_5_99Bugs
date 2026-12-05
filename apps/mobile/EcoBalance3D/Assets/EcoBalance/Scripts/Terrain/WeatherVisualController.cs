@@ -59,7 +59,7 @@ public class WeatherVisualController : MonoBehaviour
 
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Linear;
-        float night = clock != null && !clock.IsDaytime ? 0.35f : 1f;   // fog goes dark at night, not glowing
+        float night = clock != null && !clock.IsDaytime ? 0.6f : 1f;   // fog goes darker at night, not glowing (was 0.35: black wall in the rain)
         RenderSettings.fogColor = now.fog * night;
         RenderSettings.fogStartDistance = now.fogStart;
         RenderSettings.fogEndDistance = now.fogEnd;
