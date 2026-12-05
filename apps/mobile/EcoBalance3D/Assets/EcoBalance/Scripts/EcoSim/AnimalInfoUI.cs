@@ -6,6 +6,9 @@ public class AnimalInfoUI : MonoBehaviour
     public static AnimalInfoUI Instance { get; private set; }
     /// <summary>True while the Animal Inspection card is showing (the camera view bar hides so it does not cover its title).</summary>
     public static bool IsOpen => Instance != null && Instance.panel != null && Instance.panel.activeSelf;
+    /// <summary>[AI-GENERATED] Claude Code (Claude Opus 5.5): holiday feedback - while a Guided "find and tap"
+    /// objective runs (e.g. "find Miloy"), a tap is the answer, not an inspection: the card stays closed.</summary>
+    public static bool Suppressed;
 
     [Header("Panel")]
     public GameObject panel;
@@ -37,6 +40,7 @@ public class AnimalInfoUI : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        Suppressed = false;   // a new scene never starts with the card blocked
 
         // [AI-GENERATED] Claude (Claude Sonnet 5.5, claude.ai chat): use the SFX source if one was given,
         // otherwise create a plain 2D AudioSource just for UI sounds
@@ -172,7 +176,7 @@ public class AnimalInfoUI : MonoBehaviour
 
     public void ShowAnimal(AnimalBrain animal)
     {
-        if (animal == null)
+        if (animal == null || Suppressed)
             return;
 
         // [AI-GENERATED] Claude (Claude Sonnet 5.5, claude.ai chat): remember if the card was already open,

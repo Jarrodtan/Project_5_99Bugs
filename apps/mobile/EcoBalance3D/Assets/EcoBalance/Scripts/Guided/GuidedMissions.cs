@@ -228,6 +228,11 @@ public partial class GuidedChallenge
             foreach (var e in events)
                 if (e.mission != null && e.id.StartsWith(lib) && !resolved.Contains(e.id)) { Show(e); break; }
         }
+        // Holiday feedback: during a "find and tap" objective the tap answers it; Animal Inspection is a separate
+        // thing and stays closed (planting missions tap the ground, so it doesn't matter there).
+        bool findTap = mission != null && missionTracker.activeSelf && !missionPlanting;
+        if (findTap && !AnimalInfoUI.Suppressed && AnimalInfoUI.Instance != null) AnimalInfoUI.Instance.HidePanel();
+        AnimalInfoUI.Suppressed = findTap;
         if (mission == null) return false;
         if (!missionTracker.activeSelf) return true;   // a card is up: its buttons drive the flow
 
