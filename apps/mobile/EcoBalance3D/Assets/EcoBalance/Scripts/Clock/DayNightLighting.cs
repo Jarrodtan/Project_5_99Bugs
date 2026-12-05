@@ -36,38 +36,37 @@ public class DayNightLighting : MonoBehaviour
         var time = Mathf.Clamp01(_provider.TimeOfDay01);
         var sunAngle = (time - config.dialZeroTimeOfDay) * 360f;
 
+        // One smooth 0..1 "night" value (0 = day, 1 = night) that every part below uses, so dusk and
+        // dawn FADE over nightFadeSeconds instead of switching in one frame (holiday feedback: it flashed).
+        _night = Mathf.MoveTowards(_night, _provider.IsDaytime ? 0f : 1f, Time.unscaledDeltaTime / nightFadeSeconds);
+        float n = Mathf.SmoothStep(0f, 1f, _night);
+
         if (directionalLight != null)
         {
-            // At night the sun is below the ground and shines UP, so the terrain got no light at all.
-            // Turn it half a circle so the same light becomes a moon shining down from the sky.
-            float lightAngle = _provider.IsDaytime ? sunAngle : sunAngle + 180f;
+            // Day light = the sun; night light = a moon half a circle round, shining down (the sun is under the
+            // ground at night and lit nothing). The light swaps direction only at the dimmest middle of the fade.
+            float lightAngle = n < 0.5f ? sunAngle : sunAngle + 180f;
             directionalLight.transform.rotation = Quaternion.Euler(lightAngle, config.lightYawDegrees, 0f);
-            var colour = config.sunColorOverDay.Evaluate(time);
-            var intensity = config.sunIntensityOverDay.Evaluate(time);
-            if (!_provider.IsDaytime)
-            {
-                intensity *= config.moonIntensity;
-                // M3 feedback "night too dark": cool moonlight that never drops below nightMinimum.
-                colour = Color.Lerp(colour, nightTint, 0.5f);
-            }
+
+            var dayColour = config.sunColorOverDay.Evaluate(time);
+            var colour = Color.Lerp(dayColour, Color.Lerp(dayColour, nightTint, 0.5f), n);
+            float baseI = config.sunIntensityOverDay.Evaluate(time) * WeatherVisualController.SunScale;   // rain dims, heatwave brightens
+            float dayI = baseI;
+            float nightI = Mathf.Max(baseI * config.moonIntensity, nightMinimum);   // M3 feedback: night never pitch black
+            float intensity = Mathf.Lerp(dayI, nightI, n);
+            intensity *= Mathf.Lerp(0.6f, 1f, Mathf.Abs(1f - 2f * n));   // dip a little mid-fade, where the direction swaps
 
             directionalLight.color = colour;
-            intensity *= WeatherVisualController.SunScale;   // dimmer under rain clouds, brighter in a heatwave
-            if (!_provider.IsDaytime) intensity = Mathf.Max(intensity, nightMinimum);   // after the rain dimming, so rainy nights stay visible too
             directionalLight.intensity = intensity;
+            _sunNow = intensity;
         }
 
         var ambient = config.ambientColorOverDay.Evaluate(time);
-        // Daytime too: dawn and dusk count as day, but their ambient is a dark brown-blue, so shadowed
-        // slopes went black. Keep a neutral minimum so shadows stay readable all day.
+        // Dawn and dusk count as day but their ambient is a dark brown-blue, so shadowed slopes went black.
+        // Keep a neutral minimum all day; at night blend towards the moon-blue minimum.
         var dayFloor = new Color(dayAmbient, dayAmbient, dayAmbient);
-        ambient = new Color(Mathf.Max(ambient.r, dayFloor.r), Mathf.Max(ambient.g, dayFloor.g), Mathf.Max(ambient.b, dayFloor.b), ambient.a);
-        if (!_provider.IsDaytime)
-        {
-            // Lift night ambient so animals and grass stay readable on a phone screen.
-            var floor = nightTint * nightAmbient;
-            ambient = new Color(Mathf.Max(ambient.r, floor.r), Mathf.Max(ambient.g, floor.g), Mathf.Max(ambient.b, floor.b), ambient.a);
-        }
+        var floor = Color.Lerp(dayFloor, nightTint * nightAmbient, n);
+        ambient = new Color(Mathf.Max(ambient.r, floor.r), Mathf.Max(ambient.g, floor.g), Mathf.Max(ambient.b, floor.b), ambient.a);
         // Flat ambient also lights the shadow side, so sheep look pale blue at night instead of black.
         // (With Skybox/Gradient ambient mode Unity ignores ambientLight, which is why animals went dark.)
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
@@ -115,7 +114,12 @@ public class DayNightLighting : MonoBehaviour
     // less colourful, but stays bright enough to see. Done on the camera's colour grading, because the
     // ACES filmic grade (RealisticLook) pushes dark scenes to black whatever the light says.
     UnityEngine.Rendering.Universal.ColorAdjustments _grade;
-    float _dayExposure, _daySaturation, _night;
+    float _dayExposure, _daySaturation, _night, _dim, _sunNow = 1f;
+
+    [Tooltip("Daytime sun weaker than this (dawn, dusk, rain) gets extra exposure.")]
+    [SerializeField, Range(0.1f, 2f)] float dimSunThreshold = 0.9f;
+    [Tooltip("Most extra exposure on a dim day (at a very weak sun).")]
+    [SerializeField, Range(0f, 2f)] float dimExposure = 1.0f;
     bool _gradeSearched;
 
     void NightGrade()
@@ -132,9 +136,12 @@ public class DayNightLighting : MonoBehaviour
         }
         if (_grade == null) return;
 
-        // Blend over about 3 real seconds so dusk and dawn are a fade, not a switch.
-        _night = Mathf.MoveTowards(_night, _provider.IsDaytime ? 0f : 1f, Time.unscaledDeltaTime / 3f);
-        _grade.postExposure.Override(_dayExposure + nightExposure * _night);
+        // _night is faded in LateUpdate (nightFadeSeconds).
+        // Daytime "dim" lift: dawn, dusk and rain clouds make the sun weak (rain = 55%), and the day looked
+        // darker than the night. Below dimSunThreshold, raise exposure smoothly (no blue: it is still day).
+        float dimTarget = _provider.IsDaytime ? Mathf.Clamp01((dimSunThreshold - _sunNow) / dimSunThreshold) : 0f;
+        _dim = Mathf.MoveTowards(_dim, dimTarget, Time.unscaledDeltaTime / 3f);
+        _grade.postExposure.Override(_dayExposure + nightExposure * _night + dimExposure * _dim);
         _grade.saturation.Override(Mathf.Lerp(_daySaturation, -35f, _night));
         _grade.colorFilter.Override(Color.Lerp(Color.white, nightFilter, _night));
     }
@@ -146,6 +153,9 @@ public class DayNightLighting : MonoBehaviour
 
     [Tooltip("Lowest ambient brightness at any time of day, so shadows and dawn/dusk never go black.")]
     [SerializeField, Range(0f, 1f)] float dayAmbient = 0.4f;
+
+    [Tooltip("Real seconds for the fade from day to night and back.")]
+    [SerializeField, Range(0.5f, 15f)] float nightFadeSeconds = 6f;
 
     [Header("Night (M3 feedback: too dark)")]
     [Tooltip("Moonlight colour at night.")]
