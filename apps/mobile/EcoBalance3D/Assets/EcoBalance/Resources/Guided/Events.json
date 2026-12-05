@@ -1,18 +1,47 @@
 {
   "events": [
     {
-      "id": "TEST01",
+      "id": "TEST-S",
       "story": "any",
-      "chapter": 1,
-      "fromDay": 3,
-      "title": "Test: Hot Summer Day",
-      "text": "(Test event from Events.json) It is a hot summer day and the animals are getting thirsty. How should we help?",
+      "slot": "scheduled",
+      "fromDay": 4,
+      "title": "Test (scheduled): Day 4",
+      "text": "(Test, scheduled slot) This card is set to appear on Day 4. How should we help?",
       "choices": [
         {
           "label": "Help the grass grow",
           "feedback": "Grass grows back 50% faster for 3 days.",
           "effects": [ { "kind": "PlantRegen", "value": 1.5, "days": 3 } ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "TEST-C",
+      "story": "any",
+      "slot": "conditional",
+      "fromDay": 5,
+      "toDay": 20,
+      "trigger": "sheepAbove",
+      "triggerValue": 10,
+      "title": "Test (conditional): a big herd",
+      "text": "(Test, conditional slot) There are more than 10 Blue Sheep, so this card can appear any day from 5 to 20.",
+      "choices": [
+        {
+          "label": "Help the herd stay fed",
+          "feedback": "Blue Sheep get hungry 25% more slowly for 3 days.",
+          "effects": [ { "kind": "SheepHunger", "value": 0.75, "days": 3 } ]
+        }
+      ]
+    },
+    {
+      "id": "TEST-F",
+      "story": "any",
+      "slot": "flexible",
+      "fromDay": 8,
+      "toDay": 22,
+      "title": "Test (flexible): a free day",
+      "text": "(Test, flexible slot) This card fills a free day between Day 8 and Day 22.",
+      "choices": [
         {
           "label": "Help the Blue Sheep",
           "feedback": "Blue Sheep get thirsty 20% more slowly for 3 days.",

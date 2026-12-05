@@ -17,8 +17,16 @@ public partial class GuidedChallenge
     {
         public string id, title, text;
         public string story = "any";   // "any", "BlueSheep" (Miloy) or "SnowLeopard" (Snowy)
-        public int chapter;            // 1 Summer, 2 Autumn, 3 Winter, 4 Spring, 0 = any season
-        public int fromDay;            // earliest simulated day it may appear
+        public int chapter;            // 1 Summer, 2 Autumn, 3 Winter, 4 Spring, 0 = work it out from fromDay
+        /// <summary>Doc "Event Slots", 3 per season: "scheduled" (on fromDay), "conditional" (when the trigger
+        /// is true, any day fromDay..toDay; goes first) or "flexible" (any free day fromDay..toDay).</summary>
+        public string slot = "scheduled";
+        public int fromDay;            // first simulated day it may appear (1-96)
+        public int toDay;              // last day; 0 = scheduled: fromDay only, others: end of its season
+        /// <summary>Conditional slot only: grassBelow, grassAbove, sheepBelow, sheepAbove, leopardsBelow, leopardsAbove
+        /// (grass in %, animals as a count), compared with triggerValue. Empty = always true.</summary>
+        public string trigger;
+        public float triggerValue;
         public List<ChoiceDef> choices = new List<ChoiceDef>();
         public bool addNatureChoice = true;   // adds "Let nature take its course" as the last choice
     }
@@ -61,12 +69,40 @@ public partial class GuidedChallenge
             if (d.addNatureChoice)
                 choices.Add(new Choice { label = "Let nature take its course", feedback = "You let nature take its course. Let's watch what happens!", apply = () => { } });
 
-            int fromDay = d.fromDay;
-            events.Add(new GuidedEvent { id = d.id, title = d.title, text = d.text, chapter = d.chapter,
-                                         eligible = () => Day >= fromDay, choices = choices.ToArray() });
+            int from = Mathf.Clamp(d.fromDay, 1, ChallengeDays);
+            int chapter = d.chapter > 0 ? d.chapter : ChapterForDay(from);
+            string slot = string.IsNullOrEmpty(d.slot) ? "scheduled" : d.slot.ToLowerInvariant();
+            int to = d.toDay > 0 ? d.toDay : slot == "scheduled" ? from : chapter * DaysPerChapter;
+            if (slot != "scheduled" && slot != "conditional" && slot != "flexible")
+                Debug.LogWarning($"[Guided] Events.json {d.id}: unknown slot '{d.slot}', treated as flexible.");
+            var trigger = Trigger(d.id, d.trigger, d.triggerValue);
+
+            events.Add(new GuidedEvent {
+                id = d.id, title = d.title, text = d.text, chapter = chapter,
+                conditionBased = slot == "conditional",   // conditional events go before the others (existing rule)
+                eligible = () => Day >= from && Day <= to && trigger(),
+                choices = choices.ToArray() });
             added++;
         }
         Debug.Log($"[Guided] {added} event(s) loaded from Events.json for the {story} story.");
+    }
+
+    /// <summary>The conditional slot's trigger as a check. Unknown names are logged and count as "always true".</summary>
+    Func<bool> Trigger(string eventId, string name, float v)
+    {
+        switch ((name ?? "").Trim())
+        {
+            case "": return () => true;
+            case "grassBelow": return () => Vegetation < v;
+            case "grassAbove": return () => Vegetation > v;
+            case "sheepBelow": return () => Sheep < v;
+            case "sheepAbove": return () => Sheep > v;
+            case "leopardsBelow": return () => Leopards < v;
+            case "leopardsAbove": return () => Leopards > v;
+            default:
+                Debug.LogWarning($"[Guided] Events.json {eventId}: unknown trigger '{name}', treated as always true.");
+                return () => true;
+        }
     }
 
     static Action EffectsAction(string eventId, List<EffectDef> effects)
