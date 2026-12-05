@@ -74,6 +74,7 @@ public class Mascot : MonoBehaviour
     bool journalOpened, inspected, terrainSeen, introPlayed;
     string altLabel;                         // second button on the last line instead of Skip (e.g. "Explore!")
     UnityEngine.Events.UnityAction altAction;
+    bool eventNotice;   // holiday 3c-2b: one button only, "Look", which opens the event card
     bool? findLeopard;                       // discovery activity running: which species to find
 
     /// <summary>A mascot line is on screen.</summary>
@@ -285,7 +286,8 @@ public class Mascot : MonoBehaviour
         if (hideAt > 0f && voice != null && voice.isPlaying)
             hideAt = Mathf.Max(hideAt, Time.unscaledTime + voice.clip.length + 0.5f);
         bool last = index == sequence.Length - 1;
-        if (watchTarget != null) { SetLabel(nextLabel, "Watch"); SetLabel(skipLabel, "Dismiss"); skipBtn?.SetActive(true); }
+        if (eventNotice) { SetLabel(nextLabel, "Look"); skipBtn?.SetActive(false); }
+        else if (watchTarget != null) { SetLabel(nextLabel, "Watch"); SetLabel(skipLabel, "Dismiss"); skipBtn?.SetActive(true); }
         else if (altLabel != null && last) { SetLabel(nextLabel, "Got It"); SetLabel(skipLabel, altLabel); skipBtn?.SetActive(true); }
         else { SetLabel(nextLabel, last ? "Got It" : "Next"); SetLabel(skipLabel, "Skip"); skipBtn?.SetActive(intro && !last); }
         nextBtn?.SetActive(true);
@@ -300,6 +302,13 @@ public class Mascot : MonoBehaviour
 
     void OnNext()
     {
+        if (eventNotice)
+        {
+            var open = altAction;
+            Dismiss();
+            open?.Invoke();
+            return;
+        }
         if (watchTarget != null)
         {
             var cam = FindFirstObjectByType<TerrainCameraController>();
@@ -339,6 +348,7 @@ public class Mascot : MonoBehaviour
         watchTarget = null;
         altLabel = null;
         altAction = null;
+        eventNotice = false;
         hideAt = -1f;
         lastActivity = Time.unscaledTime;
     }
@@ -399,6 +409,17 @@ public class Mascot : MonoBehaviour
     {
         if (current == null) return;
         current.Say(new[] { decided ? DecisionLine : EventLine }, false, null, decided ? ReactionSeconds : -1f);
+    }
+
+    /// <summary>Holiday 3c-2b (PDF "Event Notification & Audio"): a major event is first announced by the mascot
+    /// (GE-M05 line + voice) with a Look button; the event card opens only when the player taps Look.
+    /// False = no mascot in this scene (the caller opens the card straight away).</summary>
+    public static bool EventNotice(UnityEngine.Events.UnityAction onLook)
+    {
+        if (current == null || current.line == null) return false;
+        current.eventNotice = true;   // set first: Say -> Refresh shows only "Look" (no Got It, which closed it and repeated the line)
+        current.Say(new[] { EventLine }, false, null, -1f, null, onLook);
+        return true;
     }
 
     /// <summary>Closes the GE-M05 line when the event card closes.</summary>

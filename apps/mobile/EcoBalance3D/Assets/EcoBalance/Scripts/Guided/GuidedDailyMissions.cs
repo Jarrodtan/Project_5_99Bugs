@@ -133,7 +133,7 @@ public partial class GuidedChallenge
 
         if (!MissionGapOver) return false;
         foreach (var e in missionEvents)
-            if (!resolved.Contains(e.id) && e.eligible()) { Show(e); return true; }
+            if (!resolved.Contains(e.id) && e.eligible()) { Notify(e); return true; }   // 3c-2b: announced first
         return false;
     }
 

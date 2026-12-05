@@ -153,7 +153,7 @@ public partial class GuidedChallenge : MonoBehaviour
     {
         // Holiday feedback: Animal Inspection is only for when the player wants to look. While ANY Guided card, event,
         // chapter card or mission (find-and-tap, planting) is up, a tap on an animal does not open it.
-        bool busy = !finished && (!introDone || showing || missionCardOpen || chapterOpen || mission != null);
+        bool busy = !finished && (!introDone || showing || missionCardOpen || chapterOpen || mission != null || pending != null);
         if (busy && !AnimalInfoUI.Suppressed && AnimalInfoUI.Instance != null) AnimalInfoUI.Instance.HidePanel();
         AnimalInfoUI.Suppressed = busy;
         if (finished) return;
@@ -193,10 +193,11 @@ public partial class GuidedChallenge : MonoBehaviour
         // Holiday 3c, EVENT DIRECTOR (PDF "Event Progression and Priority Rules"): every story event (code-built
         // BS/SL missions and Events.json) goes through ONE pick: only one at a time, a waiting event holds the queue
         // (nothing else interrupts) and is re-checked when it is shown, one minimum gap after any card.
+        if (UpdateNotice()) return;                                  // 3c-2b: an event is announced, waiting for Look
         var next = showing || missionCardOpen ? null : PickNextEvent();
         if (next != null)
         {
-            if (EventGapOver && !ScreenFlow.JournalOpen) Show(next);   // the run keeps going under the Journal: decisions wait for the player
+            if (EventGapOver && !ScreenFlow.JournalOpen) Notify(next);   // the run keeps going under the Journal: decisions wait for the player
             return;
         }
         if (UpdateMissionCards()) return;                            // daily mission decision, badge or question (lowest priority)
@@ -215,6 +216,33 @@ public partial class GuidedChallenge : MonoBehaviour
         foreach (var e in events)
             if (Due(e) && (best == null || Rank(e) < Rank(best))) best = e;
         return best;
+    }
+
+    // ---------- 3c-2b: event notification (PDF "Event Notification & Audio") ----------
+    // A due event is not opened straight away: the simulation pauses, the mascot says GE-M05 with a Look button,
+    // and the card opens when the player taps Look. Camera and taps on the world keep working meanwhile.
+    GuidedEvent pending;
+
+    void Notify(GuidedEvent e)
+    {
+        if (speed != null) speed.Pause();
+        pending = e;
+        if (!Mascot.EventNotice(OpenPending)) OpenPending();   // no mascot here: open the card directly
+    }
+
+    void OpenPending()
+    {
+        var e = pending;
+        pending = null;
+        if (e != null && !showing && !finished) Show(e);
+    }
+
+    /// <summary>True while an announced event waits for Look. If the bubble was closed some other way, say it again.</summary>
+    bool UpdateNotice()
+    {
+        if (pending == null) return false;
+        if (!Mascot.Showing && !ScreenFlow.JournalOpen) Notify(pending);
+        return true;
     }
 
     static int Rank(GuidedEvent e) => e.conditionBased ? 0 : e.slot == 2 ? 2 : 1;
