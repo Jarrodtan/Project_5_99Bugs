@@ -1010,13 +1010,13 @@ public class AnimalBrain : MonoBehaviour
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): weather matters: heat dries animals out, hard cold burns energy
         curr_hunger = Mathf.Max(
             0f,
-            curr_hunger - dt / StarveAfter * 100f * SeasonWeather.HungerDrainMultiplier * GuidedEffects.Hunger(IsPredator));
+            curr_hunger - dt / StarveAfter * 100f * SeasonWeather.HungerDrainMultiplier * GuidedEffects.Hunger(IsPredator, this));
 
         if (HasThirst)
         {
             curr_thirst = Mathf.Max(
                 0f,
-                curr_thirst - dt / DehydrateAfter * 100f * SeasonWeather.ThirstDrainMultiplier * GuidedEffects.Thirst(IsPredator));
+                curr_thirst - dt / DehydrateAfter * 100f * SeasonWeather.ThirstDrainMultiplier * GuidedEffects.Thirst(IsPredator, this));
         }
 
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): research health rule. Empty food and empty water each

@@ -44,7 +44,19 @@
       "text": "(Test, conditional slot) There are more than 10 Blue Sheep, so this card can appear any day from 5 to 20.",
       "choices": [
         {
-          "label": "Help the herd stay fed",
+          "label": "Help Mum stay strong",
+          "feedback": "Mum gets hungry 25% more slowly for 3 days.",
+          "effects": [
+            {
+              "kind": "SheepHunger",
+              "value": 0.75,
+              "days": 3,
+              "target": "mother"
+            }
+          ]
+        },
+        {
+          "label": "Help the whole herd",
           "feedback": "Blue Sheep get hungry 25% more slowly for 3 days.",
           "effects": [
             {

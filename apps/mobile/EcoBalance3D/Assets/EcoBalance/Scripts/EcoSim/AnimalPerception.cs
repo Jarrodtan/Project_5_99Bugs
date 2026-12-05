@@ -81,7 +81,7 @@ public class AnimalPerception : MonoBehaviour
     AnimalBrain ownBrain;
 
     // Holiday step 8: Guided event effects (e.g. BS03 "stay alert": sheep spot leopards from further away). 1 = normal.
-    float DetectionScale => ownBrain != null ? GuidedEffects.Detection(ownBrain.IsPredatorSpecies) : 1f;
+    float DetectionScale => ownBrain != null ? GuidedEffects.Detection(ownBrain.IsPredatorSpecies, ownBrain) : 1f;
 
     /// <summary>The predator and prey found at the last scan (at most one of each).</summary>
     public IReadOnlyList<AnimalBrain> VisibleAnimals => visibleAnimals;

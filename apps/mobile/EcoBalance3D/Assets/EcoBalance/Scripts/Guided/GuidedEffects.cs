@@ -22,13 +22,29 @@ public static class GuidedEffects
         HerdCohesion,                 // how strongly Blue Sheep keep together (above 1 = tighter herd, below 1 = spread out)
     }
 
-    struct Effect { public Kind kind; public float value; public int untilDay; }
+    // who: null = the whole species; otherwise only these animals (holiday 8c, PDF SL02: "specifically to Mother").
+    struct Effect { public Kind kind; public float value; public int untilDay; public HashSet<AnimalBrain> who; }
     static readonly List<Effect> active = new List<Effect>();
     static int today = 1;
 
     /// <summary>Adds an effect for a number of simulated days. Multipliers stack by multiplying; the hunt bonus adds.</summary>
     public static void Add(Kind kind, float value, int days) =>
         active.Add(new Effect { kind = kind, value = value, untilDay = today + days });
+
+    /// <summary>Holiday 8c: an effect on chosen animals only (e.g. Mum, the cubs). Ignored if nobody is given.</summary>
+    public static void AddFor(Kind kind, float value, int days, IEnumerable<AnimalBrain> animals)
+    {
+        var set = new HashSet<AnimalBrain>();
+        if (animals != null) foreach (var a in animals) if (a != null) set.Add(a);
+        if (set.Count > 0) active.Add(new Effect { kind = kind, value = value, untilDay = today + days, who = set });
+    }
+
+    /// <summary>True while a targeted effect of this kind is on this animal (Animal Information can show it).</summary>
+    public static bool HasOwn(AnimalBrain a, Kind k)
+    {
+        foreach (var e in active) if (e.kind == k && e.who != null && e.who.Contains(a)) return true;
+        return false;
+    }
 
     /// <summary>Called by the challenge at each new day; drops expired effects.</summary>
     public static void NewDay(int day)
@@ -41,18 +57,20 @@ public static class GuidedEffects
     public static void Clear() { active.Clear(); today = 1; GuidedProtection.Clear(); }
     public static int Today => today;
 
-    static float Product(Kind k)
+    // Species-wide effects always count; targeted ones only for the animal asked about.
+    static float Product(Kind k, AnimalBrain who = null)
     {
         float m = 1f;
-        foreach (var e in active) if (e.kind == k) m *= e.value;
+        foreach (var e in active)
+            if (e.kind == k && (e.who == null || (who != null && e.who.Contains(who)))) m *= e.value;
         return m;
     }
 
-    public static float Thirst(bool predator) => Product(predator ? Kind.LeopardThirst : Kind.SheepThirst);
-    public static float Hunger(bool predator) => Product(predator ? Kind.LeopardHunger : Kind.SheepHunger);
+    public static float Thirst(bool predator, AnimalBrain who = null) => Product(predator ? Kind.LeopardThirst : Kind.SheepThirst, who);
+    public static float Hunger(bool predator, AnimalBrain who = null) => Product(predator ? Kind.LeopardHunger : Kind.SheepHunger, who);
     public static float PlantRegen => Product(Kind.PlantRegen);
     public static float Graze => Product(Kind.Graze);
-    public static float Detection(bool predator) => Product(predator ? Kind.LeopardDetection : Kind.SheepDetection);
+    public static float Detection(bool predator, AnimalBrain who = null) => Product(predator ? Kind.LeopardDetection : Kind.SheepDetection, who);
     public static float HerdCohesion => Product(Kind.HerdCohesion);
 
     public static float HuntSuccessBonus

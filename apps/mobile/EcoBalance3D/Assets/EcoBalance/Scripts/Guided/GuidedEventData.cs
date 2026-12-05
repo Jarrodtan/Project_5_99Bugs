@@ -48,6 +48,9 @@ public partial class GuidedChallenge
                               // ProtectGrass (days only: closes the fullest grass patch near Miloy/Snowy to grazing)
         public float value;   // multiplier (1.5 = 50% more), or for HuntSuccess points added (0.15 = +15)
         public int days;
+        /// <summary>Holiday 8c: empty = the whole species; or "focal" (Miloy/Snowy), "mother", "sibling",
+        /// "offspring" (babies born in the story), "cubs" (sibling + offspring), "family" (every living member).</summary>
+        public string target;
     }
 
     const string EventFilePath = "Guided/Events";   // Resources path, no ".json"
@@ -122,6 +125,30 @@ public partial class GuidedChallenge
         return d.toDay > 0 ? d.toDay : slot == "scheduled" ? from : chapter * DaysPerChapter;
     }
 
+    /// <summary>Living family animals for an effect target name (see EffectDef.target).</summary>
+    static List<AnimalBrain> FamilyTargets(string target)
+    {
+        var list = new List<AnimalBrain>();
+        foreach (var m in FamilyManager.Members)
+        {
+            if (m == null || !m.IsAlive) continue;
+            bool want = target switch
+            {
+                "focal" => m.Role == FamilyRole.Main,
+                "mother" => m.Role == FamilyRole.Mother,
+                "sibling" => m.Role == FamilyRole.Sibling,
+                "offspring" => m.Role == FamilyRole.Offspring,
+                "cubs" => m.Role == FamilyRole.Sibling || m.Role == FamilyRole.Offspring,
+                "family" => true,
+                _ => false,
+            };
+            if (want) list.Add(m.Brain);
+        }
+        if (list.Count == 0 && target != "focal" && target != "mother" && target != "sibling" && target != "offspring" && target != "cubs" && target != "family")
+            Debug.LogWarning($"[Guided] Events.json: unknown effect target '{target}'.");
+        return list;
+    }
+
     /// <summary>The conditional slot's trigger as a check. Unknown names are logged and count as "always true".</summary>
     Func<bool> Trigger(string eventId, string name, float v)
     {
@@ -142,17 +169,23 @@ public partial class GuidedChallenge
 
     static Action EffectsAction(string eventId, List<EffectDef> effects)
     {
-        var list = new List<(GuidedEffects.Kind kind, float value, int days)>();
+        var list = new List<(GuidedEffects.Kind kind, float value, int days, string target)>();
         int protectDays = 0;
         foreach (var e in effects)
         {
             if (e.kind == "ProtectGrass") { protectDays = Mathf.Max(protectDays, e.days); continue; }   // holiday 8b
-            if (Enum.TryParse(e.kind, out GuidedEffects.Kind k)) list.Add((k, e.value, e.days));
+            if (Enum.TryParse(e.kind, out GuidedEffects.Kind k)) list.Add((k, e.value, e.days, (e.target ?? "").Trim().ToLowerInvariant()));
             else Debug.LogWarning($"[Guided] Events.json {eventId}: unknown effect kind '{e.kind}', ignored.");
         }
         return () =>
         {
-            foreach (var (k, v, d) in list) GuidedEffects.Add(k, v, d);
+            foreach (var (k, v, d, t) in list)
+            {
+                if (t == "") { GuidedEffects.Add(k, v, d); continue; }
+                var who = FamilyTargets(t);
+                if (who.Count == 0) Debug.Log($"[Guided] {eventId}: nobody alive for effect target '{t}', effect skipped.");
+                GuidedEffects.AddFor(k, v, d, who);
+            }
             if (protectDays > 0 && !GuidedProtection.ProtectNearFocal(protectDays))
                 Debug.Log($"[Guided] {eventId}: no grass patch could be protected (none edible, or it was the last one).");
         };
