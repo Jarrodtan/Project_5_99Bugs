@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>
 /// SCRUM-374 Chapter flow: the 20-day Guided run is one ecological year in four seasonal chapters
-/// (Summer, Autumn, Winter, Spring; 5 days each, matching <see cref="SeasonWeather.daysPerSeason"/>).
+/// (Summer, Autumn, Winter, Spring; 24 days each, matching <see cref="SeasonWeather.daysPerSeason"/>).
 /// At each new season the run pauses on a chapter card that shows what carried over from the last
 /// chapter (sheep, leopards, grass, family losses). The story can end early through
 /// <see cref="EndStoryEarly"/>, e.g. when the family's main animal dies (Zhi Jie's FamilyManager).
@@ -13,7 +13,7 @@ using UnityEngine;
 public partial class GuidedChallenge
 {
     public const int ChapterCount = 4;
-    public const int DaysPerChapter = ChallengeDays / ChapterCount;   // 5
+    public const int DaysPerChapter = ChallengeDays / ChapterCount;   // 24
 
     static readonly (string title, string text)[] Chapters =
     {

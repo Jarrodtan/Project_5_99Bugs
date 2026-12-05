@@ -10,12 +10,12 @@ using UnityEngine.UI;
 /// Guided Exploration (Shumin's research, "Guided Exploration" tab): a 20-simulated-day survival challenge
 /// on a fixed ecosystem (10 Blue Sheep, 2 Snow Leopards). Events pause the simulation and offer three
 /// choices that add temporary buffs or debuffs (<see cref="GuidedEffects"/>); the ending is chosen from the
-/// ecosystem's real state at the end of Day 20, or early if both species die out. Endings are kept in an
+/// ecosystem's real state at the end of Day 96, or early if both species die out. Endings are kept in an
 /// Ending Gallery across restarts. Starts on its own when the simulation scene opens in Guided mode.
 /// </summary>
 public partial class GuidedChallenge : MonoBehaviour
 {
-    public const int ChallengeDays = 20;
+    public const int ChallengeDays = 96;   // 30 Nov (Shumin, PDF p20): 4 seasons x 24 days, was 20
     const float QuietSecondsBetweenEvents = 12f;   // real seconds of watching between two popups
     const float QuietDaysBetweenEvents = 0.2f;     // ...or this much of a game day if shorter (12 s at 1x; see QuietGapSeconds)
     public const string GalleryKey = "EcoBalance.GuidedEndings";
@@ -41,78 +41,8 @@ public partial class GuidedChallenge : MonoBehaviour
 
     void BuildEvents()
     {
-        Choice Nature() => new Choice { label = "Let nature take its course", feedback = "You let nature take its course. Let's watch what happens!", apply = () => { } };
-        events = new List<GuidedEvent>
-        {
-            new GuidedEvent {
-                id = "GE01", title = "Dry Season",
-                text = "The weather has been very dry! The animals are getting thirsty faster than usual. How should we help?",
-                eligible = () => Day >= 3,
-                environment = () => { GuidedEffects.Add(GuidedEffects.Kind.SheepThirst, 1.25f, 3); GuidedEffects.Add(GuidedEffects.Kind.LeopardThirst, 1.25f, 3); },
-                choices = new[] {
-                    new Choice { label = "Help the Blue Sheep", feedback = "The Blue Sheep won't get thirsty faster for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.SheepThirst, 0.8f, 3) },
-                    new Choice { label = "Help the Snow Leopards", feedback = "The Snow Leopards won't get thirsty faster for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.LeopardThirst, 0.8f, 3) },
-                    Nature() } },
-            new GuidedEvent {
-                id = "GE02", title = "Overgrazed Grassland", conditionBased = true,
-                text = "The Blue Sheep have eaten a lot of grass! There isn't much left for them to eat. What should we do?",
-                eligible = () => Vegetation <= 30f && Sheep > 0,
-                choices = new[] {
-                    new Choice { label = "Help the grass recover", feedback = "Grass grows back 50% faster for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, 1.5f, 3) },
-                    new Choice { label = "Give the grass a break", feedback = "Each bite takes 40% less grass for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.Graze, 0.6f, 3) },
-                    Nature() } },
-            new GuidedEvent {
-                id = "GE03", title = "Growing Herd",
-                text = "The Blue Sheep herd is growing! More sheep need more grass to eat. How should we manage the growing herd?",
-                eligible = () => Day >= 10 && Sheep >= 8,
-                choices = new[] {
-                    new Choice { label = "Help the grass grow", feedback = "Grass grows back 50% faster for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, 1.5f, 3) },
-                    new Choice { label = "Help the herd stay fed", feedback = "Blue Sheep get hungry 25% more slowly for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.SheepHunger, 0.75f, 3) },
-                    Nature() } },
-            new GuidedEvent {
-                id = "GE04", title = "Harsh Winter",
-                text = "The weather is getting colder! Grass is growing more slowly, and the Blue Sheep may struggle to find enough food. What should we do?",
-                eligible = () => Day >= 11, chapter = 3,   // its text says winter
-                environment = () => GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, 0.5f, 3),
-                choices = new[] {
-                    new Choice { label = "Help the grass grow", feedback = "Grass keeps growing at its normal speed for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, 2f, 3) },
-                    new Choice { label = "Help the Blue Sheep stay strong", feedback = "Blue Sheep get hungry 25% more slowly for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.SheepHunger, 0.75f, 3) },
-                    Nature() } },
-            new GuidedEvent {
-                id = "GE05", title = "Hungry Snow Leopards", conditionBased = true,
-                text = "The Snow Leopards are very hungry! They need to catch Blue Sheep to survive, but hunting also affects the herd. What should we do?",
-                eligible = () => Sheep > 0 && AnyHungryLeopard(),
-                choices = new[] {
-                    new Choice { label = "Help the Snow Leopards hunt", feedback = "Snow Leopards catch prey more often for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, 0.15f, 3) },
-                    new Choice { label = "Protect the Blue Sheep", feedback = "Blue Sheep escape more often for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, -0.15f, 3) },
-                    Nature() } },
-            new GuidedEvent {
-                id = "GE06", title = "Spring Recovery",
-                text = "Spring has arrived! The highlands have a chance to recover as the weather becomes warmer. What would you like to do?",
-                eligible = () => Day >= 16, chapter = 4,   // its text says spring
-                choices = new[] {
-                    new Choice { label = "Help the grass recover", feedback = "The grass grew back a little!", apply = () => { foreach (var p in ResourcePatch.All) if (p != null) p.Restore(15f); } },
-                    new Choice { label = "Support the animals", feedback = "Every animal had a good meal and a drink!", apply = () => { foreach (var a in AnimalBrain.All) if (a != null && !a.IsCaught) a.Refresh(15f, 15f); } },
-                    Nature() } },
-            new GuidedEvent {
-                id = "GE07", title = "Animal Illness",
-                text = "Some animals are becoming sick! They may lose their strength if they don't recover. What should we do?",
-                eligible = () => Day >= 12 && (Sheep > 0 || Leopards > 0),
-                environment = () => { foreach (var a in AnimalBrain.All) if (a != null && !a.IsCaught) a.ChangeHealth(-20f); },
-                choices = new[] {
-                    new Choice { label = "Help the Blue Sheep recover", feedback = "The Blue Sheep got some of their strength back.", apply = () => { foreach (var a in AnimalBrain.All) if (a != null && !a.IsCaught && !a.IsPredatorSpecies) a.ChangeHealth(15f); } },
-                    new Choice { label = "Help the Snow Leopards recover", feedback = "The Snow Leopards got some of their strength back.", apply = () => { foreach (var a in AnimalBrain.All) if (a != null && !a.IsCaught && a.IsPredatorSpecies) a.ChangeHealth(15f); } },
-                    Nature() } },
-            new GuidedEvent {
-                id = "GE08", title = "Heavy Rainfall",
-                text = "Heavy rain has arrived in the highlands! The grass may grow faster with more water. What should we do?",
-                eligible = () => Day >= 18,
-                environment = () => GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, 1.25f, 2),
-                choices = new[] {
-                    new Choice { label = "Encourage grass recovery", feedback = "Grass grows back even faster for 2 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, 1.2f, 2) },
-                    new Choice { label = "Help the animals recover", feedback = "Every animal had a big drink!", apply = () => { foreach (var a in AnimalBrain.All) if (a != null && !a.IsCaught) a.Refresh(0f, 10f); } },
-                    Nature() } },
-        };
+        // 30 Nov (Shumin): all M2 events GE01-GE08 removed; the story events are the doc's BS/SL missions.
+        events = new List<GuidedEvent>();
         AddMissionEvents();   // BS01, BS02, BS03-F (GuidedMissions.cs)
     }
 
@@ -171,12 +101,6 @@ public partial class GuidedChallenge : MonoBehaviour
     }
     static int Sheep => Count(false);
     static int Leopards => Count(true);
-    static bool AnyHungryLeopard()
-    {
-        foreach (var a in AnimalBrain.All) if (a != null && !a.IsCaught && a.IsPredatorSpecies && a.curr_hunger <= 30f) return true;
-        return false;
-    }
-
     // ---------- Startup ----------
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -245,7 +169,7 @@ public partial class GuidedChallenge : MonoBehaviour
 
         if (FamilyManager.MainAnimalDead) { Finish(); return; }     // doc: Miloy / Snowy died = early ending, evaluated now
         if (Sheep == 0 && Leopards == 0) { Finish(); return; }       // early collapse
-        if (day > ChallengeDays) { Finish(); return; }               // end of Day 20
+        if (day > ChallengeDays) { Finish(); return; }               // end of Day 96
 
         if (!string.IsNullOrEmpty(StoryOverReason)) { Finish(); return; }   // SCRUM-374: e.g. main animal died
 

@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 /// </summary>
 public partial class GuidedChallenge
 {
-    const int FireDayInChapter = 3;   // days 3, 8 and 18 (Summer, Autumn, Spring)
+    const int FireDayInChapter = 14;   // mid-season: days 14, 38 and 86 (Summer, Autumn, Spring)
     int fireChapter;
 
     /// <summary>Fires put out by the player / grass patches burned, this story.</summary>

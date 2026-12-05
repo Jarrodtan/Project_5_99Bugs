@@ -19,7 +19,7 @@ public class SeasonWeather : MonoBehaviour
     public enum Weather { Clear, Rain, Snow, Drought }
 
     [Tooltip("Game days in each season (1 game day = 1 real minute at 1x, ClockConfig).")]
-    public int daysPerSeason = 5;
+    public int daysPerSeason = 24;   // PDF p20: 24 simulated days per season (96 = one year)
 
     public static Season CurrentSeason { get; private set; }
     /// <summary>Set by Guided Exploration so every challenge starts the same way (Summer → Autumn → Winter → Spring). Null = follow the live weather.</summary>
