@@ -35,7 +35,7 @@ public class CameraModeController : MonoBehaviour
 
     const float GroupRadius = 30f;
     const int MaxCompanions = 6;
-    const float BaseFollowDistance = 12f;
+    const float BaseFollowDistance = 30f;   // M3 feedback: camera pulled back to show surroundings (was 12)
 
     TerrainCameraController cam;
     Transform anchor;
