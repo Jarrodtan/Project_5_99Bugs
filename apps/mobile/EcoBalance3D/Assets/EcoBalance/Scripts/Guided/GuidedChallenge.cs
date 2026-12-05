@@ -27,6 +27,8 @@ public partial class GuidedChallenge : MonoBehaviour
     {
         public string id, title, text;
         public bool conditionBased;      // shown before scheduled ones when both are waiting
+        /// <summary>Holiday 3c: PDF "Event Slots": 0 scheduled, 1 condition-based, 2 flexible (code-built missions = 0).</summary>
+        public int slot;
         public Func<bool> eligible;
         public Action environment;       // applied whatever the player picks
         public Choice[] choices;
@@ -149,6 +151,11 @@ public partial class GuidedChallenge : MonoBehaviour
 
     void Update()
     {
+        // Holiday feedback: Animal Inspection is only for when the player wants to look. While ANY Guided card, event,
+        // chapter card or mission (find-and-tap, planting) is up, a tap on an animal does not open it.
+        bool busy = !finished && (!introDone || showing || missionCardOpen || chapterOpen || mission != null);
+        if (busy && !AnimalInfoUI.Suppressed && AnimalInfoUI.Instance != null) AnimalInfoUI.Instance.HidePanel();
+        AnimalInfoUI.Suppressed = busy;
         if (finished) return;
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): until Start, keep the live weather box, name tags, ring and
         // camera buttons hidden: they flashed on load (also while the animals are still spawning) before the intro card.
@@ -183,42 +190,40 @@ public partial class GuidedChallenge : MonoBehaviour
         if (UpdateMission()) return;                                 // M3: a BS/SL event mission is running (GuidedMissions.cs)
         if (Mascot.Showing) return;                                  // 28 Nov: let the mascot finish its line (e.g. the intro) before a new card
         if (UpdateChapters(day)) return;                             // SCRUM-374: new season = chapter card
-        // A story event due today goes first; while it waits out its break, Dillon's cards wait too (they restarted it).
-        var story = showing || missionCardOpen ? null : DueStoryEvent();
-        if (story != null && EventGapOver) { Show(story); return; }
-        if (story == null && UpdateMissionCards()) return;           // a mission decision, badge or question
+        // Holiday 3c, EVENT DIRECTOR (PDF "Event Progression and Priority Rules"): every story event (code-built
+        // BS/SL missions and Events.json) goes through ONE pick: only one at a time, a waiting event holds the queue
+        // (nothing else interrupts) and is re-checked when it is shown, one minimum gap after any card.
+        var next = showing || missionCardOpen ? null : PickNextEvent();
+        if (next != null)
+        {
+            if (EventGapOver && !ScreenFlow.JournalOpen) Show(next);   // the run keeps going under the Journal: decisions wait for the player
+            return;
+        }
+        if (UpdateMissionCards()) return;                            // daily mission decision, badge or question (lowest priority)
         if (!showing) UpdateFire(day);                               // SCRUM-390: grass fire player action
         if (!showing) UpdatePlanting();                              // player action: plant grass on brown patches
-        // The run keeps going under the Field Journal: decisions wait until the player is back to see them.
-        // ...and wait out Dillon's mission break too, so a due mission card (e.g. Mission 1) comes before GE events.
-        if (showing || !EventGapOver || !MissionGapOver || ScreenFlow.JournalOpen) return;
-        var next = NextEvent(true) ?? NextEvent(false);              // condition-based first, then scheduled
-        if (next != null) Show(next);
     }
 
-    GuidedEvent NextEvent(bool conditionBased)
+    /// <summary>
+    /// The single event pick. Priority (PDF): condition-based, then scheduled, then flexible; inside a slot the
+    /// order in the list (code missions first, then Events.json). Due() re-validates day, season and trigger at
+    /// the moment of showing, so an event whose condition is no longer true is simply not picked.
+    /// </summary>
+    GuidedEvent PickNextEvent()
     {
+        GuidedEvent best = null;
         foreach (var e in events)
-            if (e.conditionBased == conditionBased && Due(e)) return e;
-        return null;
+            if (Due(e) && (best == null || Rank(e) < Rank(best))) best = e;
+        return best;
     }
+
+    static int Rank(GuidedEvent e) => e.conditionBased ? 0 : e.slot == 2 ? 2 : 1;
 
     // [AI-GENERATED] Claude Code (Claude Opus 5.5): a season-bound event that didn't fit into its season is skipped
     // (doc: "Invalidated events are skipped"), so "Summer brings plenty..." can't show in Spring.
     bool Due(GuidedEvent e) =>
         !resolved.Contains(e.id) && (e.chapter == 0 || e.chapter == ChapterForDay(Day)) && e.eligible();
 
-    /// <summary>
-    /// A story event (BS/SL mission or season-bound GE event) whose day has come. It goes before Dillon's mission
-    /// cards and the condition-based events, so it shows on its own day at any speed: before, Dillon's cards kept
-    /// restarting the break and at 8x BS01, BS02 and BS03-F all piled up at the end of Summer.
-    /// </summary>
-    GuidedEvent DueStoryEvent()
-    {
-        foreach (var e in events)
-            if (e.chapter != 0 && Due(e)) return e;
-        return null;
-    }
 
     /// <summary>
     /// The break after a card: 12 real seconds, or a fifth of a game day if that is shorter. At 1x that is still

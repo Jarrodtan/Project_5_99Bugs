@@ -29,10 +29,10 @@ public partial class GuidedChallenge
     bool missionCardOpen;
     List<GuidedEvent> missionEvents;
 
-    // A mission decision belongs to its day: it doesn't wait out the 12 real seconds between GE cards (at 8x that is
-    // more than a whole day); a short breather after the last card is enough.
-    const float MissionGapSeconds = 3f;
-    bool MissionGapOver => Time.unscaledTime >= quietUntil - QuietSecondsBetweenEvents + MissionGapSeconds;
+    // Holiday 3c (PDF: "a minimum observation interval should separate consecutive major events, regardless of
+    // simulation speed"): mission cards use the same gap as every other card. That gap is already a share of a
+    // game day (QuietGapSeconds), so at 8x it is short and a mission still belongs to its day.
+    bool MissionGapOver => EventGapOver;
 
     static bool SnowyStory => FamilyManager.SelectedStory == FamilyStory.SnowLeopard;
 

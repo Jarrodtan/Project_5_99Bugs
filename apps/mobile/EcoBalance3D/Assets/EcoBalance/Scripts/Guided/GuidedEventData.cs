@@ -80,6 +80,7 @@ public partial class GuidedChallenge
             events.Add(new GuidedEvent {
                 id = d.id, title = d.title, text = d.text, chapter = chapter,
                 conditionBased = slot == "conditional",   // conditional events go before the others (existing rule)
+                slot = slot == "conditional" ? 1 : slot == "flexible" ? 2 : 0,   // 3c: director priority
                 eligible = () => Day >= from && Day <= to && trigger(),
                 choices = choices.ToArray() });
             added++;

@@ -382,12 +382,26 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
         else img.color = new Color(Cream.r, Cream.g, Cream.b, 0.95f);
     }
 
+    // Holiday UI consistency: GameObject.Find only sees ACTIVE objects, so when the HUD was hidden (mission tracker,
+    // ending screen) no button was found and code-built boxes fell back to flat squares. Now: remember every sprite
+    // once seen, and also look at hidden UI.
+    static readonly System.Collections.Generic.Dictionary<string, Sprite> spriteCache = new System.Collections.Generic.Dictionary<string, Sprite>();
+
     internal static Sprite ShuminSprite(params string[] names)
     {
         foreach (var n in names)
         {
             var go = GameObject.Find(n);
-            if (go != null && go.TryGetComponent(out Image i) && i.sprite != null) return i.sprite;
+            if (go != null && go.TryGetComponent(out Image i) && i.sprite != null) { spriteCache[n] = i.sprite; return i.sprite; }
+        }
+        foreach (var n in names)
+            if (spriteCache.TryGetValue(n, out var cached) && cached != null) return cached;
+        string Leaf(string path) { int k = path.LastIndexOf('/'); return k < 0 ? path : path.Substring(k + 1); }
+        foreach (var img in Resources.FindObjectsOfTypeAll<Image>())   // hidden scene UI too
+        {
+            if (img == null || img.sprite == null || !img.gameObject.scene.IsValid()) continue;
+            foreach (var n in names)
+                if (img.name == Leaf(n)) { spriteCache[n] = img.sprite; return img.sprite; }
         }
         return null;
     }

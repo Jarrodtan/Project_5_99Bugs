@@ -35,6 +35,7 @@ public partial class GuidedChallenge
     string missionCompletion, missionChallenge, lastFound;
 
     GameObject eventCardGo, missionTracker, missionDone, trackerBack, trackerSkip;
+    float completeAt = -1f;   // holiday: last find is read for a moment before the completion card
     TextMeshProUGUI eventCardTitle, missionText, trackerTitle, trackerList, doneTitle, doneText;
     GameObject missionGoBtn, missionGrowBtn, missionNatureBtn;
 
@@ -228,14 +229,18 @@ public partial class GuidedChallenge
             foreach (var e in events)
                 if (e.mission != null && e.id.StartsWith(lib) && !resolved.Contains(e.id)) { Show(e); break; }
         }
-        // Holiday feedback: during a "find and tap" objective the tap answers it; Animal Inspection is a separate
-        // thing and stays closed (planting missions tap the ground, so it doesn't matter there).
-        bool findTap = mission != null && missionTracker.activeSelf && !missionPlanting;
-        if (findTap && !AnimalInfoUI.Suppressed && AnimalInfoUI.Instance != null) AnimalInfoUI.Instance.HidePanel();
-        AnimalInfoUI.Suppressed = findTap;
         if (mission == null) return false;
         if (!missionTracker.activeSelf) return true;   // a card is up: its buttons drive the flow
 
+        bool allFound = !missionPlanting && AllObjectivesDone();
+        if (allFound)
+        {
+            // Holiday feedback: no extra button; the tracker shows the last "Done!" line for a moment, then the completion card.
+            trackerSkip.SetActive(false);
+            if (completeAt < 0f) completeAt = Time.unscaledTime + 1.5f;
+            if (Time.unscaledTime >= completeAt) { completeAt = -1f; missionTracker.SetActive(false); CompleteMission(missionCompletion); }
+            return true;
+        }
         trackerSkip.SetActive(Time.unscaledTime - missionStartedAt > MissionSkipAfterSeconds);
         FitTracker();
         // 28 Nov visual check: the tracker covered the left edge of the Animal Inspection panel (right side):
@@ -279,11 +284,7 @@ public partial class GuidedChallenge
             RefreshTracker();
             break;
         }
-        if (AllObjectivesDone())
-        {
-            missionTracker.SetActive(false);
-            CompleteMission(missionCompletion);
-        }
+        // Everything found: the completion card follows after a short moment (top of UpdateMission).
         return true;
     }
 
