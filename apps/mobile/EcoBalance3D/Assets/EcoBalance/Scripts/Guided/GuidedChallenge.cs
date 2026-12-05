@@ -44,6 +44,7 @@ public partial class GuidedChallenge : MonoBehaviour
         // 30 Nov (Shumin): all M2 events GE01-GE08 removed; the story events are the doc's BS/SL missions.
         events = new List<GuidedEvent>();
         AddMissionEvents();   // BS01, BS02, BS03-F (GuidedMissions.cs)
+        AddDataEvents();      // holiday 3a: choice events from Resources/Guided/Events.json (GuidedEventData.cs)
     }
 
     // ---------- Endings: GuidedEndings.cs (doc text, END01-END05, classification) ----------

@@ -1,0 +1,24 @@
+{
+  "events": [
+    {
+      "id": "TEST01",
+      "story": "any",
+      "chapter": 1,
+      "fromDay": 3,
+      "title": "Test: Hot Summer Day",
+      "text": "(Test event from Events.json) It is a hot summer day and the animals are getting thirsty. How should we help?",
+      "choices": [
+        {
+          "label": "Help the grass grow",
+          "feedback": "Grass grows back 50% faster for 3 days.",
+          "effects": [ { "kind": "PlantRegen", "value": 1.5, "days": 3 } ]
+        },
+        {
+          "label": "Help the Blue Sheep",
+          "feedback": "Blue Sheep get thirsty 20% more slowly for 3 days.",
+          "effects": [ { "kind": "SheepThirst", "value": 0.8, "days": 3 } ]
+        }
+      ]
+    }
+  ]
+}
