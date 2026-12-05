@@ -741,7 +741,9 @@ public partial class GuidedChallenge : MonoBehaviour
         if (d.TryGetComponent(out TMP_Text txt)) txt.verticalAlignment = VerticalAlignmentOptions.Middle;
     }
 
-    void ShowShumin(GuidedEvent e)
+    /// <param name="onDecided">Holiday 3c-2c: missions (BS01, BS02...) use the same card. Given, Confirm calls this
+    /// instead of applying the choice and showing the "Today's effect" card (the mission runs its own flow).</param>
+    void ShowShumin(GuidedEvent e, Action<Choice> onDecided = null)
     {
         Choice picked = null;
         SetText(eventCard, "FeedbackTitleTxt", e.title);
@@ -758,6 +760,14 @@ public partial class GuidedChallenge : MonoBehaviour
         var confirm = Find(eventCard, "ConfirmBtn");
         Button confirmButton = confirm != null ? confirm.GetComponent<Button>() : null;
         if (confirmButton != null) confirmButton.interactable = false;
+        // Holiday 3c-2c: a find-and-tap mission has nothing to choose. No "Choose an Option" and no option boxes:
+        // the goals are in the text and the button itself says "Let's explore!".
+        bool noChoice = e.choices.Length == 0 && onDecided != null;
+        var optionHeading = Find(eventCard, "OptionTxt");
+        if (optionHeading != null) optionHeading.gameObject.SetActive(!noChoice);
+        var confirmLabel = confirm != null ? confirm.GetComponentInChildren<TMP_Text>(true) : null;
+        if (confirmLabel != null) confirmLabel.text = noChoice ? "Let's explore!" : "Confirm Choice";
+        if (noChoice && confirmButton != null) confirmButton.interactable = true;
         for (int i = 0; i < 3; i++)
         {
             var box = Find(eventCard, $"OptionBox0{i + 1}");
@@ -787,9 +797,11 @@ public partial class GuidedChallenge : MonoBehaviour
         }
         OnClick(eventCard, "ConfirmBtn", () =>
         {
+            if (noChoice) { eventCard.gameObject.SetActive(false); eventPanel.gameObject.SetActive(false); onDecided(null); return; }
             if (picked == null) return;
             var chosen = picked;
             eventCard.gameObject.SetActive(false);
+            if (onDecided != null) { eventPanel.gameObject.SetActive(false); onDecided(chosen); return; }
             if (feedbackCard == null) { eventPanel.gameObject.SetActive(false); Choose(e, chosen); return; }
             ShowEventMascot(true);   // GE-M06 beside the feedback card
             SetText(feedbackCard, "FeedbackTitleTxt", chosen.label);

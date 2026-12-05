@@ -166,6 +166,23 @@ public partial class GuidedChallenge
     {
         mission = e;
         missionPlanting = false;
+        missionChallenge = challenge;
+        lastFound = null;
+        missionDecision = decision;
+        // Holiday 3c-2c (one card design for everything): the mission opens on Shumin's event card like every other
+        // event; the code-built card below is only the fallback for a scene without her UI.
+        if (FindShuminUI())
+        {
+            Mascot.Hide();
+            HideSideUiNow();
+            ShowShumin(MissionCardEvent(e, challenge, decision), c =>
+            {
+                if (c != null && c.label == GrowLabel) ChooseGrowGrass();
+                else if (c != null && c.label == NatureLabel) ChooseLetNatureGrow();
+                else BeginInvestigation();
+            });
+            return;
+        }
         eventCardTitle.text = e.title;
         string goals = "";
         foreach (var o in objectives) goals += $"\n-  {o.label}";
@@ -215,7 +232,30 @@ public partial class GuidedChallenge
     {
         missionPlanting = false;
         missionTracker.SetActive(false);
+        if (mission != null && FindShuminUI()) { ShowMissionCard(mission, missionChallenge, missionDecision); return; }
         eventCardGo.SetActive(true);
+    }
+
+    bool missionDecision;
+    const string GrowLabel = "Grow More Grass", NatureLabel = "Let Nature Grow";
+
+    /// <summary>The mission as a card for Shumin's layout: the story text plus the challenge, and its options
+    /// (a decision mission: grow grass or let nature grow; a find-and-tap mission: one "Let's explore!" with the goals).</summary>
+    GuidedEvent MissionCardEvent(GuidedEvent e, string challenge, bool decision)
+    {
+        Choice[] choices;
+        string goalText = "";
+        if (decision)
+            choices = new[] {
+                new Choice { label = GrowLabel, feedback = "Plant fresh grass on brown patches, then watch it grow." },
+                new Choice { label = NatureLabel, feedback = "Let the grass grow back by itself. Watch what happens!" } };
+        else
+        {
+            // Nothing to choose: the goals go in the text and the card's button says "Let's explore!" (ShowShumin).
+            foreach (var o in objectives) goalText += $"\n•  {o.label}";
+            choices = new Choice[0];
+        }
+        return new GuidedEvent { id = e.id, title = e.title, text = $"{e.text}\n\n<b>{challenge}</b>{goalText}", choices = choices };
     }
 
     /// <summary>Called every frame from Update; true while a mission is running (nothing else happens).</summary>
