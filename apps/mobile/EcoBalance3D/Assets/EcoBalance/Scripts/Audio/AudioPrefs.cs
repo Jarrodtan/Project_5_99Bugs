@@ -15,6 +15,9 @@ public static class AudioPrefs
     public static float Voice { get => Get(VoiceKey); set { PlayerPrefs.SetFloat(VoiceKey, value); Apply(); } }
     public static float Sounds { get => Get(SoundsKey); set { PlayerPrefs.SetFloat(SoundsKey, value); Apply(); } }
 
+    // M3 feedback "SFX too loud": quieter mix under the player's sliders (1 = the audio team's original level).
+    const float SfxMix = 0.6f, AmbienceMix = 0.8f;
+
     static AudioManager baseFor;
     static float baseBgm = 1f, baseAmb = 1f, baseSfx = 1f;
 
@@ -33,8 +36,8 @@ public static class AudioPrefs
                 baseSfx = am.sfx != null ? am.sfx.volume : 1f;
             }
             if (am.bgm != null) am.bgm.volume = baseBgm * Music;
-            if (am.ambience != null) am.ambience.volume = baseAmb * Sounds;
-            if (am.sfx != null) am.sfx.volume = baseSfx * Sounds;
+            if (am.ambience != null) am.ambience.volume = baseAmb * Sounds * AmbienceMix;
+            if (am.sfx != null) am.sfx.volume = baseSfx * Sounds * SfxMix;
         }
         Mascot.ApplyVoiceVolume();
     }
