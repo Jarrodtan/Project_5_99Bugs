@@ -48,6 +48,32 @@
           "effects": [ { "kind": "SheepThirst", "value": 0.8, "days": 3 } ]
         }
       ]
+    },
+    {
+      "id": "TEST-C2",
+      "story": "any",
+      "slot": "conditional",
+      "fromDay": 9,
+      "toDay": 12,
+      "trigger": "leopardsAbove",
+      "triggerValue": 50,
+      "title": "Test (conditional, never true)",
+      "text": "(Test) You should NOT see this card: its trigger (more than 50 leopards) never happens.",
+      "choices": [ { "label": "OK", "feedback": "OK" } ]
+    },
+    {
+      "id": "TEST-C2-F",
+      "story": "any",
+      "fallbackFor": "TEST-C2",
+      "title": "Test (fallback for TEST-C2)",
+      "text": "(Test, fallback) TEST-C2 never triggered by Day 12, so this stand-in appears from Day 13 instead.",
+      "choices": [
+        {
+          "label": "Help the grass grow",
+          "feedback": "Grass grows back 50% faster for 3 days.",
+          "effects": [ { "kind": "PlantRegen", "value": 1.5, "days": 3 } ]
+        }
+      ]
     }
   ]
 }

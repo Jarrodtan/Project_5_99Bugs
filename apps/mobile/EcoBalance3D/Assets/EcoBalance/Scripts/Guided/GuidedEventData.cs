@@ -27,6 +27,10 @@ public partial class GuidedChallenge
         /// (grass in %, animals as a count), compared with triggerValue. Empty = always true.</summary>
         public string trigger;
         public float triggerValue;
+        /// <summary>PDF "Fallback Events": the id of a conditional event this one replaces. It can only appear AFTER
+        /// that event's window has ended without it being shown (from the day after its toDay, for 3 days unless
+        /// fromDay / toDay say otherwise). The PDF calls these e.g. BS03-F.</summary>
+        public string fallbackFor;
         public List<ChoiceDef> choices = new List<ChoiceDef>();
         public bool addNatureChoice = true;   // adds "Let nature take its course" as the last choice
     }
@@ -58,6 +62,12 @@ public partial class GuidedChallenge
         if (file?.events == null) return;
 
         string story = FamilyManager.SelectedStory == FamilyStory.SnowLeopard ? "SnowLeopard" : "BlueSheep";
+
+        // Every event's last day, so a fallback knows when its conditional event has missed its window.
+        var lastDay = new Dictionary<string, int>();
+        foreach (var d in file.events)
+            if (!string.IsNullOrEmpty(d.id) && string.IsNullOrEmpty(d.fallbackFor)) lastDay[d.id] = WindowEnd(d);
+
         int added = 0;
         foreach (var d in file.events)
         {
@@ -70,8 +80,22 @@ public partial class GuidedChallenge
                 choices.Add(new Choice { label = "Let nature take its course", feedback = "You let nature take its course. Let's watch what happens!", apply = () => { } });
 
             int from = Mathf.Clamp(d.fromDay, 1, ChallengeDays);
-            int chapter = d.chapter > 0 ? d.chapter : ChapterForDay(from);
             string slot = string.IsNullOrEmpty(d.slot) ? "scheduled" : d.slot.ToLowerInvariant();
+            string main = d.fallbackFor;
+            Func<bool> mainMissed = () => true;
+            if (!string.IsNullOrEmpty(main))
+            {
+                if (!lastDay.TryGetValue(main, out int mainEnd))
+                {
+                    Debug.LogWarning($"[Guided] Events.json {d.id}: fallbackFor '{main}' is not an event in the file, skipped.");
+                    continue;
+                }
+                if (d.fromDay <= 0) from = Mathf.Min(mainEnd + 1, ChallengeDays);
+                if (d.toDay <= 0) d.toDay = Mathf.Min(from + 2, ChallengeDays);
+                slot = "scheduled";   // a fallback is the scheduled stand-in for the missed slot
+                mainMissed = () => Day > mainEnd && !resolved.Contains(main);   // only if the real event never showed
+            }
+            int chapter = d.chapter > 0 ? d.chapter : ChapterForDay(from);
             int to = d.toDay > 0 ? d.toDay : slot == "scheduled" ? from : chapter * DaysPerChapter;
             if (slot != "scheduled" && slot != "conditional" && slot != "flexible")
                 Debug.LogWarning($"[Guided] Events.json {d.id}: unknown slot '{d.slot}', treated as flexible.");
@@ -81,11 +105,19 @@ public partial class GuidedChallenge
                 id = d.id, title = d.title, text = d.text, chapter = chapter,
                 conditionBased = slot == "conditional",   // conditional events go before the others (existing rule)
                 slot = slot == "conditional" ? 1 : slot == "flexible" ? 2 : 0,   // 3c: director priority
-                eligible = () => Day >= from && Day <= to && trigger(),
+                eligible = () => Day >= from && Day <= to && mainMissed() && trigger(),
                 choices = choices.ToArray() });
             added++;
         }
         Debug.Log($"[Guided] {added} event(s) loaded from Events.json for the {story} story.");
+    }
+
+    int WindowEnd(EventDef d)
+    {
+        int from = Mathf.Clamp(d.fromDay, 1, ChallengeDays);
+        string slot = string.IsNullOrEmpty(d.slot) ? "scheduled" : d.slot.ToLowerInvariant();
+        int chapter = d.chapter > 0 ? d.chapter : ChapterForDay(from);
+        return d.toDay > 0 ? d.toDay : slot == "scheduled" ? from : chapter * DaysPerChapter;
     }
 
     /// <summary>The conditional slot's trigger as a check. Unknown names are logged and count as "always true".</summary>
