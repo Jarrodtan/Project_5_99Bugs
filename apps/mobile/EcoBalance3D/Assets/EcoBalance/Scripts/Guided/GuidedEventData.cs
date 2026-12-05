@@ -44,7 +44,8 @@ public partial class GuidedChallenge
     [Serializable] class EffectDef
     {
         public string kind;   // a GuidedEffects.Kind name: SheepThirst, LeopardThirst, SheepHunger, LeopardHunger, PlantRegen, Graze, HuntSuccess,
-                              // SheepDetection, LeopardDetection, HerdCohesion (holiday step 8)
+                              // SheepDetection, LeopardDetection, HerdCohesion (holiday step 8),
+                              // ProtectGrass (days only: closes the fullest grass patch near Miloy/Snowy to grazing)
         public float value;   // multiplier (1.5 = 50% more), or for HuntSuccess points added (0.15 = +15)
         public int days;
     }
@@ -142,11 +143,18 @@ public partial class GuidedChallenge
     static Action EffectsAction(string eventId, List<EffectDef> effects)
     {
         var list = new List<(GuidedEffects.Kind kind, float value, int days)>();
+        int protectDays = 0;
         foreach (var e in effects)
         {
+            if (e.kind == "ProtectGrass") { protectDays = Mathf.Max(protectDays, e.days); continue; }   // holiday 8b
             if (Enum.TryParse(e.kind, out GuidedEffects.Kind k)) list.Add((k, e.value, e.days));
             else Debug.LogWarning($"[Guided] Events.json {eventId}: unknown effect kind '{e.kind}', ignored.");
         }
-        return () => { foreach (var (k, v, d) in list) GuidedEffects.Add(k, v, d); };
+        return () =>
+        {
+            foreach (var (k, v, d) in list) GuidedEffects.Add(k, v, d);
+            if (protectDays > 0 && !GuidedProtection.ProtectNearFocal(protectDays))
+                Debug.Log($"[Guided] {eventId}: no grass patch could be protected (none edible, or it was the last one).");
+        };
     }
 }

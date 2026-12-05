@@ -35,9 +35,11 @@ public static class GuidedEffects
     {
         today = day;
         active.RemoveAll(e => day >= e.untilDay);
+        GuidedProtection.NewDay(day);   // holiday 8b: protected grass ends on its day too
     }
 
-    public static void Clear() { active.Clear(); today = 1; }
+    public static void Clear() { active.Clear(); today = 1; GuidedProtection.Clear(); }
+    public static int Today => today;
 
     static float Product(Kind k)
     {

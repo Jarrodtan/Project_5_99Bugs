@@ -66,12 +66,11 @@
       "text": "(Test, flexible slot) This card fills a free day between Day 8 and Day 22.",
       "choices": [
         {
-          "label": "Help the Blue Sheep",
-          "feedback": "Blue Sheep get thirsty 20% more slowly for 3 days.",
+          "label": "Protect a meadow",
+          "feedback": "This grass has some time to grow without being eaten. The sheep will need to find food in other areas for now.",
           "effects": [
             {
-              "kind": "SheepThirst",
-              "value": 0.8,
+              "kind": "ProtectGrass",
               "days": 3
             }
           ]

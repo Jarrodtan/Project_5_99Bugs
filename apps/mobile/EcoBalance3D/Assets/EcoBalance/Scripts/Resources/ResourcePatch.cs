@@ -38,7 +38,10 @@ public class ResourcePatch : MonoBehaviour
 
     public ResourceDefinition Resource => resource;
     public float Amount => amount;
-    public bool IsEdible => amount >= minEdibleAmount;
+    public bool IsEdible => amount >= minEdibleAmount && !IsProtected;
+    /// <summary>Holiday step 8b (PDF BS10 "Protect the Meadow"): sheep can't graze this patch for now. It still regrows
+    /// and still counts in Vegetation %. Set and cleared by <see cref="GuidedProtection"/>.</summary>
+    public bool IsProtected { get; set; }
     // [AI-GENERATED] Cursor (Grok 4.7) - reviewed by Yande
     public bool IsWater => isWater;
     public float MaxAmount => resource != null ? resource.maxAmount : 100f;   // public for GuidedPlant (low-grass check)
@@ -106,6 +109,7 @@ public class ResourcePatch : MonoBehaviour
     // An animal eats / drinks: takes up to `requested` from the patch, returns how much was actually taken.
     public float Consume(float requested)
     {
+        if (IsProtected) return 0f;   // a sheep already standing on it gets nothing and looks for other food
         float taken = Remove(requested);
         if (taken > 0f) Consumed?.Invoke(this, taken);   // [AI-GENERATED] Claude Code (Claude Opus 5.5): Field Journal food & water graph
         return taken;
