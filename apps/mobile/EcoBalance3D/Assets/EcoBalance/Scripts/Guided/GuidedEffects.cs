@@ -55,6 +55,40 @@ public static class GuidedEffects
     }
 
     public static void Clear() { active.Clear(); today = 1; GuidedProtection.Clear(); }
+
+    // [AI-GENERATED] Claude Code (Claude Opus 5.5): holiday 15, Active Effect Indicator (PDF) on the focal stats card.
+    /// <summary>Short kid-friendly lines for effects that touch this animal, e.g. "Gets thirsty faster: 3 days left".</summary>
+    public static List<string> Describe(AnimalBrain a)
+    {
+        var lines = new List<string>();
+        if (a == null) return lines;
+        bool pred = a.IsPredatorSpecies;
+        foreach (var e in active)
+        {
+            if (e.who != null && !e.who.Contains(a)) continue;
+            string what = Words(e.kind, e.value, pred);
+            if (what == null) continue;
+            int left = System.Math.Max(1, e.untilDay - today);
+            string line = $"{what}: {left} day{(left == 1 ? "" : "s")} left";
+            if (!lines.Contains(line)) lines.Add(line);
+        }
+        return lines;
+    }
+
+    static string Words(Kind k, float v, bool pred)
+    {
+        bool up = v > 1f;
+        switch (k)
+        {
+            case Kind.SheepThirst when !pred: case Kind.LeopardThirst when pred: return up ? "Gets thirsty faster" : "Gets thirsty slower";
+            case Kind.SheepHunger when !pred: case Kind.LeopardHunger when pred: return up ? "Gets hungry faster" : "Gets hungry slower";
+            case Kind.SheepDetection when !pred: case Kind.LeopardDetection when pred: return up ? "Spots others from further" : "Spots others only up close";
+            case Kind.HerdCohesion when !pred: return up ? "Herd stays close" : "Herd spreads out";
+            case Kind.PlantRegen: return up ? "Grass grows faster" : "Grass grows slower";
+            case Kind.HuntSuccess when pred: return v > 0f ? "Hunting is easier" : "Hunting is harder";
+            default: return null;
+        }
+    }
     public static int Today => today;
 
     // Species-wide effects always count; targeted ones only for the animal asked about.

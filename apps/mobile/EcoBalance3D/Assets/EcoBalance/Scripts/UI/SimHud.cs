@@ -476,7 +476,7 @@ public class SimHud : MonoBehaviour
     // [AI-GENERATED] Claude Code (Claude Opus 5.5): crossing the river or a stream at a ford (same check as the swim animation).
     static bool Swimming(AnimalBrain a) => HimalayaRiver.InWater(a.transform.position, AnimalMotionBridge.SwimWithin);
 
-    static string ActionWords(AnimalBrain a) => Swimming(a)
+    internal static string ActionWords(AnimalBrain a) => Swimming(a)   // also read by GuidedStatsCard
         ? (a.CurrentAction == AnimalBrain.AnimalAction.Fleeing ? "Swimming away!" : "Swimming")
         : a.CurrentAction switch
     {

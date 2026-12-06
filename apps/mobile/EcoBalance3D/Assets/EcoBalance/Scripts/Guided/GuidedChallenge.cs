@@ -156,7 +156,7 @@ public partial class GuidedChallenge : MonoBehaviour
         bool busy = !finished && (!introDone || showing || missionCardOpen || chapterOpen || mission != null || pending != null);
         if (busy && !AnimalInfoUI.Suppressed && AnimalInfoUI.Instance != null) AnimalInfoUI.Instance.HidePanel();
         AnimalInfoUI.Suppressed = busy;
-        if (finished) return;
+        if (finished) { GuidedStatsCard.SetVisible(false); return; }   // holiday 15: no stats over the ending
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): until Start, keep the live weather box, name tags, ring and
         // camera buttons hidden: they flashed on load (also while the animals are still spawning) before the intro card.
         IntroPending = !introDone;
@@ -164,6 +164,7 @@ public partial class GuidedChallenge : MonoBehaviour
         bool weatherWanted = introDone && !showing && !chapterOpen && !missionCardOpen && !ScreenFlow.LeaveOpen;   // no weather box behind any card or the Leave box
         if (!weatherWanted) { SimHud.SetWeatherVisible(false); weatherShown = false; }   // every frame: it can appear a moment later
         else if (!weatherShown) { SimHud.SetWeatherVisible(true); weatherShown = true; }
+        GuidedStatsCard.SetVisible(weatherWanted && !ScreenFlow.LeaveOpen);   // holiday 15: focal stats, hidden behind cards like the weather box
         int day = Day;
         if (day != lastDay) { lastDay = day; GuidedEffects.NewDay(day); }
         if (!started)   // wait for the animals to spawn
