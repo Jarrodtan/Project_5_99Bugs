@@ -91,7 +91,7 @@ public class FamilyManager : MonoBehaviour
 
     /// <summary>Research doc, Starting Population Configuration.</summary>
     public static (int sheep, int leopards) StartingPopulation(FamilyStory story) =>
-        story == FamilyStory.SnowLeopard ? (25, 3) : (20, 2);   // 28 Nov (Shumin): 2 leopards in Miloy's story so they can breed
+        story == FamilyStory.SnowLeopard ? (50, 6) : (40, 4);   // 28 Nov (Shumin): leopards in Miloy's story so they can breed; holiday step 14: doubled with the 2x map (M3 feedback: too few animals)
 
     /// <summary>
     /// SCRUM-381, focal animal protection rule (research doc): predators can't target Milo while at least one
