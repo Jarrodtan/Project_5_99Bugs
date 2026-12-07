@@ -17,11 +17,24 @@ public static class UiPrefabMaker
     [MenuItem("EcoBalance/UI/Make UI Prefabs")]
     public static void MakeAll()
     {
+        // Shumin's button sprites and fonts are borrowed from her scene UI while the defaults are built.
+        if (GameObject.Find("Canvas") == null && UnityEngine.SceneManagement.SceneManager.GetSceneByName("GuidedExploration").isLoaded == false)
+            Debug.LogWarning("[UiPrefabMaker] Open Scenes/GuidedExploration first for Shumin's look (cream buttons, Chewy font). Making plain defaults.");
         if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets/EcoBalance/Resources", "UI");
         int made = 0;
         made += Make(GuidedStatsCard.PrefabPath, parent => GuidedStatsCard.BuildDefault(parent), StatsCardSprites);
         made += Make(GuidedChallenge.TrackerPrefab, GuidedChallenge.BuildMissionTracker, null);
         made += Make(GuidedChallenge.DonePrefab, GuidedChallenge.BuildMissionDone, null);
+        made += Make(GuidedChallenge.DailyTrackerPrefab, GuidedChallenge.BuildDailyTracker, null);
+        made += Make(GuidedChallenge.DailyCardPrefab, GuidedChallenge.BuildDailyCard, null);
+        made += Make(GuidedChallenge.ChapterPrefab, GuidedChallenge.BuildChapterCard, null);
+        made += Make(DramaDirector.BannerPrefab, DramaDirector.BuildBanner, null);
+        made += Make(DramaDirector.StatusPrefab, DramaDirector.BuildStatusPill, null);
+        made += Make(CaseDiscoveryToast.PrefabPath, CaseDiscoveryToast.BuildDefault, null);
+
+        // Look settings for UI made while the game runs (name tags, weather line, terrain panel).
+        string stylePath = "Assets/EcoBalance/Resources/" + UiStyle.Path + ".asset";
+        if (!File.Exists(stylePath)) { AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<UiStyle>(), stylePath); made++; Debug.Log($"[UiPrefabMaker] Made {stylePath}"); }
         AssetDatabase.SaveAssets();
         Debug.Log($"[UiPrefabMaker] {made} new UI prefab(s) in {Folder}. Existing ones were left as they are.");
     }
@@ -30,10 +43,15 @@ public static class UiPrefabMaker
     {
         string path = "Assets/EcoBalance/Resources/" + resourcesPath + ".prefab";
         if (File.Exists(path)) { Debug.Log($"[UiPrefabMaker] Kept {path} (delete it to rebuild the default)."); return 0; }
-        var go = build(null);
+        // Build under a switched-off holder: buttons then never "wake up" in the editor (Unity's Selectable list
+        // threw IndexOutOfRange when buttons were enabled outside a scene). The saved prefab is still active.
+        var holder = new GameObject("UiPrefabMaker holder") { hideFlags = HideFlags.HideAndDontSave };
+        holder.SetActive(false);
+        var go = build(holder.transform);
         fix?.Invoke(go);
+        KeepGeneratedSprites(go);
         PrefabUtility.SaveAsPrefabAsset(go, path);
-        Object.DestroyImmediate(go);
+        Object.DestroyImmediate(holder);   // also removes go
         Debug.Log($"[UiPrefabMaker] Made {path}");
         return 1;
     }
@@ -57,6 +75,49 @@ public static class UiPrefabMaker
         }
         // Health shows the animal (sheep or leopard), so it is chosen at runtime; the card background
         // stays the code fallback colour until a designer drops Shumin's cream panel sprite on "Card".
+    }
+
+    // Some defaults draw with a sprite made in code (RoundedSprite). A prefab can't keep that, so save it once
+    // as a real image (Art & Design/UI/Generated/RoundedPanel.png) and point the prefab at the file.
+    static void KeepGeneratedSprites(GameObject root)
+    {
+        foreach (var img in root.GetComponentsInChildren<Image>(true))
+        {
+            if (img.sprite == null || EditorUtility.IsPersistent(img.sprite)) continue;
+            img.sprite = img.sprite.name.Contains("Rounded") ? RoundedAsset(img.sprite) : null;
+        }
+    }
+
+    static Sprite RoundedAsset(Sprite generated)
+    {
+        const string dir = "Assets/EcoBalance/Art & Design/UI/Generated", path = dir + "/RoundedPanel.png";
+        if (!File.Exists(path))
+        {
+            Directory.CreateDirectory(dir);
+            // The generated texture isn't readable (made non-readable to save memory): copy it through the GPU.
+            var src = generated.texture;
+            var rt = RenderTexture.GetTemporary(src.width, src.height, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(src, rt);
+            var prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var copy = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false);
+            copy.ReadPixels(new Rect(0, 0, src.width, src.height), 0, 0);
+            copy.Apply();
+            RenderTexture.active = prev;
+            RenderTexture.ReleaseTemporary(rt);
+            File.WriteAllBytes(path, copy.EncodeToPNG());
+            Object.DestroyImmediate(copy);
+            AssetDatabase.ImportAsset(path);
+            var ti = (TextureImporter)AssetImporter.GetAtPath(path);
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spriteImportMode = SpriteImportMode.Single;   // one sprite with the border (Multiple gave a sprite with no border = oval)
+            ti.spriteBorder = generated.border;   // keeps the 9-slice corners
+            var ts = new TextureImporterSettings(); ti.ReadTextureSettings(ts);
+            ts.spriteMeshType = SpriteMeshType.FullRect;   // Tight would stretch it into an oval (Sliced needs Full Rect)
+            ti.SetTextureSettings(ts);
+            ti.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
     static void Set(GameObject root, string name, Sprite s)

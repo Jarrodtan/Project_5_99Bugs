@@ -35,6 +35,7 @@ public class GuidedStatsCard : MonoBehaviour
     Canvas canvas;
     GameObject details;
     TextMeshProUGUI nameTxt, toggleTxt, actionTxt, effectsTxt;
+    RectTransform toggleArrow;   // Ecosystem Overview's arrow (Icons Assets_9): points down when closed, up when open
     GameObject pillStats;
     readonly TextMeshProUGUI[] pillNums = new TextMeshProUGUI[3];
     readonly Color[] pillInk = new Color[3];   // the prefab's own text colours, used when not low
@@ -91,6 +92,10 @@ public class GuidedStatsCard : MonoBehaviour
         {
             var img = statIcons[i];
             if (img == null) continue;
+            // Placeholders (Resources/UI/Icons, swap the PNGs to restyle): heart = Health; meat = a leopard's Fullness.
+            if (i % 3 == 2 && (img.sprite == null || !iconPicked[i])) img.sprite = Placeholder("Heart") ?? img.sprite;
+            if (i % 3 == 0 && a.IsPredatorSpecies && !iconPicked[i]) img.sprite = Placeholder("Meat") ?? img.sprite;
+            iconPicked[i] = true;
             if (img.sprite == null) img.sprite = StatIcon(i % 3, a.IsPredatorSpecies);
             img.enabled = img.sprite != null;   // no white square while a sprite is missing
         }
@@ -116,6 +121,45 @@ public class GuidedStatsCard : MonoBehaviour
     }
 
     // Fullness = leaf, Hydration = water drop (Ecosystem Overview's icons, Icons Assets_0 / _1); Health = the animal.
+    // Holiday: the same arrow as Ecosystem Overview instead of + / -. A designer can put their own Image named
+    // "ToggleArrow" in the prefab; otherwise one is made next to the old Toggle text, which is then hidden.
+    static RectTransform ToggleArrow(Transform existing, TextMeshProUGUI toggle)
+    {
+        if (existing != null) { existing.localRotation = Quaternion.Euler(0f, 0f, 180f); return (RectTransform)existing; }
+        if (toggle == null) return null;
+        Sprite arrow = null;
+        foreach (var sp in Resources.FindObjectsOfTypeAll<Sprite>()) if (sp != null && sp.name == "Icons Assets_9") { arrow = sp; break; }
+        if (arrow == null) return null;
+        var go = new GameObject("ToggleArrow", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+        go.transform.SetParent(toggle.transform.parent, false);
+        go.transform.SetSiblingIndex(toggle.transform.GetSiblingIndex() + 1);
+        var img = go.GetComponent<Image>(); img.sprite = arrow; img.preserveAspect = true; img.raycastTarget = false;
+        img.color = toggle.color;
+        var le = go.GetComponent<LayoutElement>(); le.preferredWidth = le.preferredHeight = 26f;
+        go.transform.localRotation = Quaternion.Euler(0f, 0f, 180f);   // closed: points down (the card opens downward)
+        // Keep the arrow at the right edge whether open or closed: the header fills the card's width and a
+        // stretchy gap sits before the arrow (it used to follow the name when the numbers hid).
+        var gap = new GameObject("ArrowGap", typeof(RectTransform), typeof(LayoutElement));
+        gap.transform.SetParent(toggle.transform.parent, false);
+        gap.transform.SetSiblingIndex(go.transform.GetSiblingIndex());
+        gap.GetComponent<LayoutElement>().flexibleWidth = 1f;
+        var header = toggle.transform.parent;
+        if (header.parent != null && header.parent.TryGetComponent(out VerticalLayoutGroup v)) v.childForceExpandWidth = true;
+        if (header.TryGetComponent(out HorizontalLayoutGroup h)) h.childForceExpandWidth = false;
+        return (RectTransform)go.transform;
+    }
+
+    readonly bool[] iconPicked = new bool[6];
+
+    static Sprite Placeholder(string name)
+    {
+        var all = Resources.LoadAll<Sprite>("UI/Icons/" + name);
+        if (all != null && all.Length > 0) return all[0];
+        // A PNG dropped in without "Sprite" import still works: make the sprite here.
+        var tex = Resources.Load<Texture2D>("UI/Icons/" + name);
+        return tex != null ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f) : null;
+    }
+
     static Sprite StatIcon(int stat, bool predator)
     {
         if (stat == 2) return SimHud.AnimalIcon(predator);
@@ -141,6 +185,7 @@ public class GuidedStatsCard : MonoBehaviour
         if (details != null) details.SetActive(open);
         if (pillStats != null) pillStats.SetActive(!open);   // the bars show the numbers when open
         if (toggleTxt != null) toggleTxt.text = open ? "-" : "+";
+        if (toggleArrow != null) toggleArrow.localRotation = Quaternion.Euler(0f, 0f, open ? 0f : 180f);
         nextRefresh = 0f;
     }
 
@@ -164,6 +209,8 @@ public class GuidedStatsCard : MonoBehaviour
         icon = Get<Image>("AnimalIcon");
         nameTxt = Get<TextMeshProUGUI>("Name");
         toggleTxt = Get<TextMeshProUGUI>("Toggle");
+        toggleArrow = ToggleArrow(Find(root, "ToggleArrow"), toggleTxt);
+        if (toggleArrow != null && toggleTxt != null) toggleTxt.gameObject.SetActive(false);
         actionTxt = Get<TextMeshProUGUI>("Action");
         effectsTxt = Get<TextMeshProUGUI>("Effects");
         pillStats = Find(root, "Numbers")?.gameObject;

@@ -35,6 +35,11 @@ public class FamilyMarkers : MonoBehaviour
 
     void Start()
     {
+        // Holiday: added by code, so its Inspector fields can't be edited; take them from Resources/UI/UiStyle.
+        var st = UiStyle.Current;
+        tagFontSize = st.tagFontSize; mainTagColor = st.mainTagColor; mainTagText = st.mainTagText;
+        tagColor = st.tagColor; tagBackground = st.tagBackground; tagGap = st.tagGap;
+        ringColor = st.ringColor; ringScale = st.ringScale; ringMinRadius = st.ringMinRadius;
         var go = new GameObject("Family Name Tags", typeof(Canvas), typeof(CanvasScaler));
         go.transform.SetParent(transform, false);
         canvas = go.GetComponent<Canvas>();

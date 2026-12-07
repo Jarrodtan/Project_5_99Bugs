@@ -110,5 +110,26 @@ M2 turns the M1 sandbox into two modes, chosen after Home → Choose an ecosyste
 
 Simulation rules follow the research document (Simulation Logic tab); see [architecture.md](../architecture.md) section 2.2 for the values used.
 
+## 12. Holiday update (Dec 2026)
+
+*Added by Tech for review by Design (Shu Min). Full component list: [architecture.md](../architecture.md) section 3c.*
+
+- **Guided story:** 96 days, one chapter per season (24 days each). Events come from Shu Min's event library through 3 slots per season; the mascot announces each one.
+- **World:** twice the map area; starting animals as in the design doc (Miloy 20 sheep / 2 leopards, Snowy 25 / 3); low-poly flat colours; grass rings only where animals can eat.
+- **Miloy / Snowy stats card (Guided):** top right. Closed: animal, name, food, water, health. Tap to open: bars, what the animal is doing, active effects ("Gets thirsty faster: 3 days left"). Hidden while a card or Animal Information is open.
+
+### What Design can change without code
+
+| What | Where (Unity) | Notes |
+|---|---|---|
+| Stats card, mission tracker, mission complete, daily tracker + card, chapter card, Watch banner, status pill, case toast | `Assets/EcoBalance/Resources/UI/*.prefab` | Move, resize, recolour, swap sprites and fonts. **Keep object names** (e.g. `Name`, `FullnessFill`): the game finds parts by name |
+| Name tags, ground ring, weather line, Edit Terrain panel | `Resources/UI/UiStyle.asset` | Colours, sizes, positions in the Inspector |
+| Terrain and water colours | `Resources/LowPolyStyle.asset` (if missing: right-click > Create > LowPolyStyle in Resources) | Flat colour per layer, snow in Winter |
+| Stats card icons (heart = Health, meat = Snowy's food) | `Resources/UI/Icons/Heart.png`, `Meat.png` | Placeholders drawn by Tech: replace the PNGs, same names. Leaf and drop are Shu Min's (Icons Assets) |
+| Guided events | `Resources/Guided/Events.json` | Text, choices, effects, days |
+| Scene UI (event cards, mascot, endings, gallery, menus) | The scenes themselves | Already Shu Min's UI |
+
+To reset a prefab to the default look, delete it and run EcoBalance > UI > Make UI Prefabs.
+
 ---
 *Compiled from the team's concept draft, M1 Feature Plan and milestone workbook. Formatted with AI assistance (Claude Code, Claude Opus 5.5) by Tan Wei Leong.*

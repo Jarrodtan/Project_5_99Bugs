@@ -219,7 +219,8 @@ public class SimHud : MonoBehaviour
                     movedWeather.Add(rt);
                     // Top-left, under the "Himalayan Highlands" title box: the bottom-left is the control bar.
                     rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
-                    rt.anchoredPosition = new Vector2(48f, -215f);   // clear of the title box and the Back button
+                    var style = UiStyle.Current;   // holiday: position / size / colour editable in Resources/UI/UiStyle
+                    rt.anchoredPosition = style.weatherPosition;   // default clear of the title box and the Back button
                     txt.alignment = TextAlignmentOptions.TopLeft;
 
                     // White text was lost on the snowy peaks: the same dark pill as the day panel behind it.
@@ -230,7 +231,7 @@ public class SimHud : MonoBehaviour
                     brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(0f, 1f);
                     Vector2 size = txt.GetPreferredValues(txt.text);
                     brt.anchoredPosition = rt.anchoredPosition + new Vector2(-30f, 14f);
-                    brt.sizeDelta = size + new Vector2(60f, 28f);
+                    brt.sizeDelta = size + style.weatherPadding;
                     var img = bg.GetComponent<Image>();
                     img.color = new Color(0.08f, 0.1f, 0.14f, 0.75f);
                     img.raycastTarget = false;
@@ -238,10 +239,10 @@ public class SimHud : MonoBehaviour
                     var cream = ScreenFlow.ShuminSprite("SpeedBtn", "FieldJournalBtn");
                     if (cream != null) { img.sprite = cream; img.type = Image.Type.Sliced; img.color = Color.white; }
                     else img.color = new Color(0.98f, 0.94f, 0.84f, 0.95f);
-                    txt.color = new Color(0.22f, 0.16f, 0.1f);
+                    txt.color = style.weatherText;
                     var font = ScreenFlow.ShuminFont("Playpen");
                     if (font != null) txt.font = font;
-                    txt.fontSize *= 0.8f;   // smaller than the title box, it is secondary info
+                    txt.fontSize *= style.weatherTextScale;   // smaller than the title box, it is secondary info
                     bg.AddComponent<FitBehindText>().text = txt;   // keep it sized to the text as it changes
                 }
                 if (withHud && t is RectTransform r2 && movedWeather.Contains(r2)) moved = true;
@@ -614,6 +615,6 @@ public class FitBehindText : MonoBehaviour
         last = text.text;
         var rt = (RectTransform)transform;
         rt.anchoredPosition = text.rectTransform.anchoredPosition + new Vector2(-30f, 14f);
-        rt.sizeDelta = text.GetPreferredValues(text.text) + new Vector2(60f, 28f);
+        rt.sizeDelta = text.GetPreferredValues(text.text) + UiStyle.Current.weatherPadding;
     }
 }

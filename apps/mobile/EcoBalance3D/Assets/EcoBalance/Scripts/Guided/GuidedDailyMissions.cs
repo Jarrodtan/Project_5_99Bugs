@@ -201,7 +201,8 @@ public partial class GuidedChallenge
         PopupOpen = true;
         if (speed != null) speed.Pause();
         Mascot.Hide();
-        if (!missionCardStyled) { ScreenFlow.StyleLikeShumin(missionCard, null); missionCardStyled = true; }
+        if (!missionCardStyled) {   // always Shu Min's card look (rect, slightly rounded), like her event card
+            ScreenFlow.StyleLikeShumin(missionCard, null); missionCardStyled = true; }
         missionHeader.text = header;
         missionTitle.text = title;
         missionBody.text = body;
@@ -324,44 +325,75 @@ public partial class GuidedChallenge
 
     // ---------- UI ----------
 
+    public const string DailyTrackerPrefab = "UI/DailyMissionTracker", DailyCardPrefab = "UI/DailyMissionCard";
+
     void BuildMissionUI(Transform root)
     {
-        // Tracker on the left under the HUD's top boxes (the Everest temperature box ends near y 260); taps go
-        // through it to the world.
-        trackerBox = Box(root, "Mission tracker", new Vector2(0f, 1f), new Vector2(24f, -285f), new Vector2(560f, 230f), new Color(0.99f, 0.96f, 0.88f, 0.95f));
-        trackerBox.GetComponent<Image>().sprite = RoundedSprite.Get(); trackerBox.GetComponent<Image>().type = Image.Type.Sliced;
-        trackerBox.GetComponent<Image>().raycastTarget = false;
-        var edge = trackerBox.AddComponent<Outline>(); edge.effectColor = new Color(0.55f, 0.42f, 0.25f, 0.8f); edge.effectDistance = new Vector2(3f, -3f);
-        trackerMedal = new GameObject("Medal", typeof(RectTransform)).GetComponent<RectTransform>();
-        trackerMedal.SetParent(trackerBox.transform, false);
-        trackerMedal.anchorMin = trackerMedal.anchorMax = trackerMedal.pivot = new Vector2(1f, 1f);
-        trackerMedal.anchoredPosition = new Vector2(-16f, -14f); trackerMedal.sizeDelta = new Vector2(60f, 60f);
-        trackerMedal.gameObject.AddComponent<BadgeMedalGraphic>().raycastTarget = false;
-        var mt = EndingCelebration.Text(trackerMedal, "1", 34f, Color.white, FontStyles.Bold);
-        mt.rectTransform.anchorMin = Vector2.zero; mt.rectTransform.anchorMax = Vector2.one; mt.rectTransform.offsetMin = mt.rectTransform.offsetMax = Vector2.zero;
-        trackerText = Label(trackerBox.transform, "", 30f, new Color(0.22f, 0.16f, 0.1f), 22f, 14f, 12f, TextAlignmentOptions.TopLeft);
-        trackerText.rectTransform.offsetMax = new Vector2(-84f, -14f);
-        trackerText.fontSizeMin = 22f;   // readable for young children
+        // Holiday: both are prefabs designers can edit (Resources/UI/...); see UiPrefab.
+        trackerBox = UiPrefab.LoadOrBuild(DailyTrackerPrefab, root, BuildDailyTracker);
+        trackerMedal = UiPrefab.Part<RectTransform>(trackerBox, "Medal");
+        trackerText = UiPrefab.Part<TextMeshProUGUI>(trackerBox, "TrackerText");
         trackerBox.SetActive(false);
 
-        missionPanel = Dim(root, "Mission");
-        missionCard = Box(missionPanel.transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1160f, 900f), new Color(0.97f, 0.97f, 0.95f, 1f));
-        var card = missionCard.transform;
-        missionHeader = Label(card, "", 30f, new Color(0.55f, 0.42f, 0.25f), 60f, 34f, 820f, TextAlignmentOptions.Top);
-        missionTitle = Label(card, "", 56f, new Color(0.12f, 0.16f, 0.2f), 60f, 80f, 740f, TextAlignmentOptions.Top);
-        missionMedal = new GameObject("Medal", typeof(RectTransform)).GetComponent<RectTransform>();
-        missionMedal.SetParent(card, false);
-        missionMedal.anchorMin = missionMedal.anchorMax = missionMedal.pivot = new Vector2(0.5f, 1f);
-        missionMedal.anchoredPosition = new Vector2(0f, -165f); missionMedal.sizeDelta = new Vector2(340f, 155f);
-        missionBody = Label(card, "", 34f, new Color(0.2f, 0.24f, 0.28f), 70f, 180f, 160f, TextAlignmentOptions.Top);
-        missionBody.fontSizeMin = 24f;
+        missionPanel = UiPrefab.LoadOrBuild(DailyCardPrefab, root, BuildDailyCard);
+        missionCard = UiPrefab.PartGo(missionPanel, "Card");
+        missionHeader = UiPrefab.Part<TextMeshProUGUI>(missionPanel, "Header");
+        missionTitle = UiPrefab.Part<TextMeshProUGUI>(missionPanel, "Title");
+        missionMedal = UiPrefab.Part<RectTransform>(missionPanel, "Medal");
+        missionBody = UiPrefab.Part<TextMeshProUGUI>(missionPanel, "Body");
         missionButtons = new Button[3]; missionButtonLabels = new TextMeshProUGUI[3];
         for (int i = 0; i < 3; i++)
         {
-            var b = Box(card, $"Answer {i + 1}", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(960f, MissionButtonHeight), new Color(0.3f, 0.62f, 0.38f), new Vector2(0.5f, 0f));
-            missionButtons[i] = b.AddComponent<Button>();
-            missionButtonLabels[i] = Label(b.transform, "", 34f, Color.white, 20f);
+            var b = UiPrefab.PartGo(missionPanel, $"Answer {i + 1}");
+            missionButtons[i] = b.GetComponent<Button>() ?? b.AddComponent<Button>();
+            missionButtonLabels[i] = b.GetComponentInChildren<TextMeshProUGUI>(true);
         }
         missionPanel.SetActive(false);
+    }
+
+    /// <summary>Default daily mission tracker, on the left under the HUD's top boxes (the Everest temperature box
+    /// ends near y 260); taps go through it to the world. Parts: Medal (with Text), TrackerText.</summary>
+    public static GameObject BuildDailyTracker(Transform root)
+    {
+        var box = Box(root, "DailyMissionTracker", new Vector2(0f, 1f), new Vector2(24f, -285f), new Vector2(560f, 230f), new Color(0.99f, 0.96f, 0.88f, 0.95f));
+        box.GetComponent<Image>().sprite = RoundedSprite.Get(); box.GetComponent<Image>().type = Image.Type.Sliced;
+        box.GetComponent<Image>().raycastTarget = false;
+        var edge = box.AddComponent<Outline>(); edge.effectColor = new Color(0.55f, 0.42f, 0.25f, 0.8f); edge.effectDistance = new Vector2(3f, -3f);
+        var medal = new GameObject("Medal", typeof(RectTransform)).GetComponent<RectTransform>();
+        medal.SetParent(box.transform, false);
+        medal.anchorMin = medal.anchorMax = medal.pivot = new Vector2(1f, 1f);
+        medal.anchoredPosition = new Vector2(-16f, -14f); medal.sizeDelta = new Vector2(60f, 60f);
+        medal.gameObject.AddComponent<BadgeMedalGraphic>().raycastTarget = false;
+        var mt = EndingCelebration.Text(medal, "1", 34f, Color.white, FontStyles.Bold);
+        mt.rectTransform.anchorMin = Vector2.zero; mt.rectTransform.anchorMax = Vector2.one; mt.rectTransform.offsetMin = mt.rectTransform.offsetMax = Vector2.zero;
+        var text = Label(box.transform, "", 30f, new Color(0.22f, 0.16f, 0.1f), 22f, 14f, 12f, TextAlignmentOptions.TopLeft);
+        text.name = "TrackerText";
+        text.rectTransform.offsetMax = new Vector2(-84f, -14f);
+        text.fontSizeMin = 22f;   // readable for young children
+        return box;
+    }
+
+    /// <summary>Default daily mission card. Parts: Card, Header, Title, Medal, Body, Answer 1-3 (each with a text).</summary>
+    public static GameObject BuildDailyCard(Transform root)
+    {
+        var panel = Dim(root, "DailyMissionCard");
+        var cardGo = Box(panel.transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1160f, 900f), new Color(0.97f, 0.97f, 0.95f, 1f));
+        var card = cardGo.transform;
+        Label(card, "", 30f, new Color(0.55f, 0.42f, 0.25f), 60f, 34f, 820f, TextAlignmentOptions.Top).name = "Header";
+        Label(card, "", 56f, new Color(0.12f, 0.16f, 0.2f), 60f, 80f, 740f, TextAlignmentOptions.Top).name = "Title";
+        var medal = new GameObject("Medal", typeof(RectTransform)).GetComponent<RectTransform>();
+        medal.SetParent(card, false);
+        medal.anchorMin = medal.anchorMax = medal.pivot = new Vector2(0.5f, 1f);
+        medal.anchoredPosition = new Vector2(0f, -165f); medal.sizeDelta = new Vector2(340f, 155f);
+        var body = Label(card, "", 34f, new Color(0.2f, 0.24f, 0.28f), 70f, 180f, 160f, TextAlignmentOptions.Top);
+        body.name = "Body";
+        body.fontSizeMin = 24f;
+        for (int i = 0; i < 3; i++)
+        {
+            var b = Box(card, $"Answer {i + 1}", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(960f, MissionButtonHeight), new Color(0.3f, 0.62f, 0.38f), new Vector2(0.5f, 0f));
+            b.AddComponent<Button>();
+            Label(b.transform, "", 34f, Color.white, 20f);
+        }
+        return panel;
     }
 }

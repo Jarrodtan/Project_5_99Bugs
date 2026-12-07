@@ -83,11 +83,12 @@ public class TerrainEditTool : MonoBehaviour
 
     // [AI-GENERATED] Claude Code (Claude Opus 5.5): Shumin's HUD look (28 Nov): cream card, cream buttons,
     // her green for the chosen brush, dark brown ink.
-    static readonly Color PanelColor = new Color(0.97f, 0.94f, 0.87f, 0.97f);
-    static readonly Color ButtonColor = new Color(0.9f, 0.85f, 0.74f, 1f);
-    static readonly Color ActiveColor = new Color(0.2f, 0.52f, 0.38f, 1f);
-    static readonly Color Ink = new Color(0.24f, 0.17f, 0.1f, 1f);
-    static readonly Color EdgeColor = new Color(0.45f, 0.32f, 0.18f, 0.8f);
+    // Holiday: colours come from Resources/UI/UiStyle so UX/GD can change them without code.
+    static Color PanelColor => UiStyle.Current.terrainPanel;
+    static Color ButtonColor => UiStyle.Current.terrainButton;
+    static Color ActiveColor => UiStyle.Current.terrainActiveButton;
+    static Color Ink => UiStyle.Current.terrainText;
+    static Color EdgeColor => UiStyle.Current.terrainEdge;
     readonly Dictionary<Tool, TMP_Text> toolLabels = new Dictionary<Tool, TMP_Text>();
     bool fontApplied;
 
@@ -97,7 +98,7 @@ public class TerrainEditTool : MonoBehaviour
     static readonly Color HudTextColor = new Color(0.196f, 0.196f, 0.196f, 1f);
     static readonly Vector2 HudReference = new Vector2(2560f, 1600f);   // same canvas size as the HUD and the pill
     // The panel was laid out for a 1920x1080 canvas; this scale keeps it the same size on screen (match 0.5).
-    static readonly float PanelScale = Mathf.Sqrt(2560f * 1600f / (1920f * 1080f));
+    static float PanelScale => Mathf.Sqrt(2560f * 1600f / (1920f * 1080f)) * UiStyle.Current.terrainPanelScale;
     // [AI-GENERATED END]
 
     public void Init(HimalayaTerrainBuilder tb, HimalayaResourcePlacer placer, NavMeshSurface surface, HimalayaSplatPainter painter = null)

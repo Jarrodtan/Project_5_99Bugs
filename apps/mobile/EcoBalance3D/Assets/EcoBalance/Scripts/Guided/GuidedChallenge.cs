@@ -552,6 +552,7 @@ public partial class GuidedChallenge : MonoBehaviour
                 SetText(t, "AmountTxt", $"x{(card++ == 0 ? Sheep : Leopards)}");
             }
         SetText(Find(introPanel, "GrassCard"), "ValueTxt", $"{Vegetation:0}%");
+        FillShuminChapterCard(1);   // holiday: the doc's Chapter 1 text for this story (Snowy had Miloy's)
         introPanel.gameObject.SetActive(true);
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): only the intro card can be used until Start: dim and
         // block the run behind it (Back still works), and no mascot until the run starts.

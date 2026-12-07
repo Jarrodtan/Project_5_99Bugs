@@ -166,24 +166,39 @@ public class CaseDiscoveryToast : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920, 1200);
         scaler.matchWidthOrHeight = 0.5f;
 
-        card = Panel(canvasGo.transform, "Card", CardColor);
+        // Holiday: the toast is a prefab designers can edit (Resources/UI/CaseDiscoveryToast); see UiPrefab.
+        var root = UiPrefab.LoadOrBuild(PrefabPath, canvasGo.transform, BuildDefault);
+        card = (RectTransform)root.transform;
+        group = root.GetComponent<CanvasGroup>() ?? root.AddComponent<CanvasGroup>();
+        titleText = UiPrefab.Part<TextMeshProUGUI>(root, "CaseTitle");
+        UiPrefab.OnClick(root, "OpenJournalBtn", OpenJournal);
+        UiPrefab.OnClick(root, "CloseBtn", Hide);
+        card.gameObject.SetActive(false);
+    }
+
+    public const string PrefabPath = "UI/CaseDiscoveryToast";
+
+    /// <summary>Default toast. Parts: CaseTitle, OpenJournalBtn, CloseBtn.</summary>
+    public static GameObject BuildDefault(Transform parent)
+    {
+        var card = Panel(parent, "CaseDiscoveryToast", CardColor);
         card.anchorMin = card.anchorMax = card.pivot = new Vector2(0.5f, 1f);
         card.sizeDelta = new Vector2(1000f, 180f);
-        group = card.gameObject.AddComponent<CanvasGroup>();
+        card.gameObject.AddComponent<CanvasGroup>();
 
         var accent = Panel(card, "Accent", Green);
         accent.anchorMin = Vector2.zero; accent.anchorMax = new Vector2(0f, 1f); accent.pivot = new Vector2(0f, 0.5f);
         accent.sizeDelta = new Vector2(16f, 0f);
 
         Text(card, "NEW CASE DISCOVERED!", 26f, Green, FontStyles.Bold, new Vector2(48f, -22f), new Vector2(640f, 36f));
-        titleText = Text(card, "", 44f, TitleColor, FontStyles.Bold, new Vector2(48f, -58f), new Vector2(640f, 60f));
+        Text(card, "", 44f, TitleColor, FontStyles.Bold, new Vector2(48f, -58f), new Vector2(640f, 60f)).name = "CaseTitle";
         Text(card, "Open your Field Journal to find out what happened.", 26f, BodyColor, FontStyles.Normal, new Vector2(48f, -122f), new Vector2(640f, 40f));
 
         var open = Panel(card, "OpenJournalBtn", Blue);
         open.anchorMin = open.anchorMax = open.pivot = new Vector2(1f, 0.5f);
         open.anchoredPosition = new Vector2(-84f, 0f);
         open.sizeDelta = new Vector2(220f, 96f);
-        open.gameObject.AddComponent<Button>().onClick.AddListener(OpenJournal);
+        open.gameObject.AddComponent<Button>();
         var openLabel = Text(open, "Open\nJournal", 30f, Color.white, FontStyles.Bold, Vector2.zero, Vector2.zero);
         Fill(openLabel.rectTransform);
         openLabel.alignment = TextAlignmentOptions.Center;
@@ -191,12 +206,11 @@ public class CaseDiscoveryToast : MonoBehaviour
         var close = Panel(card, "CloseBtn", new Color(0f, 0f, 0f, 0f));
         close.anchorMin = close.anchorMax = close.pivot = new Vector2(1f, 1f);
         close.sizeDelta = new Vector2(64f, 64f);
-        close.gameObject.AddComponent<Button>().onClick.AddListener(Hide);
+        close.gameObject.AddComponent<Button>();
         var x = Text(close, "×", 44f, BodyColor, FontStyles.Normal, Vector2.zero, Vector2.zero);
         Fill(x.rectTransform);
         x.alignment = TextAlignmentOptions.Center;
-
-        card.gameObject.SetActive(false);
+        return card.gameObject;
     }
 
     static RectTransform Panel(Transform parent, string name, Color color)

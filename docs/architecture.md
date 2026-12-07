@@ -174,6 +174,19 @@ Owners follow the M1 Technical Deliverable plan. *Primary* owners are listed fir
 | Endings + Retry | `Guided/GuidedEndings.cs` (5 endings END01–END05 with the research doc's text, shared by the ending screen and gallery), `Guided/EndingCelebration.cs` (illustration, count-up stats, confetti, or gentle snow if the ending is sad or the focal animal died), Retry / Restart Story; animated population graphs | Dillon (SCRUM-376), Wei Leong (merge) | Done 28 Nov |
 | Card rules | Mission start, finds, completion and badge cards are read, not voiced, and show no mascot (Shu Min's VO script has none); side UI (mission tracker, live weather) hides the frame a card opens, so nothing overlaps it; card text shrinks until it fits its box | Wei Leong (design: Shu Min) | Done 28 Nov |
 
+## 3c. Holiday additions (Dec 2026)
+
+| Component | Key scripts / assets | Status |
+|---|---|---|
+| 96-day story | `Guided/GuidedChapters.cs`: 4 seasons x 24 days; old M2 events GE01-GE08 removed; all 4 chapters use Shu Min's chapter card with the research doc's intro and goal text per story (Miloy / Snowy) | Done |
+| Event Director | `Guided/GuidedChallenge.cs`, `Resources/Guided/Events.json`: 3 slots per season (scheduled, conditional, flexible), fallback events, mascot announces events; designers edit the JSON | Done |
+| New effects | `Guided/GuidedEffects.cs`: detection range, herd cohesion, protected grass (`GuidedProtection`), effects on chosen family members | Done |
+| Look | Day/night fades, readable nights, low-poly flat terrain (`Terrain/LowPolyStyle` asset), softer grass rings that follow the ground, none on water | Done |
+| Bigger world | `HimalayaConfig.asset` 71 km map (2x area), navmesh rebaked; Guided starting animals follow the design doc (Miloy 20 / 2, Snowy 25 / 3) | Done |
+| Stats card | `Guided/GuidedStatsCard.cs`: top right, Guided only; pill (icon, name, food / water / health) opens to bars, action and active effects; hidden while Animal Information is open; Ecosystem Overview's arrow opens / closes it | Done |
+| Editable UI | `UI/UiPrefab.cs` + `Resources/UI/*.prefab`: stats card, mission tracker + complete card, daily tracker + card, chapter card, drama banner, status pill, case toast. `UI/UiStyle.cs` (`Resources/UI/UiStyle.asset`): name tags, ring, weather line, terrain panel. Menu EcoBalance > UI > Make UI Prefabs makes missing ones; scripts find parts by name and fall back to code if a prefab is missing | Done |
+| Editor | `Editor/PlayFromHome.cs`: Play always starts at HomeScreen (menu EcoBalance > Play From Home Screen to turn off) | Done |
+
 ## 4. Data stores
 
 | Store | What | Where |
@@ -239,27 +252,33 @@ Project_5_99Bugs/
 │   └── mobile/
 │       └── EcoBalance3D/                  # Unity app (assembly: Assembly-CSharp)
 │           ├── Assets/
-│           │   ├── Scenes/                # HomeScreen → EcosystemSelection → ModeSelection → Guided / Free (ConfigurationScreen) → HimalayaSimulation + UI (Free HUD) / GuidedExploration (Guided HUD) → EndingScreen, EndingGallery; FieldJournalScene; IslandPlatform, T02_Test (test scenes, not built)
+│           │   ├── Scenes/                # HomeScreen → EcosystemSelection → ModeSelection → Guided / Free (ConfigurationScreen) → HimalayaSimulation + UI (Free HUD) / GuidedExploration (Guided HUD) → EndingScreen, EndingGallery; FieldJournalScene; IslandPlatform, AnimalSelectionScene, MeetAnimalScene (old / test scenes, not built)
 │           │   └── EcoBalance/
+│           │       ├── Art & Design/      # UXGD art: UI sprites, icons, fonts, models (UI/Generated = panel image saved by Make UI Prefabs)
 │           │       ├── Audio/             # BGM + SFX
-│           │       ├── Data/              # app assets: AI needs/goals/actions, islands, camera, UI config
+│           │       ├── Data/              # app assets: AI needs/goals/actions, islands, camera, UI config, Terrain/HimalayaTerrain.asset
+│           │       ├── Materials/         # terrain, water, animal materials
 │           │       ├── Prefabs/           # creatures, islands
+│           │       ├── Shaders/           # custom shaders
 │           │       ├── Resources/Cases/   # investigation case assets (Field Journal)
+│           │       ├── Resources/UI/      # designer-editable UI prefabs + UiStyle.asset (holiday)
+│           │       ├── Resources/Guided/  # Events.json (designer-editable Guided events)
 │           │       ├── Resources/Motion/  # motion profiles per species (BlueSheep, SnowLeopard, Default)
 │           │       ├── ScriptableObjects/ # Species (BlueSheep, SnowLeopard), Resources (Grass, Water)
 │           │       ├── Scripts/
 │           │       │   ├── Audio/             # AudioManager
 │           │       │   ├── Behaviourtreecore/ # behaviour tree + action executors (Wander, Seek, Flee, Hunt)
 │           │       │   ├── Camera/            # orbit camera
+│           │       │   ├── Clock/             # game clock, day / night lighting (DayNightLighting)
 │           │       │   ├── Creatures/         # CreatureSpawner
 │           │       │   ├── EcoSim/            # SimulationClock, speed controller, AnimalBrain, AnimalPerception, DangerMemory, SeasonWeather, AnimalMotionBridge
 │           │       │   ├── Guided/            # GuidedChallenge (events, Update loop, endings), GuidedChapters, GuidedSave, GuidedEffects (buffs / debuffs), GuidedFire, GuidedPlant, GuidedMissions (event library), GuidedDailyMissions + GuidedAchievements, GuidedEndings + EndingCelebration, GuidedScreens (Shu Min's ending + gallery scenes), Family/
-│           │       │   ├── Terrain/           # Himalaya world: terrain, river + glacier streams, meadows, TerrainEditTool (dev)
+│           │       │   ├── Terrain/           # Himalaya world: terrain, river + glacier streams, meadows, TerrainEditTool (dev), LowPolyStyle + LowPolyLook (flat colours)
 │           │       │   ├── DevTools/          # SimDebugOverlay + SpatialGridView (Editor/dev builds), HeadlessSoakRunner (-soakDays)
-│           │       │   ├── Editor/            # BuildScript, EcoBalanceCIBuild, AnimalCreator window
+│           │       │   ├── Editor/            # BuildScript, EcoBalanceCIBuild, AnimalCreator window, UiPrefabMaker (Make UI Prefabs), PlayFromHome
 │           │       │   ├── Inspection/        # IInspectable, inspector data
 │           │       │   ├── IslandPlatform/    # IslandManager, island swap
-│           │       │   ├── Resources/         # ResourcePatch
+│           │       │   ├── ResourcePatches/   # ResourcePatch, ResourcePatchSpawner (was Scripts/Resources: a folder named Resources is special in Unity)
 │           │       │   ├── Selection/         # tap-to-select
 │           │       │   ├── SimulationData/    # ISimulationDataProvider (UI read interface)
 │           │       │   └── UI/                # ScreenFlow (menu flow), SimHud (HUD), Configuration, Tooltip, ActionMenu, PopulationCounter, ResourceLevels, EventFeed, InspectorPanel
