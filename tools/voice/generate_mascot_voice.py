@@ -85,6 +85,33 @@ def clip_name(text: str) -> str:
     return f"{h:08x}"
 
 
+STORY_TEXT = UNITY / "Resources/Guided/StoryText.json"
+SCRIPTS = UNITY / "Scripts"
+GET_CALL = r'StoryText\.(?:Get|Format)\(\s*"([^"]+)"\s*,\s*"((?:[^"\\\n]|\\.)*)"'
+
+
+def story_text_lines(code_lines: list[str]) -> list[str]:
+    """Lines UX / GD edited in StoryText.json, so the voice says what the bubble shows.
+
+    The game shows StoryText.json's text when the key exists (the code string is only a fallback), so for every
+    spoken code line, and every mascot menu line (Mascot.SetMenuLine), the JSON text for its key is voiced too.
+    """
+    import json
+    texts = {e["key"]: e["text"] for e in json.loads(STORY_TEXT.read_text(encoding="utf-8-sig"))["lines"]}
+    spoken_now, keys = set(code_lines), set()
+    for cs in SCRIPTS.rglob("*.cs"):
+        src = cs.read_text(encoding="utf-8-sig")
+        for m in re.finditer(GET_CALL, src):
+            if m.group(2) in spoken_now:
+                keys.add(m.group(1))
+        for m in re.finditer(r'SetMenuLine\([^,]+,\s*' + GET_CALL, src):
+            keys.add(m.group(1))
+        for m in re.finditer(GET_CALL, src):   # lines named *_line are spoken by the mascot (e.g. MeetAnimal.snowy_line)
+            if m.group(1).endswith("_line"):
+                keys.add(m.group(1))
+    return [texts[k] for k in sorted(keys) if k in texts and is_sentence(texts[k])]
+
+
 def mascot_lines() -> list[str]:
     src = MASCOT_CS.read_text(encoding="utf-8")
     found = []
@@ -100,6 +127,7 @@ def mascot_lines() -> list[str]:
             s = next(g for g in m.groups() if g is not None)
             if is_sentence(s):
                 found.append(s)
+    found += story_text_lines(found)
     seen, lines = set(), []
     for s in found + EXTRA:
         if s not in seen:

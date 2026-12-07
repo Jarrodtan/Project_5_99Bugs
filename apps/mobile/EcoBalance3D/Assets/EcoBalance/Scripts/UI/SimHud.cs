@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Drives Shumin's simulation HUD (Scenes/UI.unity) on top of HimalayaSimulation. The UI scene is loaded
+/// Drives Shumin's simulation HUD (Scenes/FreeExplorationHUD.unity) on top of HimalayaSimulation. The UI scene is loaded
 /// additively and its objects are found by NAME, so Shumin can restyle it freely as long as the names
 /// stay (DayPanel, ResetBtn, Play/PauseBtn, SpeedBtn, EcosystemOverviewPanel, AnimalInspectionPanel...).
 /// The old HUD (white Play/Pause/Reset and speed buttons, stats tabs, grey animal card) is hidden; its
@@ -16,7 +16,7 @@ using UnityEngine.UI;
 public class SimHud : MonoBehaviour
 {
     // Guided mode uses Shumin's Guided Exploration HUD (same panels plus the intro and event cards).
-    public const string FreeSceneName = "UI", GuidedSceneName = "GuidedExploration";
+    public const string FreeSceneName = "FreeExplorationHUD", GuidedSceneName = "GuidedExplorationHUD";
     public static string SceneName => ScreenFlow.GuidedMode ? GuidedSceneName : FreeSceneName;
 
     /// <summary>Loads the HUD scene on top of the simulation (once). Call when the simulation starts running.</summary>

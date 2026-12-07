@@ -545,6 +545,7 @@ GameObject:
   - component: {fileID: 200995055}
   - component: {fileID: 200995054}
   - component: {fileID: 200995053}
+  - component: {fileID: 200995056}
   m_Layer: 5
   m_Name: StartGuidedBtn
   m_TagString: Untagged
@@ -666,6 +667,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 200995051}
   m_CullTransparentMesh: 1
+--- !u!114 &200995056
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 200995051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ae4e5eac9f7b3429426fd6946e1be1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButton
+  action: 4
+  scene: 
 --- !u!1 &283110791
 GameObject:
   m_ObjectHideFlags: 0
@@ -2574,6 +2589,7 @@ GameObject:
   - component: {fileID: 953752361}
   - component: {fileID: 953752360}
   - component: {fileID: 953752359}
+  - component: {fileID: 953752362}
   m_Layer: 5
   m_Name: BackBtn
   m_TagString: Untagged
@@ -2695,6 +2711,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 953752357}
   m_CullTransparentMesh: 1
+--- !u!114 &953752362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 953752357}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ae4e5eac9f7b3429426fd6946e1be1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButton
+  action: 0
+  scene: EcosystemSelectionScreen
 --- !u!1 &1210079736
 GameObject:
   m_ObjectHideFlags: 0
@@ -2707,6 +2737,7 @@ GameObject:
   - component: {fileID: 1210079740}
   - component: {fileID: 1210079739}
   - component: {fileID: 1210079738}
+  - component: {fileID: 1210079741}
   m_Layer: 5
   m_Name: FieldJournalBtn
   m_TagString: Untagged
@@ -2829,6 +2860,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1210079736}
   m_CullTransparentMesh: 1
+--- !u!114 &1210079741
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1210079736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ae4e5eac9f7b3429426fd6946e1be1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButton
+  action: 1
+  scene: 
 --- !u!1 &1274904402
 GameObject:
   m_ObjectHideFlags: 0
@@ -2979,6 +3024,7 @@ GameObject:
   - component: {fileID: 1278804881}
   - component: {fileID: 1278804880}
   - component: {fileID: 1278804879}
+  - component: {fileID: 1278804882}
   m_Layer: 5
   m_Name: SettingBtn
   m_TagString: Untagged
@@ -3100,6 +3146,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1278804877}
   m_CullTransparentMesh: 1
+--- !u!114 &1278804882
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1278804877}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ae4e5eac9f7b3429426fd6946e1be1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButton
+  action: 2
+  scene: 
 --- !u!1 &1406457388
 GameObject:
   m_ObjectHideFlags: 0
@@ -3776,6 +3836,7 @@ GameObject:
   - component: {fileID: 1591617786}
   - component: {fileID: 1591617785}
   - component: {fileID: 1591617784}
+  - component: {fileID: 1591617787}
   m_Layer: 5
   m_Name: StartFreeBtn
   m_TagString: Untagged
@@ -3897,6 +3958,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1591617782}
   m_CullTransparentMesh: 1
+--- !u!114 &1591617787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1591617782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ae4e5eac9f7b3429426fd6946e1be1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButton
+  action: 5
+  scene: 
 --- !u!1 &1622928361
 GameObject:
   m_ObjectHideFlags: 0

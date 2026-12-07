@@ -18,7 +18,7 @@ public static class UiPrefabMaker
     public static void MakeAll()
     {
         // Shumin's button sprites and fonts are borrowed from her scene UI while the defaults are built.
-        if (GameObject.Find("Canvas") == null && UnityEngine.SceneManagement.SceneManager.GetSceneByName("GuidedExploration").isLoaded == false)
+        if (GameObject.Find("Canvas") == null && UnityEngine.SceneManagement.SceneManager.GetSceneByName("GuidedExplorationHUD").isLoaded == false)
             Debug.LogWarning("[UiPrefabMaker] Open Scenes/GuidedExploration first for Shumin's look (cream buttons, Chewy font). Making plain defaults.");
         if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets/EcoBalance/Resources", "UI");
         int made = 0;

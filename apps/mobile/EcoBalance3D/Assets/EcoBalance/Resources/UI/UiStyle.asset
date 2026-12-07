@@ -31,3 +31,7 @@ MonoBehaviour:
   terrainText: {r: 0.24, g: 0.17, b: 0.1, a: 1}
   terrainEdge: {r: 0.45, g: 0.32, b: 0.18, a: 0.8}
   terrainPanelScale: 1
+  greenButton: {fileID: 6378999819549893624, guid: 87e78a1ad6de1bd46b2a62dacf636d88, type: 3}
+  redButton: {fileID: -2052086386, guid: 87e78a1ad6de1bd46b2a62dacf636d88, type: 3}
+  creamButton: {fileID: -1703753036, guid: 87e78a1ad6de1bd46b2a62dacf636d88, type: 3}
+  roundButton: {fileID: -591230206, guid: 87e78a1ad6de1bd46b2a62dacf636d88, type: 3}

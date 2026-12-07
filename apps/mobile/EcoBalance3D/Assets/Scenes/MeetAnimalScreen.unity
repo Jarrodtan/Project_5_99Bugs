@@ -1532,6 +1532,7 @@ GameObject:
   - component: {fileID: 369514442}
   - component: {fileID: 369514441}
   - component: {fileID: 369514440}
+  - component: {fileID: 369514443}
   m_Layer: 5
   m_Name: BackBtn
   m_TagString: Untagged
@@ -1653,6 +1654,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 369514438}
   m_CullTransparentMesh: 1
+--- !u!114 &369514443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 369514438}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ae4e5eac9f7b3429426fd6946e1be1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButton
+  action: 0
+  scene: AnimalSelectionScreen
 --- !u!1 &375779027
 GameObject:
   m_ObjectHideFlags: 0
@@ -2427,9 +2442,9 @@ MonoBehaviour:
   m_fontSize: 32
   m_fontSizeBase: 32
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 32
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
@@ -2463,7 +2478,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 10, y: 8, z: 10, w: 8}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -2565,6 +2580,7 @@ GameObject:
   - component: {fileID: 648550916}
   - component: {fileID: 648550915}
   - component: {fileID: 648550914}
+  - component: {fileID: 648550917}
   m_Layer: 5
   m_Name: FieldJournalBtn
   m_TagString: Untagged
@@ -2687,6 +2703,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 648550912}
   m_CullTransparentMesh: 1
+--- !u!114 &648550917
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 648550912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ae4e5eac9f7b3429426fd6946e1be1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButton
+  action: 1
+  scene: 
 --- !u!1 &692102657
 GameObject:
   m_ObjectHideFlags: 0
@@ -3106,7 +3136,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Milo stays close to his parents, who help guide and keep him safe.
+  m_text: Miloy stays close to his parents, who help guide and keep him safe.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a4582ca5037552448b9a3065d7c406b1, type: 2}
   m_sharedMaterial: {fileID: -2438841166202371441, guid: a4582ca5037552448b9a3065d7c406b1, type: 2}
@@ -5920,9 +5950,9 @@ MonoBehaviour:
   m_fontSize: 32
   m_fontSizeBase: 32
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 32
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
@@ -5956,7 +5986,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 10, y: 8, z: 10, w: 8}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -5982,6 +6012,7 @@ GameObject:
   - component: {fileID: 1412085403}
   - component: {fileID: 1412085402}
   - component: {fileID: 1412085401}
+  - component: {fileID: 1412085404}
   m_Layer: 5
   m_Name: StartAdventureBtn
   m_TagString: Untagged
@@ -6091,6 +6122,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1412085399}
   m_CullTransparentMesh: 1
+--- !u!114 &1412085404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1412085399}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ae4e5eac9f7b3429426fd6946e1be1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButton
+  action: 6
+  scene: 
 --- !u!1 &1490748496
 GameObject:
   m_ObjectHideFlags: 0
@@ -6410,6 +6455,7 @@ GameObject:
   - component: {fileID: 1516574133}
   - component: {fileID: 1516574132}
   - component: {fileID: 1516574131}
+  - component: {fileID: 1516574134}
   m_Layer: 5
   m_Name: StartAdventureBtn
   m_TagString: Untagged
@@ -6519,6 +6565,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1516574129}
   m_CullTransparentMesh: 1
+--- !u!114 &1516574134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1516574129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ae4e5eac9f7b3429426fd6946e1be1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButton
+  action: 6
+  scene: 
 --- !u!1 &1519170205
 GameObject:
   m_ObjectHideFlags: 0
@@ -7687,6 +7747,7 @@ GameObject:
   - component: {fileID: 1705827863}
   - component: {fileID: 1705827862}
   - component: {fileID: 1705827861}
+  - component: {fileID: 1705827864}
   m_Layer: 5
   m_Name: FieldJournalBtn
   m_TagString: Untagged
@@ -7809,6 +7870,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1705827859}
   m_CullTransparentMesh: 1
+--- !u!114 &1705827864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1705827859}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ae4e5eac9f7b3429426fd6946e1be1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButton
+  action: 1
+  scene: 
 --- !u!1 &1721856996
 GameObject:
   m_ObjectHideFlags: 0
@@ -7905,6 +7980,7 @@ GameObject:
   - component: {fileID: 1761284882}
   - component: {fileID: 1761284881}
   - component: {fileID: 1761284880}
+  - component: {fileID: 1761284883}
   m_Layer: 5
   m_Name: SettingBtn
   m_TagString: Untagged
@@ -8026,6 +8102,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1761284878}
   m_CullTransparentMesh: 1
+--- !u!114 &1761284883
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1761284878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ae4e5eac9f7b3429426fd6946e1be1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButton
+  action: 2
+  scene: 
 --- !u!1 &1784738810
 GameObject:
   m_ObjectHideFlags: 0
@@ -8541,6 +8631,7 @@ GameObject:
   - component: {fileID: 1837308608}
   - component: {fileID: 1837308607}
   - component: {fileID: 1837308606}
+  - component: {fileID: 1837308609}
   m_Layer: 5
   m_Name: SettingBtn
   m_TagString: Untagged
@@ -8662,6 +8753,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1837308604}
   m_CullTransparentMesh: 1
+--- !u!114 &1837308609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1837308604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ae4e5eac9f7b3429426fd6946e1be1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButton
+  action: 2
+  scene: 
 --- !u!1 &1842813869
 GameObject:
   m_ObjectHideFlags: 0
@@ -9164,7 +9269,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Milo is a young Blue Sheep who lives in a herd in the Himalayan Highlands. Follow his journey as he grows, finds food with his herd, and stays safe from predators!
+  m_text: Miloy is a young Blue Sheep who lives in a herd in the Himalayan Highlands. Follow his journey as he grows, finds food with his herd, and stays safe from predators!
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a4582ca5037552448b9a3065d7c406b1, type: 2}
   m_sharedMaterial: {fileID: -2438841166202371441, guid: a4582ca5037552448b9a3065d7c406b1, type: 2}
@@ -9824,6 +9929,7 @@ GameObject:
   - component: {fileID: 2104198770}
   - component: {fileID: 2104198769}
   - component: {fileID: 2104198768}
+  - component: {fileID: 2104198771}
   m_Layer: 5
   m_Name: BackBtn
   m_TagString: Untagged
@@ -9945,6 +10051,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2104198766}
   m_CullTransparentMesh: 1
+--- !u!114 &2104198771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2104198766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ae4e5eac9f7b3429426fd6946e1be1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButton
+  action: 0
+  scene: AnimalSelectionScreen
 --- !u!1 &2143556041
 GameObject:
   m_ObjectHideFlags: 0

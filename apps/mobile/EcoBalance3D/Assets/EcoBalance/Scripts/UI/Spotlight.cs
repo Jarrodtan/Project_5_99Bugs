@@ -10,32 +10,50 @@ using UnityEngine.UI;
 /// </summary>
 public static class Spotlight
 {
-    const int TargetOrder = 90;   // above the Guided cards (80) and the HUD
+    const int TargetOrder = 95;   // holiday: above the Guided cards (80), the HUD and the round tabs / camera buttons (92)
     static readonly Color Dim = new Color(0f, 0f, 0f, 0.6f);
+    /// <summary>Holiday: the panel kept in front of the target (the Play bar) fades to this, so it reads as "off" too.</summary>
+    const float KeepAboveAlpha = 0.35f;
 
-    class Lifted { public Canvas canvas; public bool added; public bool overrode; public int order; public GameObject dim; public Lifted above; }
+    class Lifted { public Lifted card; public CanvasGroup cardGroup; public bool cardHadGroup; public bool cardWasBlocking; public Canvas canvas; public bool added; public bool overrode; public int order; public GameObject dim; public Lifted above; public CanvasGroup noTaps; public bool hadGroup; public bool wasBlocking; public float alpha; }
     static readonly Dictionary<Transform, Lifted> lifted = new Dictionary<Transform, Lifted>();
 
     public static bool IsOn(Transform target) => target != null && lifted.ContainsKey(target);
 
     /// <param name="keepAbove">Optional panel drawn one layer above the target (the Play bar stays in front of the mascot).</param>
-    public static void Show(Transform target, Transform keepAbove = null)
+    /// <param name="card">Optional card the mascot talks about (chapter intro, population setup): stays bright above the
+    /// dim like the Google Doc wireframes, but can't be tapped until the mascot is done.</param>
+    public static void Show(Transform target, Transform keepAbove = null, Transform card = null)
     {
         if (target == null || lifted.ContainsKey(target)) return;
         var l = Lift(target, TargetOrder);
-        if (keepAbove != null) l.above = Lift(keepAbove, TargetOrder + 1);
+        if (card != null)
+        {
+            l.card = Lift(card, TargetOrder - 1);
+            l.cardHadGroup = card.TryGetComponent(out l.cardGroup);
+            if (!l.cardHadGroup) l.cardGroup = card.gameObject.AddComponent<CanvasGroup>();
+            l.cardWasBlocking = l.cardGroup.blocksRaycasts;
+            l.cardGroup.blocksRaycasts = false;
+        }
+        if (keepAbove != null)
+        {
+            // Drawn in front of the target (the mascot stands behind the Play bar) but NOT tappable while it speaks.
+            l.above = Lift(keepAbove, TargetOrder + 1);
+            l.hadGroup = keepAbove.TryGetComponent(out l.noTaps);
+            if (!l.hadGroup) l.noTaps = keepAbove.gameObject.AddComponent<CanvasGroup>();
+            l.wasBlocking = l.noTaps.blocksRaycasts;
+            l.alpha = l.noTaps.alpha;
+            l.noTaps.blocksRaycasts = false;
+            l.noTaps.alpha = KeepAboveAlpha;   // looks dimmed like the rest of the screen
+        }
 
-        // Backdrop: a sibling just before the panel, stretched far past the screen so any parent size is covered.
+        // Holiday: the backdrop is its own screen-wide canvas (it was a child of the panel's parent, which some HUD
+        // layouts clipped or hid, so nothing dimmed and the HUD stayed tappable).
         var dim = new GameObject("Spotlight Dim", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster), typeof(Image));
-        dim.transform.SetParent(target.parent, false);
-        dim.transform.SetSiblingIndex(target.GetSiblingIndex());
-        var rt = (RectTransform)dim.transform;
-        rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
-        rt.sizeDelta = new Vector2(8000f, 8000f);
-        rt.anchoredPosition = Vector2.zero;
+        if (target.gameObject.scene.IsValid()) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(dim, target.gameObject.scene);
         var c = dim.GetComponent<Canvas>();
-        c.overrideSorting = true;
-        c.sortingOrder = TargetOrder - 1;
+        c.renderMode = RenderMode.ScreenSpaceOverlay;
+        c.sortingOrder = TargetOrder - 2;   // below the card (if any) and the mascot
         var img = dim.GetComponent<Image>();
         img.color = Dim;
         img.raycastTarget = true;   // taps outside the panel do nothing while it speaks
@@ -65,6 +83,9 @@ public static class Spotlight
         if (target == null || !lifted.TryGetValue(target, out var l)) return;
         lifted.Remove(target);
         if (l.dim != null) Object.Destroy(l.dim);
+        if (l.noTaps != null) { if (l.hadGroup) { l.noTaps.blocksRaycasts = l.wasBlocking; l.noTaps.alpha = l.alpha; } else Object.Destroy(l.noTaps); }
+        if (l.cardGroup != null) { if (l.cardHadGroup) l.cardGroup.blocksRaycasts = l.cardWasBlocking; else Object.Destroy(l.cardGroup); }
+        Restore(l.card);
         Restore(l.above);
         Restore(l);
     }

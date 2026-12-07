@@ -93,7 +93,7 @@ public class TerrainEditTool : MonoBehaviour
     bool fontApplied;
 
     // [AI-GENERATED BEGIN] Claude Code (Claude Opus 5.5, claude-opus-5-5)
-    // The Edit Terrain button matches Shumin's HUD buttons (Scenes/UI.unity: white rounded, dark grey text, 88 tall)
+    // The Edit Terrain button matches Shumin's HUD buttons (Scenes/FreeExplorationHUD.unity: white rounded, dark grey text, 88 tall)
     // and sits under DramaDirector's season / day / weather / temperature pill (top right, y -170, 84 tall).
     static readonly Color HudTextColor = new Color(0.196f, 0.196f, 0.196f, 1f);
     static readonly Vector2 HudReference = new Vector2(2560f, 1600f);   // same canvas size as the HUD and the pill

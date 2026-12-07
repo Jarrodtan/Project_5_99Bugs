@@ -13,7 +13,7 @@ using UnityEngine.UI;
 /// </summary>
 public static class GuidedScreens
 {
-    public const string EndingScene = "EndingScreen", GalleryScene = "EndingGallery";
+    public const string EndingScene = "EndingScreen", GalleryScene = "EndingGalleryScreen";
 
     public struct Result
     {

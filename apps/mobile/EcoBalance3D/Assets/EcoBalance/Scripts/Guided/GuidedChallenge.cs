@@ -642,7 +642,7 @@ public partial class GuidedChallenge : MonoBehaviour
         OnClick(introMascot, "GotItBtn", () => { Mascot.StopVoice(); Spotlight.Hide(introMascot); introMascot.gameObject.SetActive(false); });
         introMascot.gameObject.SetActive(true);
         FitIntroMascot();
-        Spotlight.Show(introMascot);
+        Spotlight.Show(introMascot, card: introPanel);   // chapter card stays bright, like the doc wireframe
     }
 
     // 28 Nov visual check: the intro mascot's bubble + Got It sat on the Ecosystem Overview. Done once.

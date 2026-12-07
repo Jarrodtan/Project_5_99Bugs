@@ -61,6 +61,12 @@ public class UiStyle : ScriptableObject
     [Tooltip("1 = normal size; smaller if it covers too much on a tablet.")]
     [Range(0.6f, 1.4f)] public float terrainPanelScale = 1f;
 
+    [Header("Button shapes for boxes built in code (Sound, Leave, pop-ups): same look in every scene")]
+    [Tooltip("Green rounded button, e.g. Start / Done.")] public Sprite greenButton;
+    [Tooltip("Red rounded button, e.g. Quit / Leave.")] public Sprite redButton;
+    [Tooltip("Cream rounded button and panel, e.g. Field Journal.")] public Sprite creamButton;
+    [Tooltip("Small round button, e.g. Settings / Back.")] public Sprite roundButton;
+
     public const string Path = "UI/UiStyle";   // under Resources
     static UiStyle current;
 

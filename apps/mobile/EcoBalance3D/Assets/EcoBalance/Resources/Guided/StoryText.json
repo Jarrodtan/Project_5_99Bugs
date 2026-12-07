@@ -1209,8 +1209,16 @@
       "text": "You put out the fire! Well done! The burnt grass will grow back slowly."
     },
     {
+      "key": "MeetAnimal.miloy_line",
+      "text": "Meet Miloy! Follow him and his herd as they explore the highlands, find food, and face new challenges together!"
+    },
+    {
+      "key": "MeetAnimal.snowy_line",
+      "text": "Meet Snowy! Follow her and her family as they explore the highlands and learn what it takes to survive."
+    },
+    {
       "key": "FamilyPicker.every_animal_has_a_story",
-      "text": "Every animal has a story to tell. Would you like to follow Milo the Blue Sheep, or Snowy the Snow Leopard, on their adventure?"
+      "text": "Every animal has a story to tell. Would you like to follow Miloy the Blue Sheep, or Snowy the Snow Leopard, on their adventure?"
     },
     {
       "key": "FamilyPicker.whose_story_will_you_follow",

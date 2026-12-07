@@ -21,22 +21,25 @@ EditorBuildSettings:
     path: Assets/Scenes/HimalayaSimulation.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
-    path: Assets/Scenes/FieldJournalScene.unity
+    path: Assets/Scenes/FieldJournalScreen.unity
     guid: 8ae9cb9ff551bc34fb93f612fee9b48a
   - enabled: 1
-    path: Assets/Scenes/UI.unity
+    path: Assets/Scenes/FreeExplorationHUD.unity
     guid: 48bc60a6d96dc1c41a42354ffd5269a8
   - enabled: 1
-    path: Assets/Scenes/GuidedExploration.unity
+    path: Assets/Scenes/GuidedExplorationHUD.unity
     guid: 31d6ec887f1ac3447a71696ce1e769f0
   - enabled: 1
     path: Assets/Scenes/EndingScreen.unity
     guid: 34c6ceb6b722a0440a29a091701feea5
   - enabled: 1
-    path: Assets/Scenes/EndingGallery.unity
+    path: Assets/Scenes/EndingGalleryScreen.unity
     guid: 60b81c351ff6d66408744e898ced100c
-  - enabled: 0
-    path: Assets/Scenes/IslandPlatform.unity
-    guid: a7000000000000000000000000000001
+  - enabled: 1
+    path: Assets/Scenes/AnimalSelectionScreen.unity
+    guid: a612f585954e2ad4ba6bb650d143344d
+  - enabled: 1
+    path: Assets/Scenes/MeetAnimalScreen.unity
+    guid: 2f8a6a72aeb94f94292fa125e6cea530
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -13,10 +13,10 @@ using UnityEngine.UI;
 /// Buttons are found by their object names in the scenes (StartBtn, ExploreBtn, StartGuidedBtn...),
 /// so the scenes need no setup; keep those names when restyling. Runs on its own at startup.
 /// </summary>
-public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude Opus 5.5): partial, the family picker is in Guided/Family/FamilyPicker.cs
+public static partial class ScreenFlow   // partial: the Guided animal choice is in Guided/Family/AnimalSelection.cs
 {
     public const string Home = "HomeScreen", Ecosystems = "EcosystemSelectionScreen", Modes = "ModeSelectionScreen",
-        Journal = "FieldJournalScene", Configuration = "ConfigurationScreen", Simulation = "HimalayaSimulation";
+        Journal = "FieldJournalScreen", Configuration = "ConfigurationScreen", Simulation = "HimalayaSimulation";
 
     /// <summary>True when the player picked Guided Exploration (the simulation can ask for predictions).</summary>
     public static bool GuidedMode { get; private set; }
@@ -50,41 +50,20 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
                 list.Add(b);
             }
 
-        void On(string name, UnityAction action)
-        {
-            if (!buttons.TryGetValue(name, out var list)) return;
-            foreach (var b in list)
-            {
-                // Replace whatever the button did before (e.g. Start used to open the configuration screen).
-                // A brand-new click list, because switching the old Inspector actions off didn't always stick.
-                // Click sounds come from UIClickSound (every button), not from the click list.
-                b.onClick = new Button.ButtonClickedEvent();
-                b.onClick.AddListener(action);
-            }
-        }
-
+        // What each button does is set in the Inspector (MenuButton). Only screen set-up that is fixed logic is here.
         switch (scene.name)
         {
-            case Home:
-                On("StartBtn", () => Load(Ecosystems));
-                On("QuitBtn", Quit);
-                On("FieldJournalBtn", OpenJournal);
-                break;
-            case Ecosystems:
-                On("BackBtn", () => Load(Home));
-                On("ExploreBtn", () => Load(Modes));
-                On("FieldJournalBtn", OpenJournal);
-                break;
             case Modes:
                 Mascot.SetMenuLine(scene, Mascot.ModeSelectLine);
-                On("BackBtn", () => Load(Ecosystems));
-                // SCRUM-375 + SCRUM-380: a saved story offers Continue / New Story; a new story picks Milo or Snowy first.
-                On("StartGuidedBtn", () => { if (GuidedChallenge.HasSave) ShowResumeBox(); else ShowFamilyPicker(); });
-                On("StartFreeBtn", () => StartSimulation(false));
-                On("FieldJournalBtn", OpenJournal);
                 break;
             case Configuration:
                 Mascot.SetMenuLine(scene, Mascot.ConfigureLine);
+                break;
+            case AnimalSelect:   // holiday: Guided start, Shu Min's scenes (Guided/Family/AnimalSelection.cs)
+                SetUpAnimalSelect(scene);
+                break;
+            case MeetAnimal:
+                SetUpMeetAnimal(scene);
                 break;
             case Journal:
                 journalLoading = false;
@@ -94,8 +73,7 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
                     SceneManager.UnloadSceneAsync(scene);
                     break;
                 }
-                if (mode == LoadSceneMode.Additive) { SetUpJournalOverlay(scene); On("BackBtn", CloseJournalOverlay); }
-                else On("BackBtn", () => Load(journalReturn));
+                if (mode == LoadSceneMode.Additive) SetUpJournalOverlay(scene);   // Back is a MenuButton (Close Field Journal)
                 FieldJournalScreen.Attach(scene);   // tabs, Investigations and Observations pages
                 break;
             case Simulation:
@@ -111,7 +89,6 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
             foreach (var b in backs) ButtonCaption.Ensure(b, "‹ Back", 26f);
 
         // The settings square (top right in every screen) has no settings page yet: it opens a volume slider.
-        On("SettingBtn", OpenVolume);
         if (buttons.TryGetValue("SettingBtn", out var settings))
             foreach (var b in settings) ButtonCaption.Ensure(b, "Sound", 20f);
         AudioPrefs.Apply();
@@ -459,8 +436,22 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
     // once seen, and also look at hidden UI.
     static readonly System.Collections.Generic.Dictionary<string, Sprite> spriteCache = new System.Collections.Generic.Dictionary<string, Sprite>();
 
+    /// <summary>
+    /// The rounded sprite for a kind of button. Comes from UiStyle (set in the Inspector), so code-built boxes look
+    /// the same in every scene; only if UiStyle has none is it borrowed from a button in the open scene.
+    /// </summary>
     internal static Sprite ShuminSprite(params string[] names)
     {
+        var style = UiStyle.Current;
+        if (style != null && names.Length > 0)
+        {
+            string first = names[0];
+            Sprite set = first == GreenButtons[0] ? style.greenButton
+                : first == RedButtons[0] ? style.redButton
+                : first == "SpeedBtn" ? style.creamButton
+                : first == "SettingBtn" ? style.roundButton : null;
+            if (set != null) return set;
+        }
         foreach (var n in names)
         {
             var go = GameObject.Find(n);
@@ -544,7 +535,7 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
             if (AudioManager.Instance != null) AudioManager.Instance.SwitchToSimu();
             Load(Simulation);
         });
-        Btn(card.transform, StoryText.Get("ScreenFlow.new_story", "New Story"), new Vector2(0f, -110f), new Color(0.28f, 0.5f, 0.75f), () => { GuidedChallenge.DeleteSave(); Object.Destroy(canvasGo); ShowFamilyPicker(); });
+        Btn(card.transform, StoryText.Get("ScreenFlow.new_story", "New Story"), new Vector2(0f, -110f), new Color(0.28f, 0.5f, 0.75f), () => { GuidedChallenge.DeleteSave(); Object.Destroy(canvasGo); Load(AnimalSelect); });
         Btn(card.transform, StoryText.Get("ScreenFlow.back", "Back"), new Vector2(370f, -110f), new Color(0.55f, 0.55f, 0.55f), () => Object.Destroy(canvasGo));
         StyleLikeShumin(card, "Back");
     }

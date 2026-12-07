@@ -138,7 +138,12 @@ public class Mascot : MonoBehaviour
             btn.sizeDelta = UiStyle.Current.gotItButtonSize;   // same small pill as Guided's Got It (UiStyle)
             var off = UiStyle.Current.gotItOffset;
             btn.anchoredPosition = new Vector2(flipped ? off.x : -off.x, off.y);
-            foreach (var tx in btn.GetComponentsInChildren<TMP_Text>(true)) { tx.enableAutoSizing = true; tx.fontSizeMin = 18f; tx.fontSizeMax = 34f; }
+            foreach (var tx in btn.GetComponentsInChildren<TMP_Text>(true))
+            {
+                // The Start button's label had a fixed size: stretch it over the smaller pill so "Got It" reads across, not down.
+                var trt = tx.rectTransform; trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one; trt.offsetMin = trt.offsetMax = Vector2.zero; trt.localScale = Vector3.one;
+                tx.textWrappingMode = TextWrappingModes.NoWrap; tx.enableAutoSizing = true; tx.fontSizeMin = 18f; tx.fontSizeMax = 34f; tx.alignment = TextAlignmentOptions.Center;
+            }
             foreach (var tx in btn.GetComponentsInChildren<TMP_Text>(true)) tx.text = StoryText.Get("GuidedChallenge.got_it", "Got It");
             got = btn;
         }
@@ -148,7 +153,9 @@ public class Mascot : MonoBehaviour
             b.onClick.AddListener(() => { StopVoice(); Spotlight.Hide(panel); panel.gameObject.SetActive(false); });
             got.gameObject.SetActive(true);
         }
-        Spotlight.Show(panel);
+        Transform card = null;
+        foreach (var root in scene.GetRootGameObjects()) { card = Find(root.transform, "ConfigurationPanel"); if (card != null) break; }
+        Spotlight.Show(panel, card: card);   // the card stays bright, like the doc
     }
 
     static Scene pendingScene;
@@ -285,7 +292,7 @@ public class Mascot : MonoBehaviour
         BehindControlBar();
         PauseSimWhileTalking();
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): the introduction dims the rest of the screen until Got It / Skip.
-        if (intro) Spotlight.Show(panel.transform); else Spotlight.Hide(panel.transform);   // holiday: nothing else tappable until Skip / Got It (the control bar was kept on top)
+        if (intro) Spotlight.Show(panel.transform, ControlBar()); else Spotlight.Hide(panel.transform);   // holiday: mascot stays behind the Play bar, but nothing else is tappable until Skip / Got It
         Refresh(intro);
     }
 
