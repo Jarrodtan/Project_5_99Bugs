@@ -12,10 +12,16 @@ using UnityEngine.UI;
 /// Every box is sized by layout groups from its text, so words never overlap or spill out.
 /// Hidden while any Guided card is open (GuidedChallenge calls <see cref="SetVisible"/>) and while the
 /// Animal Information card is open (SimHud.RightPanelOpen).
+///
+/// DESIGNERS: the look lives in the prefab Assets/EcoBalance/Resources/UI/GuidedStatsCard.prefab. Open it, move,
+/// resize, recolour, change fonts / sprites / padding, save. Keep the object NAMES (Card, Name, Toggle, Details,
+/// FullnessFill, ...) because the script finds parts by name. Bar colours are read from each Fill's colour.
+/// No prefab = the script builds the default look below. Menu "EcoBalance/UI/Make UI Prefabs" (re)creates it.
 /// </summary>
 public class GuidedStatsCard : MonoBehaviour
 {
     const float Low = 30f;   // a value under this turns orange
+    public const string PrefabPath = "UI/GuidedStatsCard";   // under Resources
     static readonly Color Ink = new Color(0.22f, 0.16f, 0.1f);
     static readonly Color Warn = new Color(0.85f, 0.42f, 0.08f);
     // Same look as Shumin's Animal Inspection bars and Ecosystem Overview icons (leaf, water drop).
@@ -31,13 +37,15 @@ public class GuidedStatsCard : MonoBehaviour
     TextMeshProUGUI nameTxt, toggleTxt, actionTxt, effectsTxt;
     GameObject pillStats;
     readonly TextMeshProUGUI[] pillNums = new TextMeshProUGUI[3];
+    readonly Color[] pillInk = new Color[3];   // the prefab's own text colours, used when not low
     readonly Image[] statIcons = new Image[6];   // 3 in the pill, 3 beside the bars
     Image icon;
     readonly Bar[] bars = new Bar[3];
     bool open;
     float nextRefresh;
 
-    class Bar { public RectTransform fill; public Image fillImg; public TextMeshProUGUI value; public Color col; }
+    class Bar { public RectTransform fill; public Image fillImg; public TextMeshProUGUI value; public Color col, ink; }
+    static readonly string[] StatNames = { "Fullness", "Hydration", "Health" };
 
     /// <summary>Show while Guided wants the side UI (no card open). Creates the card the first time.</summary>
     public static void SetVisible(bool on)
@@ -46,7 +54,14 @@ public class GuidedStatsCard : MonoBehaviour
         if (on && instance == null) instance = new GameObject("Guided Stats Card").AddComponent<GuidedStatsCard>();
     }
 
-    void Awake() => Build();
+    void Awake()
+    {
+        MakeCanvas();
+        var prefab = Resources.Load<GameObject>(PrefabPath);
+        var root = prefab != null ? Instantiate(prefab, transform, false) : BuildDefault(transform);
+        root.name = "Card";
+        Bind(root.transform);
+    }
 
     void OnDestroy() { if (instance == this) instance = null; }
 
@@ -61,33 +76,43 @@ public class GuidedStatsCard : MonoBehaviour
         Refresh(main);
     }
 
+    // Every part is optional: a designer can delete one from the prefab (e.g. the action line) without errors.
     void Refresh(FamilyMember m)
     {
         var a = m.Brain;
         float food = a.curr_hunger, water = a.curr_thirst, health = a.curr_health / Mathf.Max(1f, a.maxHealth) * 100f;
-        nameTxt.text = m.DisplayName;
-        if (icon.sprite == null) icon.sprite = SimHud.AnimalIcon(a.IsPredatorSpecies);
-        icon.enabled = icon.sprite != null;
+        if (nameTxt != null) nameTxt.text = m.DisplayName;
+        if (icon != null)
+        {
+            if (icon.sprite == null) icon.sprite = SimHud.AnimalIcon(a.IsPredatorSpecies);
+            icon.enabled = icon.sprite != null;
+        }
         for (int i = 0; i < statIcons.Length; i++)
         {
-            if (statIcons[i].sprite == null) statIcons[i].sprite = StatIcon(i % 3, a.IsPredatorSpecies);
-            statIcons[i].enabled = statIcons[i].sprite != null;   // no white square while a sprite is missing
+            var img = statIcons[i];
+            if (img == null) continue;
+            if (img.sprite == null) img.sprite = StatIcon(i % 3, a.IsPredatorSpecies);
+            img.enabled = img.sprite != null;   // no white square while a sprite is missing
         }
 
         float[] vals = { food, water, health };
         for (int i = 0; i < 3; i++)
         {
-            pillNums[i].text = $"{Mathf.RoundToInt(vals[i])}%";
-            pillNums[i].color = vals[i] < Low ? Warn : Ink;
+            if (pillNums[i] != null)
+            {
+                pillNums[i].text = $"{Mathf.RoundToInt(vals[i])}%";
+                pillNums[i].color = vals[i] < Low ? Warn : pillInk[i];
+            }
+            SetBar(bars[i], vals[i]);
         }
-        SetBar(bars[0], food);
-        SetBar(bars[1], water);
-        SetBar(bars[2], health);
-        actionTxt.text = SimHud.ActionWords(a);
+        if (actionTxt != null) actionTxt.text = SimHud.ActionWords(a);
 
-        List<string> fx = GuidedEffects.Describe(a);
-        effectsTxt.gameObject.SetActive(fx.Count > 0);
-        if (fx.Count > 0) effectsTxt.text = string.Join("\n", fx);
+        if (effectsTxt != null)
+        {
+            List<string> fx = GuidedEffects.Describe(a);
+            effectsTxt.gameObject.SetActive(fx.Count > 0);
+            if (fx.Count > 0) effectsTxt.text = string.Join("\n", fx);
+        }
     }
 
     // Fullness = leaf, Hydration = water drop (Ecosystem Overview's icons, Icons Assets_0 / _1); Health = the animal.
@@ -101,25 +126,25 @@ public class GuidedStatsCard : MonoBehaviour
 
     static void SetBar(Bar b, float v)
     {
+        if (b == null || b.fill == null) return;
         float f = Mathf.Clamp01(v / 100f);
         b.fill.anchorMax = new Vector2(f, 1f);
         b.fillImg.color = v < Low ? Warn : b.col;
+        if (b.value == null) return;
         b.value.text = $"{Mathf.RoundToInt(v)}%";
-        b.value.color = v < Low ? Warn : Ink;
+        b.value.color = v < Low ? Warn : b.ink;
     }
 
     void Toggle()
     {
         open = !open;
-        details.SetActive(open);
-        pillStats.SetActive(!open);   // the bars show the numbers when open
-        toggleTxt.text = open ? "-" : "+";
+        if (details != null) details.SetActive(open);
+        if (pillStats != null) pillStats.SetActive(!open);   // the bars show the numbers when open
+        if (toggleTxt != null) toggleTxt.text = open ? "-" : "+";
         nextRefresh = 0f;
     }
 
-    // ---------- Build (code-built for now; can become a prefab for UX/GD later) ----------
-
-    void Build()
+    void MakeCanvas()
     {
         canvas = gameObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -129,11 +154,52 @@ public class GuidedStatsCard : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920, 1200);
         scaler.matchWidthOrHeight = 0.5f;
         gameObject.AddComponent<GraphicRaycaster>();
+    }
 
+    // ---------- Bind: find the parts by name (works for the prefab and the default build) ----------
+
+    void Bind(Transform root)
+    {
+        T Get<T>(string n) where T : Component { var t = Find(root, n); return t != null ? t.GetComponent<T>() : null; }
+        icon = Get<Image>("AnimalIcon");
+        nameTxt = Get<TextMeshProUGUI>("Name");
+        toggleTxt = Get<TextMeshProUGUI>("Toggle");
+        actionTxt = Get<TextMeshProUGUI>("Action");
+        effectsTxt = Get<TextMeshProUGUI>("Effects");
+        pillStats = Find(root, "Numbers")?.gameObject;
+        details = Find(root, "Details")?.gameObject;
+        for (int i = 0; i < 3; i++)
+        {
+            string n = StatNames[i];
+            pillNums[i] = Get<TextMeshProUGUI>(n + "PillValue");
+            pillInk[i] = pillNums[i] != null ? pillNums[i].color : Ink;
+            statIcons[i] = Get<Image>(n + "PillIcon");
+            statIcons[i + 3] = Get<Image>(n + "Icon");
+            var fillImg = Get<Image>(n + "Fill");
+            bars[i] = new Bar { fill = fillImg != null ? fillImg.rectTransform : null, fillImg = fillImg,
+                                value = Get<TextMeshProUGUI>(n + "Value"), col = fillImg != null ? fillImg.color : Color.green };
+            bars[i].ink = bars[i].value != null ? bars[i].value.color : Ink;
+        }
+        var btn = root.GetComponent<Button>() ?? root.gameObject.AddComponent<Button>();
+        btn.onClick.AddListener(Toggle);
+        if (details != null) details.SetActive(false);
+    }
+
+    static Transform Find(Transform t, string name)
+    {
+        if (t.name == name) return t;
+        foreach (Transform c in t) { var f = Find(c, name); if (f != null) return f; }
+        return null;
+    }
+
+    // ---------- Default look (also what "Make UI Prefabs" saves as the prefab) ----------
+
+    public static GameObject BuildDefault(Transform parent)
+    {
         var font = ScreenFlow.ShuminFont("Playpen");
 
         // Root box: top right, below the top buttons; grows down and to the left to fit its contents.
-        var root = Box("Card", transform);
+        var root = Box("Card", parent);
         var rt = (RectTransform)root.transform;
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 1f);
         rt.anchoredPosition = new Vector2(-40f, -175f);
@@ -141,7 +207,7 @@ public class GuidedStatsCard : MonoBehaviour
         var cream = ScreenFlow.ShuminSprite("SpeedBtn", "FieldJournalBtn");
         if (cream != null) { bg.sprite = cream; bg.type = Image.Type.Sliced; bg.color = Color.white; }
         else bg.color = new Color(0.98f, 0.94f, 0.84f, 0.97f);
-        root.AddComponent<Button>().onClick.AddListener(Toggle);
+        root.AddComponent<Button>();
         var v = root.AddComponent<VerticalLayoutGroup>();
         v.padding = new RectOffset(30, 30, 20, 24);   // clear of the sliced border, so no text sits on the edge
         v.spacing = 8f;
@@ -152,53 +218,50 @@ public class GuidedStatsCard : MonoBehaviour
 
         // Header: icon, name, numbers (collapsed), +/-
         var head = Row("Header", root.transform, 12f);
-        var iconGo = Box("Icon", head.transform);
-        icon = iconGo.AddComponent<Image>();
-        icon.preserveAspect = true;
-        icon.raycastTarget = false;
-        icon.enabled = false;
-        Fixed(iconGo, 52f, 52f);
-        nameTxt = Text("Name", head.transform, font, 30f, FontStyles.Bold);
-        pillStats = Row("Numbers", head.transform, 6f);
+        IconImage("AnimalIcon", head.transform, 52f);
+        Text("Name", head.transform, font, 30f, FontStyles.Bold).text = "Miloy";
+        var pill = Row("Numbers", head.transform, 6f);
         for (int i = 0; i < 3; i++)
         {
-            statIcons[i] = IconImage(pillStats.transform, 30f);
-            pillNums[i] = Text("Value", pillStats.transform, font, 22f, FontStyles.Normal);
-            pillNums[i].gameObject.AddComponent<LayoutElement>().preferredWidth = 64f;   // "100%" fits, numbers don't shift
+            IconImage(StatNames[i] + "PillIcon", pill.transform, 30f);
+            var t = Text(StatNames[i] + "PillValue", pill.transform, font, 22f, FontStyles.Normal);
+            t.text = "100%";
+            t.gameObject.AddComponent<LayoutElement>().preferredWidth = 64f;   // "100%" fits, numbers don't shift
         }
-        toggleTxt = Text("Toggle", head.transform, font, 30f, FontStyles.Bold);
-        toggleTxt.text = "+";
+        Text("Toggle", head.transform, font, 30f, FontStyles.Bold).text = "+";
 
         // Details (opened)
-        details = Box("Details", root.transform);
+        var details = Box("Details", root.transform);
         var dv = details.AddComponent<VerticalLayoutGroup>();
         dv.spacing = 6f;
         dv.childControlWidth = dv.childControlHeight = true;
         dv.childForceExpandWidth = dv.childForceExpandHeight = false;
-        actionTxt = Text("Action", details.transform, font, 22f, FontStyles.Italic);
-        bars[0] = MakeBar(details.transform, font, "Fullness", FoodCol, 3);
-        bars[1] = MakeBar(details.transform, font, "Hydration", WaterCol, 4);
-        bars[2] = MakeBar(details.transform, font, "Health", HealthCol, 5);
-        effectsTxt = Text("Effects", details.transform, font, 22f, FontStyles.Normal);
-        effectsTxt.textWrappingMode = TextWrappingModes.Normal;
-        effectsTxt.gameObject.AddComponent<LayoutElement>().preferredWidth = 380f;   // long effect lines wrap, never run past the box
-        details.SetActive(false);
+        Text("Action", details.transform, font, 22f, FontStyles.Italic).text = "Exploring";
+        MakeBar(details.transform, font, 0, FoodCol);
+        MakeBar(details.transform, font, 1, WaterCol);
+        MakeBar(details.transform, font, 2, HealthCol);
+        var fx = Text("Effects", details.transform, font, 22f, FontStyles.Normal);
+        fx.text = "Gets thirsty faster: 3 days left";
+        fx.textWrappingMode = TextWrappingModes.Normal;
+        fx.gameObject.AddComponent<LayoutElement>().preferredWidth = 380f;   // long effect lines wrap, never run past the box
+        return root;
     }
 
-    Bar MakeBar(Transform parent, TMP_FontAsset font, string label, Color col, int iconSlot)
+    static void MakeBar(Transform parent, TMP_FontAsset font, int stat, Color col)
     {
-        var row = Row(label, parent, 10f);
-        statIcons[iconSlot] = IconImage(row.transform, 28f);
-        var l = Text("Label", row.transform, font, 22f, FontStyles.Normal);
+        string label = StatNames[stat];
+        var row = Row(label + "Row", parent, 10f);
+        IconImage(label + "Icon", row.transform, 28f);
+        var l = Text(label + "Label", row.transform, font, 22f, FontStyles.Normal);
         l.text = label;
         l.gameObject.AddComponent<LayoutElement>().preferredWidth = 120f;   // wide enough for "Hydration" at 22
 
-        var track = Box("Track", row.transform);
+        var track = Box(label + "Track", row.transform);
         var trackImg = track.AddComponent<Image>();
         trackImg.color = new Color(0f, 0f, 0f, 0.12f);
         trackImg.raycastTarget = false;
         Fixed(track, 190f, 16f);
-        var fillGo = Box("Fill", track.transform);
+        var fillGo = Box(label + "Fill", track.transform);
         var fill = (RectTransform)fillGo.transform;
         fill.anchorMin = Vector2.zero; fill.anchorMax = Vector2.one;
         fill.offsetMin = fill.offsetMax = Vector2.zero;
@@ -206,19 +269,19 @@ public class GuidedStatsCard : MonoBehaviour
         fillImg.color = col;
         fillImg.raycastTarget = false;
 
-        var val = Text("Value", row.transform, font, 22f, FontStyles.Bold);
+        var val = Text(label + "Value", row.transform, font, 22f, FontStyles.Bold);
+        val.text = "100%";
         val.alignment = TextAlignmentOptions.Right;
         val.gameObject.AddComponent<LayoutElement>().preferredWidth = 66f;   // "100%" fits
-        return new Bar { fill = fill, fillImg = fillImg, value = val, col = col };
     }
 
-    static Image IconImage(Transform parent, float size)
+    static Image IconImage(string name, Transform parent, float size)
     {
-        var go = Box("Icon", parent);
+        var go = Box(name, parent);
         var img = go.AddComponent<Image>();
         img.preserveAspect = true;
         img.raycastTarget = false;
-        img.enabled = false;   // turned on once its sprite is found (Refresh)
+        img.enabled = false;   // turned on once its sprite is found (Refresh); a prefab can set it directly
         Fixed(go, size, size);
         return img;
     }
