@@ -60,17 +60,17 @@ public class FieldJournalScreen : MonoBehaviour
     }
 
     // Colours of the Guided popups / journal mock-up.
-    static readonly Color Ink = new(0.12f, 0.16f, 0.2f);
-    static readonly Color Body = new(0.2f, 0.24f, 0.28f);
-    static readonly Color Muted = new(0.45f, 0.5f, 0.54f);
-    static readonly Color Row = new(0.93f, 0.96f, 0.95f);
-    static readonly Color RowSelected = new(0.8f, 0.92f, 0.84f);
-    static readonly Color Card = new(0.95f, 0.97f, 0.96f);
-    static readonly Color Green = new(0.3f, 0.62f, 0.38f);
-    static readonly Color Blue = new(0.28f, 0.5f, 0.75f);
-    static readonly Color Orange = new(0.85f, 0.51f, 0.17f);
-    static readonly Color Grey = new(0.62f, 0.64f, 0.66f);
-    static readonly Color TabSelected = new(0.8f, 0.92f, 0.84f);
+    static Color Ink = new(0.12f, 0.16f, 0.2f);
+    static Color Body = new(0.2f, 0.24f, 0.28f);
+    static Color Muted = new(0.45f, 0.5f, 0.54f);
+    static Color Row = new(0.96f, 0.9f, 0.77f);
+    static Color RowSelected = new(0.84f, 0.91f, 0.74f);
+    static Color Card = new(0.98f, 0.94f, 0.84f);
+    static Color Green = new(0.3f, 0.62f, 0.38f);
+    static Color Blue = new(0.28f, 0.5f, 0.75f);
+    static Color Orange = new(0.85f, 0.51f, 0.17f);
+    static Color Grey = new(0.62f, 0.64f, 0.66f);
+    static Color TabSelected = new(0.84f, 0.91f, 0.74f);
 
     // Did You Know? facts. Placeholders built from the facts already in the game (inspection panel) plus
     // well-known ones; replace with the research set DY01-DY10 (SCRUM-18) when it is written.
@@ -110,6 +110,31 @@ public class FieldJournalScreen : MonoBehaviour
         nextFact.TryGetValue(predator, out int i);
         nextFact[predator] = (i + 1) % facts.Length;
         return facts[i % facts.Length];
+    }
+
+    // ---------- Holiday: look, editable in the Inspector (FieldJournalScene > the object with this script) ----------
+    [Header("Colours (edit in the Inspector)")]
+    [SerializeField] Color ink = new(0.12f, 0.16f, 0.2f);
+    [SerializeField] Color body = new(0.2f, 0.24f, 0.28f);
+    [SerializeField] Color muted = new(0.45f, 0.5f, 0.54f);
+    [Tooltip("List rows (cases, runs) and small buttons")] [SerializeField] Color row = new(0.96f, 0.9f, 0.77f);
+    [Tooltip("Selected row and selected side tab")] [SerializeField] Color rowSelected = new(0.84f, 0.91f, 0.74f);
+    [Tooltip("Big cards (case detail, graph, facts)")] [SerializeField] Color card = new(0.98f, 0.94f, 0.84f);
+    [SerializeField] Color green = new(0.3f, 0.62f, 0.38f);
+    [SerializeField] Color blue = new(0.28f, 0.5f, 0.75f);
+    [SerializeField] Color orange = new(0.85f, 0.51f, 0.17f);
+    [SerializeField] Color grey = new(0.62f, 0.64f, 0.66f);
+    [Tooltip("Thin edge round every card, like the Ecosystem tiles")] [SerializeField] Color edge = new(0.55f, 0.42f, 0.25f, 0.6f);
+    [Header("Ecosystem page")]
+    [Tooltip("Ecosystem cards that open an info page; the others are Coming Soon (dimmed, not tappable)")]
+    [SerializeField] string[] openEcosystems = { "EcosystemCard_01" };
+    [Range(0f, 1f)] [SerializeField] float comingSoonAlpha = 0.55f;
+    static Color Edge = new(0.55f, 0.42f, 0.25f, 0.6f);
+
+    void Awake()
+    {
+        Ink = ink; Body = body; Muted = muted; Row = row; RowSelected = rowSelected; Card = card;
+        Green = green; Blue = blue; Orange = orange; Grey = grey; TabSelected = rowSelected; Edge = edge;
     }
 
     readonly Dictionary<string, Transform> byName = new();
@@ -205,6 +230,7 @@ public class FieldJournalScreen : MonoBehaviour
         nextCaption = ButtonCaption.Ensure(Find("NextBtn")?.GetComponent<Button>(), "", 30f);
         newBadge = Badge(Find("InvestigationBtn"));
 
+        WireEcosystemCards();
         BuildInvestigations();
         BuildObservations();
         BuildFacts();
@@ -232,6 +258,7 @@ public class FieldJournalScreen : MonoBehaviour
     {
         current = page;
         foreach (var go in ecosystemPage) if (go != null) go.SetActive(page == Page.Ecosystem);
+        if (infoPage != null) infoPage.SetActive(false);
         if (investigationsPage != null) investigationsPage.SetActive(page == Page.Investigations);
         if (observationsPage != null) observationsPage.SetActive(page == Page.Observations);
         if (runsPage != null) runsPage.SetActive(page == Page.Runs);
@@ -255,6 +282,72 @@ public class FieldJournalScreen : MonoBehaviour
         foreach (var c in cases.Cases)
             if (c != null && seen.IsNew(cases.Journal, c.Key)) { any = true; break; }
         newBadge.SetActive(any);
+    }
+
+    // ---------- Holiday: Ecosystem cards + Himalayan Highlands info (Google Doc: Field Journal > Species & Ecosystem Information) ----------
+    // Rule: what looks like a button is a button. The open ecosystem's card is a Button (opens its info page);
+    // Coming Soon cards are dimmed and ignore taps. All wording is in StoryText.json (FieldJournalInfo.*).
+    GameObject infoPage;
+
+    void WireEcosystemCards()
+    {
+        for (int i = 1; i <= 8; i++)
+        {
+            var t = Find($"EcosystemCard_0{i}");
+            if (t == null) continue;
+            bool open = System.Array.IndexOf(openEcosystems, t.name) >= 0;
+            if (!t.TryGetComponent(out CanvasGroup g)) g = t.gameObject.AddComponent<CanvasGroup>();   // not ??: Unity "missing" objects are not real null
+            g.alpha = open ? 1f : comingSoonAlpha;
+            g.blocksRaycasts = open;
+            if (!open) continue;
+            if (!t.TryGetComponent(out Button btn)) btn = t.gameObject.AddComponent<Button>();
+            if (t.TryGetComponent(out Image img)) btn.targetGraphic = img;
+            Rewire(btn, ShowHimalayaInfo);
+        }
+        BuildHimalayaInfo();
+    }
+
+    void ShowHimalayaInfo()
+    {
+        foreach (var go in ecosystemPage) if (go != null) go.SetActive(false);
+        if (infoPage != null) infoPage.SetActive(true);
+    }
+
+    // Three cards in the doc's categories: the ecosystem, Blue Sheep, Snow Leopard. Plus a Back to ecosystems button.
+    void BuildHimalayaInfo()
+    {
+        infoPage = PageRoot("HimalayaInfoPage");
+        var p = infoPage.transform;
+        Header(p, StoryText.Get("FieldJournalInfo.title", "Himalayan Highlands"));
+        Sub(p, StoryText.Get("FieldJournalInfo.sub", "A high, rocky mountain home. Here is who lives here and how they need each other."));
+
+        var cards = new (string title, Color color, string text)[]
+        {
+            (StoryText.Get("FieldJournalInfo.eco_title", "The Ecosystem"), Green, StoryText.Get("FieldJournalInfo.eco_text",
+                "<b>Habitat:</b> high, rocky mountains with cold winters.\n\n<b>Producers:</b> grass and plants make food from sunlight and water.\n\n<b>Herbivores:</b> Blue Sheep eat the grass.\n\n<b>Carnivores:</b> Snow Leopards hunt Blue Sheep.\n\n<b>Food chain:</b> Grass → Blue Sheep → Snow Leopard\n\nToo many sheep eat the grass faster than it grows. Leopards keep the sheep in balance.")),
+            (StoryText.Get("FieldJournalInfo.sheep_title", "Blue Sheep"), Blue, StoryText.Get("FieldJournalInfo.sheep_text",
+                "<i>Pseudois nayaur</i>\n<b>Role:</b> herbivore (prey)\n\n<b>Lives:</b> steep, rocky grassy slopes.\n\n<b>Eats:</b> grass and small plants.\n\n<b>Needs:</b> grass, water and cliffs to escape to.\n\n<b>Behaviour:</b> lives in herds that watch for danger, and runs up cliffs when a leopard comes.")),
+            (StoryText.Get("FieldJournalInfo.leopard_title", "Snow Leopard"), Orange, StoryText.Get("FieldJournalInfo.leopard_text",
+                "<i>Panthera uncia</i>\n<b>Role:</b> carnivore (predator)\n\n<b>Lives:</b> cold, rocky mountains, often alone.\n\n<b>Eats:</b> mostly Blue Sheep.\n\n<b>Needs:</b> enough sheep to hunt, water, and rocks to hide and sneak.\n\n<b>Behaviour:</b> hides, creeps close, then pounces. Wide furry paws work like snowshoes.")),
+        };
+        const float width = 650f, gap = 30f, left = -1130f;
+        for (int i = 0; i < cards.Length; i++)
+        {
+            var (title, color, text) = cards[i];
+            var c = Box(p, $"InfoCard_{i + 1}", new Vector2(left + width / 2f + i * (width + gap), -60f), new Vector2(width, 820f), Card);
+            var band = Box(c, "Band", Vector2.zero, new Vector2(0f, 110f), color);
+            band.anchorMin = new Vector2(0f, 1f); band.anchorMax = Vector2.one; band.pivot = new Vector2(0.5f, 1f);
+            band.offsetMin = new Vector2(0f, -110f); band.offsetMax = Vector2.zero;
+            Fill(Text(band, title, 48f, Color.white, FontStyles.Bold, TextAlignmentOptions.Center).rectTransform);
+            var t = Text(c, text, 32f, Body, FontStyles.Normal, TextAlignmentOptions.TopLeft);
+            Place(t.rectTransform, new Vector2(40f, -140f), new Vector2(width - 80f, 650f));
+        }
+
+        var back = Box(p, "BackToEcosystemsBtn", new Vector2(-330f, 430f), new Vector2(300f, 60f), Row);   // same row as the page heading, right of it: a small "go back" pill
+        Fill(Text(back, StoryText.Get("FieldJournalInfo.back", "Back to ecosystems"), 30f, Ink, FontStyles.Bold, TextAlignmentOptions.Center).rectTransform);
+        var bb = back.gameObject.AddComponent<Button>();
+        bb.targetGraphic = back.GetComponent<Image>();
+        bb.onClick.AddListener(() => Show(Page.Ecosystem));
     }
 
     // ---------- Investigations ----------
@@ -861,7 +954,7 @@ public class FieldJournalScreen : MonoBehaviour
         var (history, days) = RunHistory(r);
         runGraph.Bind(history, new[]
         {
-            new PopulationSeries { Key = "Trees", Label = "Trees", Color = Green, Visible = true, IsResource = true },
+            new PopulationSeries { Key = "Trees", Label = StoryText.Get("FieldJournalScreen.trees", "Trees"), Color = Green, Visible = false, IsResource = true },
             new PopulationSeries { Key = "BlueSheep", Label = StoryText.Get("FieldJournalScreen.blue_sheep", "Blue Sheep"), Color = Blue, Visible = true },
             new PopulationSeries { Key = "SnowLeopard", Label = StoryText.Get("FieldJournalScreen.snow_leopards", "Snow Leopards"), Color = Orange, Visible = true },
         }, days);
@@ -953,7 +1046,8 @@ public class FieldJournalScreen : MonoBehaviour
     {
         var t = Find(buttonName);
         if (t == null || !t.TryGetComponent(out Button b)) return;
-        if (b.TryGetComponent(out Image img)) tabs[page] = (img, img.color);
+        // Holiday: side tabs use the journal's cream (they were plain white); selected = cream-green.
+        if (b.TryGetComponent(out Image img)) { img.color = Row; tabs[page] = (img, Row); }
         var label = b.GetComponentInChildren<TMP_Text>(true);
         if (label != null && !string.IsNullOrWhiteSpace(label.text))
             titles[page] = label.text.Replace("\n", " ").Replace("\r", " ")
@@ -1006,6 +1100,7 @@ public class FieldJournalScreen : MonoBehaviour
         else { t = Text(parent, "", 64f, Ink, FontStyles.Bold, TextAlignmentOptions.Left); Place(t.rectTransform, new Vector2(-1015f, 500f), new Vector2(671f, 83f), center: true); }
         t.name = "HeaderTxt";
         t.text = text;
+        t.alignment = TextAlignmentOptions.Left;   // holiday: every page's heading starts at the same left edge
     }
 
     TextMeshProUGUI Sub(Transform parent, string text)
@@ -1030,6 +1125,8 @@ public class FieldJournalScreen : MonoBehaviour
         go.transform.SetParent(parent, false);
         var img = go.GetComponent<Image>();
         img.color = color;
+        // holiday: thin brown edge on solid boxes, like the Ecosystem tiles and the journal frame
+        if (color.a > 0.5f) { var o = go.AddComponent<Outline>(); o.effectColor = Edge; o.effectDistance = new Vector2(2f, -2f); }
         if (roundSprite != null) { img.sprite = roundSprite; img.type = Image.Type.Sliced; }
         var rt = (RectTransform)go.transform;
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);

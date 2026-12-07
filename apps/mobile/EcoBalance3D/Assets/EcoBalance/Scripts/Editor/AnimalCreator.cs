@@ -18,7 +18,7 @@ public class AnimalCreator : EditorWindow
     GameObject prefab;
     SpeciesDefinition last_saved;
 
-    [MenuItem("EcoBalance/Open Animal Creator")]
+    [MenuItem("EcoBalance/Animals/New Animal Species...", false, 20)]
     public static void show_win()
     {
         GetWindow<AnimalCreator>("Species Creator");

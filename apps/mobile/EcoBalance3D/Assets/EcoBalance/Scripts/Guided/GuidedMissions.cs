@@ -265,7 +265,7 @@ public partial class GuidedChallenge
     {
         // Demo / test key: M starts the next mission now (BS01 -> BS02 -> BS03-F), whatever the day (M3 presentation).
         if (mission == null && !showing && !missionCardOpen && !ScreenFlow.JournalOpen
-            && Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame)
+            && Debug.isDebugBuild && Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame)
         {
             string lib = BlueSheepStory ? "BS" : "SL";   // only this story's missions
             foreach (var e in events)

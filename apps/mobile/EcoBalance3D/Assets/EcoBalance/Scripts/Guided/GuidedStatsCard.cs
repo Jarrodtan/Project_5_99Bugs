@@ -72,7 +72,7 @@ public class GuidedStatsCard : MonoBehaviour
     {
         var main = FamilyManager.MainAnimal;
         // Steps aside while the Animal Information card (or a prediction question) is open, like Edit Terrain does.
-        bool show = wanted && main != null && main.Brain != null && !SimHud.RightPanelOpen;
+        bool show = wanted && main != null && main.Brain != null && !SimHud.RightPanelOpen && !SimHud.HudHidden;
         if (canvas.enabled != show) canvas.enabled = show;
         if (open && Time.unscaledTime > closeAt) Toggle();
         if (!show || Time.unscaledTime < nextRefresh) return;

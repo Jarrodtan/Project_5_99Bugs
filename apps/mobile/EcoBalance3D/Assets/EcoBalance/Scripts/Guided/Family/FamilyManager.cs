@@ -6,7 +6,8 @@ using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
 /// <summary>Which family the player follows in Guided Exploration.</summary>
-public enum FamilyStory { BlueSheep, SnowLeopard }
+// Holiday (M4 prep): Prey / Predator are the same stories by role, so a savannah (zebra / lion) story reuses them.
+public enum FamilyStory { BlueSheep, SnowLeopard, Prey = BlueSheep, Predator = SnowLeopard }
 
 /// <summary>
 /// Guided Exploration's named family (research doc: Family Interaction, Challenge Rules &amp; Starting Conditions).
@@ -91,7 +92,9 @@ public class FamilyManager : MonoBehaviour
 
     /// <summary>Research doc, Starting Population Configuration.</summary>
     public static (int sheep, int leopards) StartingPopulation(FamilyStory story) =>
-        story == FamilyStory.SnowLeopard ? (25, 3) : (20, 2);   // design doc (Shu Min): Snowy 25 / 3; Miloy 20 / 1, raised to 2 leopards on 28 Nov so they can breed
+        story == FamilyStory.Predator
+            ? (GameTuning.Current.predatorStoryStartPrey, GameTuning.Current.predatorStoryStartPredators)
+            : (GameTuning.Current.preyStoryStartPrey, GameTuning.Current.preyStoryStartPredators);   // holiday: numbers in GameTuning (doc: Snowy 25 / 3, Miloy 20 / 2)
 
     /// <summary>
     /// SCRUM-381, focal animal protection rule (research doc): predators can't target Milo while at least one

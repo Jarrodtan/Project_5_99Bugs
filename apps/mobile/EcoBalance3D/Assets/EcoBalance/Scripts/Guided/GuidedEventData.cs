@@ -91,7 +91,7 @@ public partial class GuidedChallenge
         foreach (var d in file.events)
         {
             if (string.IsNullOrEmpty(d.id)) { Debug.LogWarning("[Guided] Events.json: an event has no id, skipped."); continue; }
-            if (d.story != "any" && d.story != story) continue;
+            if (d.story != "any" && StoryName(d.story) != story) continue;
 
             var choices = new List<Choice>();
             foreach (var c in d.choices)
@@ -170,10 +170,23 @@ public partial class GuidedChallenge
         return list;
     }
 
+    /// <summary>Holiday (M4 prep): Events.json may say prey / predator instead of sheep / leopard, so the same
+    /// words work for a savannah story (zebra / lion). E.g. preyBelow = sheepBelow, PredatorHunger = LeopardHunger,
+    /// story "prey" = BlueSheep, goal target "predator" = leopard, "otherPrey" = otherSheep.</summary>
+    static string Role(string s)
+    {
+        if (string.IsNullOrEmpty(s)) return s ?? "";
+        return s.Replace("Prey", "Sheep").Replace("prey", "sheep").Replace("Predators", "Leopards").Replace("predators", "leopards")
+                .Replace("Predator", "Leopard").Replace("predator", "leopard");
+    }
+
+    static string StoryName(string s) =>
+        s == "prey" || s == "Prey" ? "BlueSheep" : s == "predator" || s == "Predator" ? "SnowLeopard" : s;
+
     /// <summary>The conditional slot's trigger as a check. Unknown names are logged and count as "always true".</summary>
     Func<bool> Trigger(string eventId, string name, float v)
     {
-        switch ((name ?? "").Trim())
+        switch (Role((name ?? "").Trim()))
         {
             case "": return () => true;
             case "grassBelow": return () => Vegetation < v;
@@ -215,7 +228,7 @@ public partial class GuidedChallenge
 
     Objective GoalObjective(GoalDef g)
     {
-        string target = (g.target ?? "").Trim();
+        string target = Role((g.target ?? "").Trim());
         var o = new Objective { label = g.label, feedback = g.feedback };
         AnimalBrain.AnimalAction want = default;
         bool needAction = !string.IsNullOrEmpty(g.doing) && Enum.TryParse(g.doing.Trim(), out want);
@@ -286,7 +299,7 @@ public partial class GuidedChallenge
         foreach (var e in effects)
         {
             if (e.kind == "ProtectGrass") { protectDays = Mathf.Max(protectDays, e.days); continue; }   // holiday 8b
-            if (Enum.TryParse(e.kind, out GuidedEffects.Kind k)) list.Add((k, e.value, e.days, (e.target ?? "").Trim().ToLowerInvariant()));
+            if (Enum.TryParse(Role(e.kind), out GuidedEffects.Kind k)) list.Add((k, e.value, e.days, (e.target ?? "").Trim().ToLowerInvariant()));
             else Debug.LogWarning($"[Guided] Events.json {eventId}: unknown effect kind '{e.kind}', ignored.");
         }
         return () =>

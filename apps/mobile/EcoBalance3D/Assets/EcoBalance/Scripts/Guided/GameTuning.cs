@@ -73,6 +73,16 @@ public class GameTuning : ScriptableObject
     public float thoughtFamilyRadius = 30f;
     public float heartPopSeconds = 2f;
 
+    [Header("Story starting numbers (holiday, M4 prep: prey = Blue Sheep / zebra, predator = Snow Leopard / lion)")]
+    [Tooltip("Prey story (Miloy): prey animals on Day 1")] public int preyStoryStartPrey = 20;
+    [Tooltip("Prey story (Miloy): predators on Day 1")] public int preyStoryStartPredators = 2;
+    [Tooltip("Predator story (Snowy): prey animals on Day 1")] public int predatorStoryStartPrey = 25;
+    [Tooltip("Predator story (Snowy): predators on Day 1")] public int predatorStoryStartPredators = 3;
+
+    [Header("Animal pictures (Resources path)")]
+    public string preyIcon = "AnimalIcons/BlueSheepIcon";
+    public string predatorIcon = "AnimalIcons/SnowLeopardIcon";
+
     [Header("Decision effects (mission choices)")]
     [Tooltip("Needs drop this much as fast (0.75 = 25% slower) for 'slower' choices.")]
     public float effectSlower = 0.75f;

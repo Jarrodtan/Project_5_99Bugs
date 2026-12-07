@@ -51,7 +51,9 @@ public partial class GuidedChallenge : MonoBehaviour
 
     // ---------- Endings: GuidedEndings.cs (doc text, END01-END05, classification) ----------
 
-    int PickEnding() => GuidedEndings.Classify(Sheep, Leopards, Vegetation);
+    int PickEnding() => forcedEnding >= 0 ? forcedEnding : GuidedEndings.Classify(Sheep, Leopards, Vegetation);
+    int forcedEnding = -1;          // test key 5: show this ending instead of the real one
+    static int nextTestEnding;      // key 5 goes through the 5 endings in turn, one per press (across runs)
 
     /// <summary>Miloy or Snowy (the focal animal of the chosen story).</summary>
     public static string FocalName
@@ -317,8 +319,12 @@ public partial class GuidedChallenge : MonoBehaviour
 
     // ---------- Ending ----------
 
+    /// <summary>Test key 5: end the story now with the next ending in turn (Collapse, Predator-Free, Disappearing Herd,
+    /// Thriving, Fragile Balance, then round again), so every ending screen can be checked quickly.</summary>
     public void FinishForPresentation()
     {
+        forcedEnding = nextTestEnding;
+        nextTestEnding = (nextTestEnding + 1) % GuidedEndings.Count;
         Finish();
     }
 

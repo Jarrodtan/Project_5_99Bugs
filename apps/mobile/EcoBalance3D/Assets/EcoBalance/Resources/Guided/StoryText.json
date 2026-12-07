@@ -2443,6 +2443,46 @@
     {
       "key": "TerrainEditTool.close_editor",
       "text": "Close Editor"
+    },
+    {
+      "key": "FieldJournalInfo.title",
+      "text": "Himalayan Highlands"
+    },
+    {
+      "key": "FieldJournalInfo.sub",
+      "text": "A high, rocky mountain home. Here is who lives here and how they need each other."
+    },
+    {
+      "key": "FieldJournalInfo.eco_title",
+      "text": "The Ecosystem"
+    },
+    {
+      "key": "FieldJournalInfo.eco_text",
+      "text": "<b>Habitat:</b> high, rocky mountains with cold winters.\n\n<b>Producers:</b> grass and plants make food from sunlight and water.\n\n<b>Herbivores:</b> Blue Sheep eat the grass.\n\n<b>Carnivores:</b> Snow Leopards hunt Blue Sheep.\n\n<b>Food chain:</b> Grass → Blue Sheep → Snow Leopard\n\nToo many sheep eat the grass faster than it grows. Leopards keep the sheep in balance."
+    },
+    {
+      "key": "FieldJournalInfo.sheep_title",
+      "text": "Blue Sheep"
+    },
+    {
+      "key": "FieldJournalInfo.sheep_text",
+      "text": "<i>Pseudois nayaur</i>\n<b>Role:</b> herbivore (prey)\n\n<b>Lives:</b> steep, rocky grassy slopes.\n\n<b>Eats:</b> grass and small plants.\n\n<b>Needs:</b> grass, water and cliffs to escape to.\n\n<b>Behaviour:</b> lives in herds that watch for danger, and runs up cliffs when a leopard comes."
+    },
+    {
+      "key": "FieldJournalInfo.leopard_title",
+      "text": "Snow Leopard"
+    },
+    {
+      "key": "FieldJournalInfo.leopard_text",
+      "text": "<i>Panthera uncia</i>\n<b>Role:</b> carnivore (predator)\n\n<b>Lives:</b> cold, rocky mountains, often alone.\n\n<b>Eats:</b> mostly Blue Sheep.\n\n<b>Needs:</b> enough sheep to hunt, water, and rocks to hide and sneak.\n\n<b>Behaviour:</b> hides, creeps close, then pounces. Wide furry paws work like snowshoes."
+    },
+    {
+      "key": "FieldJournalInfo.back",
+      "text": "Back to ecosystems"
+    },
+    {
+      "key": "FieldJournalScreen.trees",
+      "text": "Trees"
     }
   ]
 }

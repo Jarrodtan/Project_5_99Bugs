@@ -2,8 +2,8 @@ using UnityEngine;
 
 public static class RunRewards
 {
-    public const int SeasonDays = 5;     // 1 star: lasted a season
-    public const int FullRunDays = 20;   // 3 stars: finished the whole Guided story
+    public const int SeasonDays = 24;    // 1 star: lasted a season (holiday: 4 seasons x 24 days)
+    public const int FullRunDays = 96;   // 3 stars: finished the whole Guided story (96 days)
 
     public static int Stars(MyRuns r)
     {

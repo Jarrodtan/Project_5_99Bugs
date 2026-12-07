@@ -211,11 +211,15 @@ public class SimHud : MonoBehaviour
         var sim = SceneManager.GetSceneByName(ScreenFlow.Simulation);
         if (!sim.IsValid()) return false;
         bool moved = false;
-        var hide = new HashSet<string> { "Play", "Pause", "Reset", "1x", "2x", "4x", "8x", "StatsTabs", "Speed1xButton", "Speed2xButton", "Speed4xButton", "Speed8xButton", "PlayButton", "PauseButton", "ResetButton" };
-        foreach (var root in sim.GetRootGameObjects())
+        var hide = new HashSet<string> { "Play", "Pause", "Reset", "1x", "2x", "4x", "8x", "StatsTabs", "Speed1xButton", "Speed2xButton", "Speed4xButton", "Speed8xButton", "PlayButton", "PauseButton", "ResetButton",
+                                         "SimulationControl", "SpeedControl" };   // holiday: the Configuration screen's old grey Play/Pause/Reset and 1x-8x too
+        var roots = new List<GameObject>();
+        for (int si = 0; si < SceneManager.sceneCount; si++) { var sc = SceneManager.GetSceneAt(si); if (sc.isLoaded) roots.AddRange(sc.GetRootGameObjects()); }   // holiday: every scene (StatsTabs builds its own canvas)
+        foreach (var root in roots)
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {
                 if (hide.Contains(t.name)) t.gameObject.SetActive(false);
+                else if (!withHud && !movedWeather.Contains(t as RectTransform) && t.TryGetComponent(out TMP_Text old) && old.text != null && old.text.StartsWith("Live Everest")) old.alpha = 0f;   // holiday: not before the weather tab is ready
                 else if (withHud && t.name != "Weather Shown" && t.TryGetComponent(out TMP_Text txt) && txt.text != null && (txt.text.StartsWith("Live Everest") || txt.text.Contains("Temp:")) && t is RectTransform rt && !movedWeather.Contains(rt))
                 {
                     movedWeather.Add(rt);
@@ -341,6 +345,11 @@ public class SimHud : MonoBehaviour
     // menu, Guided intro card) and while the Back (leave) screen is open. CanvasGroup, not SetActive: other code
     // toggles these objects and we must not fight it.
     List<CanvasGroup> startHidden;
+
+    /// <summary>Holiday: before the run starts (Free setup, Guided intro) only Back and Settings show; same on the Leave screen.
+    /// Other HUD pieces (round tabs, stats card, camera buttons) check this too.</summary>
+    public static bool BeforeStart => ConfigurationScreen.Open || (ScreenFlow.GuidedMode && GuidedChallenge.IntroPending);
+    public static bool HudHidden => BeforeStart || ScreenFlow.LeaveOpen || ScreenFlow.JournalOpen;   // holiday: round tabs no longer show over the Field Journal
     void HideBeforeStart()
     {
         if (startHidden == null)
@@ -353,11 +362,11 @@ public class SimHud : MonoBehaviour
             var titleBox = eco != null && eco.parent != null && Find("BackBtn", eco.parent) == null && Find("SettingBtn", eco.parent) == null ? eco.parent : eco;   // the "Himalayan Highlands | Free Exploration" box
             // Top bar too (day pill, title box, Field Journal); Back and Settings stay so the player can leave / change volume.
             foreach (var t in new[] { overview != null ? overview.transform : null, expanded != null ? expanded.transform : null, Find("HelpBtn"), bar,
-                                      Find("DayPanel"), titleBox, Find("FieldJournalBtn") })
+                                      Find("DayPanel"), titleBox, Find("FieldJournalBtn"), Find("EndingGalleryBtn") })
                 if (t != null) startHidden.Add(UiPrefab.GetOrAdd<CanvasGroup>(t.gameObject));
             if (bar == null) foreach (var n in new[] { "SpeedBtn", "ResetBtn", "PlayBtn", "PauseBtn", "PlayPauseBtn" }) { var t = Find(n); if (t != null) startHidden.Add(UiPrefab.GetOrAdd<CanvasGroup>(t.gameObject)); }
         }
-        bool hide = ConfigurationScreen.Open || GuidedChallenge.IntroPending || ScreenFlow.LeaveOpen;
+        bool hide = HudHidden;
         foreach (var g in startHidden)
         {
             if (g == null) continue;
@@ -369,6 +378,8 @@ public class SimHud : MonoBehaviour
     void Update()
     {
         HideBeforeStart();
+        AudioManager.MenuPause(BeforeStart, ScreenFlow.LeaveOpen);
+        ScreenFlow.PauseScreenTick();
         if (expanded != null && expanded.activeSelf && Time.unscaledTime > expandedCloseAt) ShowExpanded(false);
         // The old grey card stays hidden; its selection drives Shumin's inspection panel.
         var info = AnimalInfoUI.Instance;
@@ -389,6 +400,7 @@ public class SimHud : MonoBehaviour
         UpdateSpeedLabel();
         // The live weather line gets its text a moment after loading: keep looking until it is moved clear of the controls.
         if (!weatherMoved) weatherMoved = HideOldHud(true);
+        else HideOldHud(false);   // holiday: old HUD bits built later (StatsTabs) are hidden too
         RefreshOverview();
         if (shown != null) RefreshInspection(shown);
     }
@@ -457,7 +469,7 @@ public class SimHud : MonoBehaviour
         ref Sprite s = ref leopard ? ref leopardIcon : ref sheepIcon;
         if (s == null)
         {
-            var all = Resources.LoadAll<Sprite>(leopard ? "AnimalIcons/SnowLeopardIcon" : "AnimalIcons/BlueSheepIcon");
+            var all = Resources.LoadAll<Sprite>(leopard ? GameTuning.Current.predatorIcon : GameTuning.Current.preyIcon);   // holiday: paths in GameTuning
             if (all.Length > 0) s = all[0];
         }
         return s;
@@ -811,5 +823,51 @@ public static class ExpectingMark
             float d = Vector3.Distance(cam.transform.position, mark.transform.position);
             mark.transform.localScale = Vector3.one * Mathf.Clamp(d * 0.012f, 0.4f, 3f) / Mathf.Max(0.01f, mark.GetComponent<SpriteRenderer>().sprite.bounds.size.x);
         }
+    }
+}
+
+// [AI-GENERATED] Claude Code (Claude Opus 5.5, claude-opus-5-5) - to be reviewed by Tan Wei Leong
+/// <summary>Holiday: the water and grass shaders move with GAME time (_EcoTime), so the river and grass stop when the
+/// sim is paused (Pause button, Leave screen, cards). One hidden object, made once when the game starts.</summary>
+public class EcoClock : MonoBehaviour
+{
+    static readonly int EcoTimeId = Shader.PropertyToID("_EcoTime");
+    float t;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Create()
+    {
+        var go = new GameObject("[EcoClock]");
+        go.hideFlags = HideFlags.HideAndDontSave;
+        DontDestroyOnLoad(go);
+        go.AddComponent<EcoClock>();
+    }
+
+    SimulationSpeedController speed;
+    float nextLook;
+
+    void Update()
+    {
+        if (speed == null && Time.unscaledTime > nextLook) { nextLook = Time.unscaledTime + 1f; speed = FindFirstObjectByType<SimulationSpeedController>(); }
+        bool running = speed == null || speed.IsRunning;   // Pause button / Leave screen / cards pause the controller
+        if (running) t += Time.deltaTime;   // scaled time: also stops while timeScale is 0 (setup menu)
+        if (t > 10000f) t -= 10000f;   // keep float precision (ripples repeat long before this)
+        Shader.SetGlobalFloat(EcoTimeId, t);
+    }
+}
+
+/// <summary>Holiday: only one EventSystem at a time. A scene loaded on top (Field Journal, Configuration, gallery)
+/// brings its own; the newer one is switched off so Unity stops warning "There are 2 event systems".</summary>
+static class SingleEventSystem
+{
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Init() { SceneManager.sceneLoaded -= OnLoaded; SceneManager.sceneLoaded += OnLoaded; }
+
+    static void OnLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (mode != LoadSceneMode.Additive) return;
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var es in root.GetComponentsInChildren<UnityEngine.EventSystems.EventSystem>(true))
+                if (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current != es) es.gameObject.SetActive(false);
     }
 }

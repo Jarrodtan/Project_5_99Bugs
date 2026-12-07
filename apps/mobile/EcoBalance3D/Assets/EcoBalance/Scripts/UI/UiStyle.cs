@@ -29,6 +29,10 @@ public class UiStyle : ScriptableObject
     [Header("Live weather line (top left)")]
     [Tooltip("Position from the top-left corner of the HUD.")]
     public Vector2 weatherPosition = new Vector2(48f, -215f);
+    [Tooltip("Holiday: Free setup mascot's Got It button size (Guided's is the HUD mascot's Next button)")]
+    public Vector2 gotItButtonSize = new Vector2(220f, 70f);
+    [Tooltip("Holiday: gap between the Got It button and the bubble's bottom edge")]
+    public Vector2 gotItOffset = new Vector2(10f, -8f);
     [Tooltip("Text size compared with the HUD's own size (smaller than the title box: secondary info).")]
     [Range(0.4f, 1.5f)] public float weatherTextScale = 0.8f;
     public Color weatherText = new Color(0.22f, 0.16f, 0.1f);

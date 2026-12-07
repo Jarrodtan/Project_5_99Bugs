@@ -22,7 +22,7 @@ public static class PlayFromHome
         UnityEditor.Menu.SetChecked(Menu, On);
     }
 
-    [MenuItem(Menu)]
+    [MenuItem(Menu, false, 1)]   // top of the EcoBalance menu
     static void Toggle()
     {
         EditorPrefs.SetBool(Key, !On);

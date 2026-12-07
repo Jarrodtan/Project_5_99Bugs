@@ -112,8 +112,43 @@ public class Mascot : MonoBehaviour
             p.gameObject.SetActive(true);
             var t = Find(p, "DynamicTxt");
             if (t != null && t.TryGetComponent(out TMP_Text tmp)) tmp.text = text;
+            if (scene.name == ScreenFlow.Configuration) AddMenuGotIt(scene, p);
         }
         Speak(text);
+    }
+
+    /// <summary>Holiday: Free setup mascot works like Guided's intro mascot: the screen greys out behind it (Spotlight)
+    /// and a Got It button under the bubble closes it. The button is a copy of the setup screen's Start button
+    /// (same art), with its own click only.</summary>
+    static void AddMenuGotIt(Scene scene, Transform panel)
+    {
+        Transform start = null;
+        foreach (var root in scene.GetRootGameObjects()) { start = Find(root.transform, "StartBtn"); if (start != null) break; }
+        var bubble = Find(panel, "SpeechBubble") ?? panel;
+        var got = Find(bubble, "GotItBtn");
+        if (got == null && start != null)
+        {
+            var btn = (RectTransform)Object.Instantiate(start.gameObject, bubble, false).transform;
+            btn.name = "GotItBtn";
+            bool flipped = bubble.right.x < 0f;   // Shumin's bubble may be turned 180 degrees to mirror its tail
+            btn.anchorMin = btn.anchorMax = new Vector2(flipped ? 0f : 1f, 0f);
+            btn.pivot = new Vector2(1f, 1f);
+            btn.rotation = Quaternion.identity;
+            btn.localScale = Vector3.one;
+            btn.sizeDelta = UiStyle.Current.gotItButtonSize;   // same small pill as Guided's Got It (UiStyle)
+            var off = UiStyle.Current.gotItOffset;
+            btn.anchoredPosition = new Vector2(flipped ? off.x : -off.x, off.y);
+            foreach (var tx in btn.GetComponentsInChildren<TMP_Text>(true)) { tx.enableAutoSizing = true; tx.fontSizeMin = 18f; tx.fontSizeMax = 34f; }
+            foreach (var tx in btn.GetComponentsInChildren<TMP_Text>(true)) tx.text = StoryText.Get("GuidedChallenge.got_it", "Got It");
+            got = btn;
+        }
+        if (got != null && got.TryGetComponent(out UnityEngine.UI.Button b))
+        {
+            b.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();   // drop the copied Start click
+            b.onClick.AddListener(() => { StopVoice(); Spotlight.Hide(panel); panel.gameObject.SetActive(false); });
+            got.gameObject.SetActive(true);
+        }
+        Spotlight.Show(panel);
     }
 
     static Scene pendingScene;
@@ -154,6 +189,8 @@ public class Mascot : MonoBehaviour
 
     public const string VoicePref = "EcoBalance.MascotVoice";
     static AudioSource voice;
+    /// <summary>The voice line's source (AudioManager.MenuPause lets it talk before Start, pauses it on the Leave screen).</summary>
+    public static AudioSource VoiceSource => voice;
 
     /// <summary>Mascot voice on/off (saved). Off stops the current line.</summary>
     public static bool VoiceOn
@@ -248,7 +285,7 @@ public class Mascot : MonoBehaviour
         BehindControlBar();
         PauseSimWhileTalking();
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): the introduction dims the rest of the screen until Got It / Skip.
-        if (intro) Spotlight.Show(panel.transform, ControlBar()); else Spotlight.Hide(panel.transform);
+        if (intro) Spotlight.Show(panel.transform); else Spotlight.Hide(panel.transform);   // holiday: nothing else tappable until Skip / Got It (the control bar was kept on top)
         Refresh(intro);
     }
 
@@ -358,7 +395,10 @@ public class Mascot : MonoBehaviour
 
     void Update()
     {
-        if (Showing && hideAt > 0f && Time.unscaledTime >= hideAt) Dismiss();
+        // Holiday: on the pause (Leave) screen the line's close timer is frozen, so the bubble and its paused voice
+        // are still there after Stay and the voice carries on from where it stopped (it was being cut off).
+        if (ScreenFlow.LeaveOpen) { if (hideAt > 0f) hideAt += Time.unscaledDeltaTime; }
+        else if (Showing && hideAt > 0f && Time.unscaledTime >= hideAt && (voice == null || !voice.isPlaying)) Dismiss();
         if (queuedNews != null && !Showing && !ModalOpen() && (introPlayed || ScreenFlow.GuidedMode)) { string n = queuedNews; queuedNews = null; Say(new[] { n }, false, null, ReactionSeconds); }
 
         // Any tap or click counts as activity (inspecting, playback, camera moves...).

@@ -63,7 +63,7 @@ public static partial class ScreenFlow
     }
 
     // One big tappable card per family: picture, name, species, a short story line, the starting animals,
-    // and a green "Follow ..." button. Tapping anywhere on the card picks it.
+    // and a green "Follow ..." button. Only the button picks it.
     static void FamilyChoice(Transform parent, Vector2 pos, FamilyStory story, bool leopard, string name, string species, string blurb)
     {
         var choice = Rect(parent, $"Choose {name}", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pos, new Vector2(640f, 560f), Color.white);
@@ -71,7 +71,7 @@ public static partial class ScreenFlow
         edge.effectColor = Brown;
         edge.effectDistance = new Vector2(4f, -4f);
         UnityEngine.Events.UnityAction pick = () => PickFamily(story);
-        choice.AddComponent<Button>().onClick.AddListener(pick);
+        choice.GetComponent<Image>().raycastTarget = false;   // holiday: only the Follow button picks (tapping the card did too)
 
         var icon = new GameObject("Picture", typeof(RectTransform), typeof(Image));
         icon.transform.SetParent(choice.transform, false);

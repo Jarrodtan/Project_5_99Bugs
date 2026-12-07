@@ -36,6 +36,7 @@ Shader "EcoBalance/WaterFlow"
                 float _FlowSpeed;
                 float _RippleScale;
             CBUFFER_END
+            float _EcoTime;   // holiday: game time (stops when the sim is paused), set by SimHud's EcoClock
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float fog : TEXCOORD1; };
@@ -51,7 +52,7 @@ Shader "EcoBalance/WaterFlow"
 
             half4 frag (Varyings i) : SV_Target
             {
-                float t = _Time.y * _FlowSpeed;
+                float t = _EcoTime * _FlowSpeed;
                 float along = i.uv.x * _RippleScale - t;
                 float across = i.uv.y;
 

@@ -163,15 +163,23 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
         Btn(card.transform, StoryText.Get("ScreenFlow.leave", "Leave"), new Vector2(x, -110f), new Color(0.55f, 0.55f, 0.55f), () => Load(Modes));
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): doc, Reset & Replay Rules, "Restart Story": the same story from
         // Day 1 (starting animals, grass, needs, time and season); endings and badges already found are kept.
-        if (canSave)
+        // Holiday: Free gets Start over too: back to the setup screen to pick new numbers (Guided: same story from Day 1).
         {
-            ((RectTransform)card.transform).sizeDelta = new Vector2(1160f, 560f);
-            var restart = Btn(card.transform, StoryText.Get("ScreenFlow.start_over", "Start over"), new Vector2(0f, -225f), new Color(0.95f, 0.55f, 0.2f), RestartGuided);
-            ((RectTransform)restart.transform).sizeDelta = new Vector2(1060f, 90f);
+            ((RectTransform)card.transform).sizeDelta = new Vector2(canSave ? 1160f : 900f, 520f);   // holiday: Start over closer to the row above
+            UnityAction again = canSave ? (UnityAction)RestartGuided : () => Load(Configuration);
+            var restart = Btn(card.transform, StoryText.Get("ScreenFlow.start_over", "Start over"), new Vector2(0f, -195f), new Color(0.95f, 0.55f, 0.2f), again);
+            ((RectTransform)restart.transform).sizeDelta = new Vector2(canSave ? 1060f : 800f, 90f);
             foreach (Transform t in card.transform)
                 if (t != restart.transform && t.TryGetComponent(out RectTransform r)) r.anchoredPosition += new Vector2(0f, 70f);
         }
         StyleLikeShumin(card, "Leave");
+        var restartBtn = card.transform.Find("Start over");
+        if (restartBtn == null) foreach (Transform t in card.transform) if (t.GetComponentInChildren<TMPro.TextMeshProUGUI>(true) is var tx && tx != null && tx.text == StoryText.Get("ScreenFlow.start_over", "Start over")) restartBtn = t;
+        if (restartBtn != null && restartBtn.TryGetComponent(out Image ri))
+        {
+            CreamPanel(ri);   // holiday: Stay = green, Save & Exit = green, Leave = red, Start over = cream (Shu Min's pill)
+            foreach (var tx in restartBtn.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true)) tx.color = Ink;
+        }
         confirm.SetActive(false);
         leaveConfirm = confirm;
         openConfirm = () =>
@@ -203,6 +211,70 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
     class LeaveMarker : MonoBehaviour { }
     static System.Action openConfirm;
     static GameObject leaveConfirm;
+
+    // ---------- Holiday: the pause (Leave) screen shows only its card, Back and Settings ----------
+    // Everything else (mascot, animal inspection, mission / event cards, name tags, Edit Terrain, tabs...) is hidden
+    // while it is open, and stays hidden even if it tries to pop up again; it all comes back on Stay.
+    // Kept: the Leave canvas, the Volume (Settings) and Journal overlays, and Back / Settings in the HUD.
+    static readonly List<Canvas> pausedCanvases = new List<Canvas>();
+    static readonly List<(CanvasGroup g, float alpha, bool rays)> pausedGroups = new List<(CanvasGroup, float, bool)>();
+    static float nextPauseScan;
+    static readonly string[] KeepOnPause = { "BackBtn", "SettingBtn" };
+
+    /// <summary>Called every frame by SimHud.</summary>
+    public static void PauseScreenTick()
+    {
+        if (!LeaveOpen) { RestorePaused(); return; }
+        if (Time.unscaledTime < nextPauseScan) return;
+        nextPauseScan = Time.unscaledTime + 0.15f;
+        foreach (var c in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+        {
+            if (c == null || !c.enabled || !c.isRootCanvas || c.renderMode == RenderMode.WorldSpace) continue;
+            if (leaveConfirm != null && leaveConfirm.transform.IsChildOf(c.transform)) continue;
+            string n = c.name;
+            if (n.Contains("Volume") || n.Contains("Journal") || n.Contains("EventSystem")) continue;
+            if (HasKept(c.transform)) { HideAllBut(c.transform); continue; }
+            c.enabled = false;
+            pausedCanvases.Add(c);
+        }
+    }
+
+    static bool HasKept(Transform t)
+    {
+        foreach (var k in KeepOnPause) if (FindDeep(t, k) != null) return true;
+        return false;
+    }
+
+    static Transform FindDeep(Transform t, string name)
+    {
+        if (t.name == name) return t;
+        foreach (Transform c in t) { var f = FindDeep(c, name); if (f != null) return f; }
+        return null;
+    }
+
+    static void HideAllBut(Transform parent)
+    {
+        foreach (Transform child in parent)
+        {
+            if (System.Array.IndexOf(KeepOnPause, child.name) >= 0) continue;
+            if (HasKept(child)) { HideAllBut(child); continue; }
+            if (!child.gameObject.activeInHierarchy) continue;
+            var g = child.GetComponent<CanvasGroup>();
+            if (g == null) g = child.gameObject.AddComponent<CanvasGroup>();
+            if (g.alpha == 0f && !g.blocksRaycasts) continue;
+            pausedGroups.Add((g, g.alpha, g.blocksRaycasts));
+            g.alpha = 0f; g.blocksRaycasts = false;
+        }
+    }
+
+    static void RestorePaused()
+    {
+        if (pausedCanvases.Count == 0 && pausedGroups.Count == 0) return;
+        foreach (var c in pausedCanvases) if (c != null) c.enabled = true;
+        foreach (var (g, a, r) in pausedGroups) if (g != null) { g.alpha = a; g.blocksRaycasts = r; }
+        pausedCanvases.Clear();
+        pausedGroups.Clear();
+    }
     /// <summary>The "Leave the story / simulation?" box is up.</summary>
     public static bool LeaveOpen => leaveConfirm != null && leaveConfirm.activeSelf;
 

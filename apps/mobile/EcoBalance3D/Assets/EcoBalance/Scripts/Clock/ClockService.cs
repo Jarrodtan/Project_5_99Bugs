@@ -82,7 +82,7 @@ public class ClockService : MonoBehaviour, IClockProvider
         // Holiday test key (96-day story is long to watch): N = jump to the next day's morning. Editor / dev builds only.
         // The clock jumps; animals and grass don't live through the skipped hours, so use it to reach events, not to balance.
         var kb = UnityEngine.InputSystem.Keyboard.current;
-        if (kb != null && kb.nKey.wasPressedThisFrame)
+        if (kb != null && Debug.isDebugBuild && kb.nKey.wasPressedThisFrame)
         {
             _day++;
             _timeOfDay = Mathf.Clamp01(config.startTimeOfDay);

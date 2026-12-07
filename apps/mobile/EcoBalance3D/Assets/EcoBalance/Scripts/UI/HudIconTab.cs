@@ -144,7 +144,7 @@ public class HudIconTab : MonoBehaviour
     {
         if (panel == null) { Destroy(canvasGo); return; }
         // The button follows the panel's own show / hide (side UI hidden under cards, no mission yet, ...).
-        bool want = panel.gameObject.activeInHierarchy;
+        bool want = panel.gameObject.activeInHierarchy && !SimHud.HudHidden;   // only Back + Settings before Start / on Leave
         var cv = canvasGo.GetComponent<Canvas>();   // not SetActive: this script lives under it and would stop
         if (cv.enabled != want) cv.enabled = want;
         if (!open)
