@@ -3692,6 +3692,10 @@ PrefabInstance:
       propertyPath: clockToEnable
       value: 
       objectReference: {fileID: 933990897}
+    - target: {fileID: 5414756797660839917, guid: 3b5bed4f23486f741a6515d0e9fa8ef6, type: 3}
+      propertyPath: usePrebakedInEditor
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
