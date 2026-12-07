@@ -214,7 +214,7 @@ public class SimHud : MonoBehaviour
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {
                 if (hide.Contains(t.name)) t.gameObject.SetActive(false);
-                else if (withHud && t.TryGetComponent(out TMP_Text txt) && txt.text != null && (txt.text.StartsWith("Live Everest") || txt.text.Contains("Temp:")) && t is RectTransform rt && !movedWeather.Contains(rt))
+                else if (withHud && t.name != "Weather Shown" && t.TryGetComponent(out TMP_Text txt) && txt.text != null && (txt.text.StartsWith("Live Everest") || txt.text.Contains("Temp:")) && t is RectTransform rt && !movedWeather.Contains(rt))
                 {
                     movedWeather.Add(rt);
                     // Top-left, under the "Himalayan Highlands" title box: the bottom-left is the control bar.
@@ -243,13 +243,34 @@ public class SimHud : MonoBehaviour
                     var font = ScreenFlow.ShuminFont("Playpen");
                     if (font != null) txt.font = font;
                     txt.fontSize *= style.weatherTextScale;   // smaller than the title box, it is secondary info
-                    bg.AddComponent<FitBehindText>().text = txt;   // keep it sized to the text as it changes
+                    bg.AddComponent<CollapsibleWeather>().Setup(txt);   // holiday: small pill, tap to open (keeps it sized to the text)
                 }
                 if (withHud && t is RectTransform r2 && movedWeather.Contains(r2)) moved = true;
             }
         return moved;
     }
     static readonly HashSet<RectTransform> movedWeather = new HashSet<RectTransform>();
+
+    /// <summary>Holiday: moves a top-left panel (the daily mission tracker) to just under the weather box, so it
+    /// moves down when the weather opens and back up when it closes. Works across canvases (screen space).</summary>
+    public static void PlaceUnderWeather(RectTransform panel, float gap = 14f)
+    {
+        var w = CollapsibleWeather.Current;
+        if (panel == null || w == null || !w.isActiveAndEnabled || !(panel.parent is RectTransform parent)) return;
+        var corners = new Vector3[4];
+        ((RectTransform)w.transform).GetWorldCorners(corners);   // 0 = bottom-left
+        var cam = panel.GetComponentInParent<Canvas>()?.rootCanvas;
+        var wCanvas = w.GetComponentInParent<Canvas>()?.rootCanvas;
+        Camera wCam = wCanvas != null && wCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? wCanvas.worldCamera : null;
+        Camera pCam = cam != null && cam.renderMode != RenderMode.ScreenSpaceOverlay ? cam.worldCamera : null;
+        Vector2 screen = RectTransformUtility.WorldToScreenPoint(wCam, corners[0]);
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screen, pCam, out var local)) return;
+        // local is relative to the parent's pivot; convert to the panel's top-left anchor.
+        float anchorY = Mathf.Lerp(parent.rect.yMin, parent.rect.yMax, panel.anchorMax.y);
+        var p = panel.anchoredPosition;
+        p.y = local.y - anchorY - gap;
+        panel.anchoredPosition = p;
+    }
 
     // [AI-GENERATED] Claude Code (Claude Opus 5.5): hide the live weather line (and its dark box) while the Guided intro card is up.
     public static void SetWeatherVisible(bool on)
@@ -296,10 +317,13 @@ public class SimHud : MonoBehaviour
         if (pause != null) pause.gameObject.SetActive(running);
     }
 
+    float expandedCloseAt;   // holiday: the expanded overview closes itself like the other tabs, to keep the sim clear
+
     void ShowExpanded(bool on)
     {
         if (expanded != null) expanded.SetActive(on);
         if (overview != null) overview.SetActive(!on);
+        expandedCloseAt = Time.unscaledTime + UiStyle.Current.tabOpenSeconds;
     }
 
     void CloseInspection()
@@ -313,11 +337,13 @@ public class SimHud : MonoBehaviour
 
     void Update()
     {
+        if (expanded != null && expanded.activeSelf && Time.unscaledTime > expandedCloseAt) ShowExpanded(false);
         // The old grey card stays hidden; its selection drives Shumin's inspection panel.
         var info = AnimalInfoUI.Instance;
         if (info != null && info.panel != null && info.panel.activeSelf) info.panel.SetActive(false);
         var selected = info != null ? info.SelectedAnimal : null;
         if (selected != null && selected.IsCaught) selected = null;
+        ExpectingMark.Follow(selected);   // holiday step 9: small icon above a pregnant animal while she is picked
         if (selected != shown)
         {
             shown = selected;
@@ -464,12 +490,12 @@ public class SimHud : MonoBehaviour
         Meter(Find("FullnessTxt", cond), "FullnessBar", a.curr_hunger);
         Meter(Find("HydrationTxt", cond), "HydrationBar", hydration);
         Meter(Find("HealthTxt", cond), "HealthBar", health);
-        string need = a.curr_hunger <= 0f ? "Starving" : a.HasThirst && a.curr_thirst <= 0f ? "Very thirsty"
-                    : a.curr_hunger <= 50f || (a.HasThirst && a.curr_thirst <= 50f) ? "Hungry or thirsty" : "Healthy";
+        string need = a.curr_hunger <= 0f ? "Starving" : a.HasThirst && a.curr_thirst <= 0f ? StoryText.Get("SimHud.very_thirsty", "Very thirsty")
+                    : a.curr_hunger <= 50f || (a.HasThirst && a.curr_thirst <= 50f) ? StoryText.Get("SimHud.hungry_or_thirsty", "Hungry or thirsty") : "Healthy";
         SetText("CurrentConditionTxt", health < 40f ? "Weak" : need, cond);
 
         SetText("ActionTxt", ActionWords(a), p);
-        SetText("DescriptionTxt", Describe(a), p);
+        SetText("DescriptionTxt", Describe(a) + LifeLine(a), p);
         if (factAnimal != a) { factAnimal = a; fact = FieldJournalScreen.NextFactFor(a.IsPredatorSpecies); }   // new fact per tap, steady while open
         SetText("DYKTxt", fact, Find("DYKPanel", p));
     }
@@ -482,35 +508,43 @@ public class SimHud : MonoBehaviour
         : a.CurrentAction switch
     {
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): only "Grazing"/"Drinking" once it is at the grass or water
-        AnimalBrain.AnimalAction.EatingGrass => a.IsHeadDown ? "Grazing" : "Going to eat",
-        AnimalBrain.AnimalAction.DrinkingWater => a.IsHeadDown ? "Drinking" : "Going to drink",
+        AnimalBrain.AnimalAction.EatingGrass => a.IsHeadDown ? "Grazing" : StoryText.Get("SimHud.going_to_eat", "Going to eat"),
+        AnimalBrain.AnimalAction.DrinkingWater => a.IsHeadDown ? "Drinking" : StoryText.Get("SimHud.going_to_drink", "Going to drink"),
         AnimalBrain.AnimalAction.Hunting => a.IsStalking ? "Stalking" : "Hunting",
-        AnimalBrain.AnimalAction.Fleeing => "Running away!",
-        AnimalBrain.AnimalAction.Reproducing => a.IsMating ? "With a partner" : "Looking for a mate",
-        _ => a.IsLookingAround ? "Looking around" : "Exploring",
+        AnimalBrain.AnimalAction.Fleeing => StoryText.Get("SimHud.running_away", "Running away!"),
+        AnimalBrain.AnimalAction.Reproducing => a.IsMating ? StoryText.Get("SimHud.with_a_partner", "With a partner") : StoryText.Get("SimHud.looking_for_a_mate", "Looking for a mate"),
+        _ => a.IsLookingAround ? StoryText.Get("SimHud.looking_around", "Looking around") : "Exploring",
     };
+
+    // [AI-GENERATED] Claude Code (Claude Opus 5.5): holiday step 9, pregnancy and age on Animal Information.
+    static string LifeLine(AnimalBrain a)
+    {
+        if (a.IsPregnant) return (a.PregnancyDaysLeft == 1 ? StoryText.Get("SimHud.expecting_one", "\nShe is expecting a baby tomorrow.") : StoryText.Format("SimHud.expecting", "\nShe is expecting a baby in {0} days.", a.PregnancyDaysLeft));
+        if (a.BirthDay > 0) return a.AgeDays == 0 ? StoryText.Get("SimHud.born_today", "\nBorn today!") : a.AgeDays == 1 ? StoryText.Format("SimHud.born_one", "\nBorn on Day {0} (1 day old).", a.BirthDay) : StoryText.Format("SimHud.born_on_day", "\nBorn on Day {0} ({1} days old).", a.BirthDay, a.AgeDays);
+        return "";
+    }
 
     static string Describe(AnimalBrain a)
     {
-        string who = a.IsPredatorSpecies ? "This Snow Leopard" : "This Blue Sheep";
+        string who = a.IsPredatorSpecies ? StoryText.Get("SimHud.this_snow_leopard", "This Snow Leopard") : StoryText.Get("SimHud.this_blue_sheep", "This Blue Sheep");
         if (Swimming(a))
             return a.CurrentAction switch
             {
-                AnimalBrain.AnimalAction.Fleeing => $"{who} is swimming across the water to get away!",
-                AnimalBrain.AnimalAction.Hunting => $"{who} is swimming across the water after a Blue Sheep!",
-                _ => $"{who} is swimming across at a shallow crossing.",
+                AnimalBrain.AnimalAction.Fleeing => StoryText.Format("SimHud.is_swimming_across_the_water", "{0} is swimming across the water to get away!", who),
+                AnimalBrain.AnimalAction.Hunting => StoryText.Format("SimHud.is_swimming_across_the_water_2", "{0} is swimming across the water after a Blue Sheep!", who),
+                _ => StoryText.Format("SimHud.is_swimming_across_at_a", "{0} is swimming across at a shallow crossing.", who),
             };
         return a.CurrentAction switch
         {
-            AnimalBrain.AnimalAction.EatingGrass => a.IsHeadDown ? $"{who} is eating grass to stay full."
-                                                                 : $"{who} is hungry and walking to some grass.",
-            AnimalBrain.AnimalAction.DrinkingWater => a.IsHeadDown ? $"{who} is drinking from the stream."
-                                                                   : $"{who} is thirsty and walking to the stream.",
-            AnimalBrain.AnimalAction.Hunting => a.IsStalking ? $"{who} is creeping up quietly on the herd." : $"{who} is chasing a Blue Sheep!",
-            AnimalBrain.AnimalAction.Fleeing => $"{who} spotted a Snow Leopard and is running to safety.",
-            AnimalBrain.AnimalAction.Reproducing => $"{who} is well fed and looking for a partner.",
-            _ => a.IsLookingAround ? $"{who} stopped to look around before moving on."
-                                   : $"{who} is wandering around its home.",
+            AnimalBrain.AnimalAction.EatingGrass => a.IsHeadDown ? StoryText.Format("SimHud.is_eating_grass_to_stay", "{0} is eating grass to stay full.", who)
+                                                                 : StoryText.Format("SimHud.is_hungry_and_walking_to", "{0} is hungry and walking to some grass.", who),
+            AnimalBrain.AnimalAction.DrinkingWater => a.IsHeadDown ? StoryText.Format("SimHud.is_drinking_from_the_stream", "{0} is drinking from the stream.", who)
+                                                                   : StoryText.Format("SimHud.is_thirsty_and_walking_to", "{0} is thirsty and walking to the stream.", who),
+            AnimalBrain.AnimalAction.Hunting => a.IsStalking ? StoryText.Format("SimHud.is_creeping_up_quietly_on", "{0} is creeping up quietly on the herd.", who) : StoryText.Format("SimHud.is_chasing_a_blue_sheep", "{0} is chasing a Blue Sheep!", who),
+            AnimalBrain.AnimalAction.Fleeing => StoryText.Format("SimHud.spotted_a_snow_leopard_and", "{0} spotted a Snow Leopard and is running to safety.", who),
+            AnimalBrain.AnimalAction.Reproducing => StoryText.Format("SimHud.is_well_fed_and_looking", "{0} is well fed and looking for a partner.", who),
+            _ => a.IsLookingAround ? StoryText.Format("SimHud.stopped_to_look_around_before", "{0} stopped to look around before moving on.", who)
+                                   : StoryText.Format("SimHud.is_wandering_around_its_home", "{0} is wandering around its home.", who),
         };
     }
 
@@ -616,5 +650,134 @@ public class FitBehindText : MonoBehaviour
         var rt = (RectTransform)transform;
         rt.anchoredPosition = text.rectTransform.anchoredPosition + new Vector2(-30f, 14f);
         rt.sizeDelta = text.GetPreferredValues(text.text) + UiStyle.Current.weatherPadding;
+    }
+}
+
+
+// [AI-GENERATED] Claude Code (Claude Opus 5.5): holiday, less clutter on the left. The live weather box is a small
+// pill ("Everest -43°C" + the Ecosystem Overview arrow); tap it to open the full two lines, it closes itself after
+// a few seconds. Things under it (the daily mission tracker) follow its bottom edge via SimHud.PlaceUnderWeather.
+// WeatherManager keeps writing the full text into the original line, which stays hidden; we show a copy.
+public class CollapsibleWeather : MonoBehaviour
+{
+    TMP_Text source, shown;
+    RectTransform arrow;
+    HudIconTab tab;
+    string last;
+    public static CollapsibleWeather Current { get; private set; }
+
+    public void Setup(TMP_Text text)
+    {
+        source = text;
+        Current = this;
+        // Fix: keep the box's top-left where Shu Min put it and grow right/down, and put the text and arrow INSIDE
+        // the box so they always line up. The box goes last among its siblings so nothing on top steals the tap.
+        var rt = (RectTransform)transform;
+        var corners = new Vector3[4]; rt.GetWorldCorners(corners);
+        rt.pivot = new Vector2(0f, 1f);
+        rt.position = corners[1];
+        transform.SetAsLastSibling();
+        var copy = Instantiate(text.gameObject, transform, false);
+        copy.name = "Weather Shown";
+        foreach (var extra in copy.GetComponents<MonoBehaviour>()) if (!(extra is TMP_Text)) Destroy(extra);   // only the text, not WeatherManager
+        shown = copy.GetComponent<TMP_Text>();
+        shown.raycastTarget = false;
+        var trt = shown.rectTransform;
+        var pad = UiStyle.Current.weatherPadding * 0.5f;
+        trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one; trt.pivot = new Vector2(0f, 0.5f);
+        trt.offsetMin = new Vector2(pad.x, pad.y); trt.offsetMax = new Vector2(-pad.x, -pad.y);
+        shown.alignment = TextAlignmentOptions.MidlineLeft;
+        source.alpha = 0f;   // WeatherManager still updates it; we read from it
+        source.raycastTarget = false;   // the hidden text sat on top of the box and ate the tap
+
+        var img = GetComponent<Image>();
+        img.raycastTarget = true;
+        var btn = gameObject.AddComponent<Button>();
+        btn.transition = UnityEngine.UI.Selectable.Transition.None;
+        btn.onClick.AddListener(Toggle);
+
+        // Holiday: folds into a round button on the left (same as Shu Min's camera buttons); opens to its right.
+        tab = HudIconTab.Create("WeatherTab", "Weather", UiStyle.Current.weatherTabPosition, rt);
+    }
+
+    /// <summary>Sprite from Resources/UI/Icons, also when the PNG was not imported as a Sprite.</summary>
+    public static Sprite LoadIcon(string name)
+    {
+        var all = Resources.LoadAll<Sprite>("UI/Icons/" + name);
+        if (all != null && all.Length > 0) return all[0];
+        var tex = Resources.Load<Texture2D>("UI/Icons/" + name);
+        return tex != null ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f) : null;
+    }
+
+    /// <summary>The Ecosystem Overview arrow (Icons Assets_9) just inside the right edge of a panel, pointing left.</summary>
+    public static RectTransform Chevron(Transform parent, Color color)
+    {
+        Sprite chevron = null;
+        foreach (var sp in Resources.FindObjectsOfTypeAll<Sprite>()) if (sp != null && sp.name == "Icons Assets_9") { chevron = sp; break; }
+        if (chevron == null) return null;
+        var go = new GameObject("Arrow", typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        var rt = (RectTransform)go.transform;
+        rt.anchorMin = rt.anchorMax = new Vector2(1f, 0.5f);
+        rt.pivot = new Vector2(1f, 0.5f);
+        rt.anchoredPosition = new Vector2(-30f, 0f);   // inset like the Ecosystem Overview's arrow, not on the edge
+        rt.sizeDelta = new Vector2(26f, 26f);
+        rt.localRotation = Quaternion.Euler(0f, 0f, 90f);   // points left: "tap to fold back"
+        var img = go.GetComponent<Image>(); img.sprite = chevron; img.preserveAspect = true; img.raycastTarget = false; img.color = color;
+        return rt;
+    }
+
+    void Toggle() { if (tab != null) tab.Close(); }   // tapping the open panel folds it back
+
+    static string Short(string full)
+    {
+        if (string.IsNullOrEmpty(full)) return "";
+        var m = System.Text.RegularExpressions.Regex.Match(full, @"-?\d+(\.\d+)?\s*°C");
+        return m.Success ? $"Everest {m.Value.Replace(" ", "")}" : full.Split('\n')[0];
+    }
+
+    void LateUpdate()
+    {
+        if (source == null || shown == null) { gameObject.SetActive(false); return; }
+        string want = source.text;
+        if (want == last) return;
+        last = want;
+        shown.text = want;
+        var rt = (RectTransform)transform;
+        rt.sizeDelta = shown.GetPreferredValues(want) + UiStyle.Current.weatherPadding + new Vector2(arrow != null ? 56f : 0f, 0f);
+    }
+
+}
+
+
+// [AI-GENERATED] Claude Code (Claude Opus 5.5): holiday step 9. Pregnancy isn't visible on the low-poly models, so
+// while a pregnant animal is tapped / followed a still pink badge sits above her head (one at a time, no animation,
+// to keep the screen clear). Picture: Resources/UI/Icons/Expecting.png (Design can replace it).
+public static class ExpectingMark
+{
+    static GameObject mark;
+
+    public static void Follow(AnimalBrain a)
+    {
+        bool show = a != null && a.IsPregnant && !a.IsCaught;
+        if (!show) { if (mark != null) mark.SetActive(false); return; }
+        if (mark == null)
+        {
+            var sprite = CollapsibleWeather.LoadIcon("Expecting");
+            if (sprite == null) return;
+            mark = new GameObject("ExpectingMark", typeof(SpriteRenderer));
+            var sr = mark.GetComponent<SpriteRenderer>(); sr.sprite = sprite; sr.sortingOrder = 50;
+        }
+        mark.SetActive(true);
+        var r = a.GetComponentInChildren<Renderer>();
+        float top = r != null ? r.bounds.max.y : a.transform.position.y + 1.5f;
+        mark.transform.position = new Vector3(a.transform.position.x, top + 0.7f, a.transform.position.z);
+        var cam = Camera.main;
+        if (cam != null)
+        {
+            mark.transform.rotation = cam.transform.rotation;   // always faces the camera
+            float d = Vector3.Distance(cam.transform.position, mark.transform.position);
+            mark.transform.localScale = Vector3.one * Mathf.Clamp(d * 0.012f, 0.4f, 3f) / Mathf.Max(0.01f, mark.GetComponent<SpriteRenderer>().sprite.bounds.size.x);
+        }
     }
 }

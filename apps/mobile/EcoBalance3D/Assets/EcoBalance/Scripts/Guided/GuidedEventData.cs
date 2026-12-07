@@ -82,7 +82,7 @@ public partial class GuidedChallenge
             var choices = new List<Choice>();
             foreach (var c in d.choices) choices.Add(new Choice { label = c.label, feedback = c.feedback, apply = EffectsAction(d.id, c.effects) });
             if (d.addNatureChoice)
-                choices.Add(new Choice { label = "Let nature take its course", feedback = "You let nature take its course. Let's watch what happens!", apply = () => { } });
+                choices.Add(new Choice { label = StoryText.Get("GuidedEventData.let_nature_take_its_course", "Let nature take its course"), feedback = StoryText.Get("GuidedEventData.you_let_nature_take_its", "You let nature take its course. Let's watch what happens!"), apply = () => { } });
 
             int from = Mathf.Clamp(d.fromDay, 1, ChallengeDays);
             string slot = string.IsNullOrEmpty(d.slot) ? "scheduled" : d.slot.ToLowerInvariant();

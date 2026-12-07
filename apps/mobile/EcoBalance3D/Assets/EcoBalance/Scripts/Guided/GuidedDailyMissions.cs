@@ -40,54 +40,54 @@ public partial class GuidedChallenge
 
     List<GuidedEvent> MissionEvents()
     {
-        Choice Nature(string feedback) => new Choice { label = "Let nature take its course", feedback = feedback, apply = () => { } };
+        Choice Nature(string feedback) => new Choice { label = StoryText.Get("GuidedDailyMissions.let_nature_take_its_course", "Let nature take its course"), feedback = feedback, apply = () => { } };
         string name = FocalName;
         if (SnowyStory)
             return new List<GuidedEvent>
             {
                 new GuidedEvent {
-                    id = GuidedAchievements.ResourceDecision, title = "Mission 1: Find What You Need",
-                    text = $"{name} and her family walked far today and they are tired, hungry and thirsty. Every animal needs food and water to survive. What should the family do first?",
+                    id = GuidedAchievements.ResourceDecision, title = StoryText.Get("GuidedDailyMissions.mission_find_what_you_need", "Mission 1: Find What You Need"),
+                    text = StoryText.Format("GuidedDailyMissions.and_her_family_walked_far", "{0} and her family walked far today and they are tired, hungry and thirsty. Every animal needs food and water to survive. What should the family do first?", name),
                     eligible = () => Day >= 1 && Leopards > 0,
                     choices = new[] {
-                        new Choice { label = "Go to the stream for a drink", feedback = "The Snow Leopards get thirsty 25% more slowly today. Tap one to watch its Hydration.",
-                                     apply = () => GuidedEffects.Add(GuidedEffects.Kind.LeopardThirst, 0.75f, 1) },
-                        new Choice { label = "Rest in the shade to save energy", feedback = "The Snow Leopards get hungry 25% more slowly today. Tap one to watch its Fullness.",
-                                     apply = () => GuidedEffects.Add(GuidedEffects.Kind.LeopardHunger, 0.75f, 1) },
-                        Nature("The family will look for food and water on its own. Watch where they go!") } },
+                        new Choice { label = StoryText.Get("GuidedDailyMissions.go_to_the_stream_for", "Go to the stream for a drink"), feedback = StoryText.Get("GuidedDailyMissions.the_snow_leopards_get_thirsty", "The Snow Leopards get thirsty 25% more slowly today. Tap one to watch its Hydration."),
+                                     apply = () => GuidedEffects.Add(GuidedEffects.Kind.LeopardThirst, GameTuning.Current.effectSlower, 1) },
+                        new Choice { label = StoryText.Get("GuidedDailyMissions.rest_in_the_shade_to", "Rest in the shade to save energy"), feedback = StoryText.Get("GuidedDailyMissions.the_snow_leopards_get_hungry", "The Snow Leopards get hungry 25% more slowly today. Tap one to watch its Fullness."),
+                                     apply = () => GuidedEffects.Add(GuidedEffects.Kind.LeopardHunger, GameTuning.Current.effectSlower, 1) },
+                        Nature(StoryText.Get("GuidedDailyMissions.the_family_will_look_for", "The family will look for food and water on its own. Watch where they go!")) } },
                 new GuidedEvent {
-                    id = GuidedAchievements.SafetyDecision, title = "Mission 2: Stay Safe, Stay Strong",
-                    text = $"{name}'s mother has spotted a herd of Blue Sheep. Hunting is hard and risky, but the family needs food to stay strong. What should they do?",
+                    id = GuidedAchievements.SafetyDecision, title = StoryText.Get("GuidedDailyMissions.mission_stay_safe_stay_strong", "Mission 2: Stay Safe, Stay Strong"),
+                    text = StoryText.Format("GuidedDailyMissions.s_mother_has_spotted_a", "{0}'s mother has spotted a herd of Blue Sheep. Hunting is hard and risky, but the family needs food to stay strong. What should they do?", name),
                     eligible = () => Day >= 2 && Sheep > 0 && Leopards > 0,
                     choices = new[] {
-                        new Choice { label = "Help Mother hunt", feedback = "The Snow Leopards catch prey more often today.",
-                                     apply = () => GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, 0.15f, 1) },
-                        new Choice { label = "Stay hidden and wait", feedback = "The Snow Leopards save energy today, and the herd escapes more often.",
-                                     apply = () => { GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, -0.15f, 1); GuidedEffects.Add(GuidedEffects.Kind.LeopardHunger, 0.85f, 1); } },
-                        Nature("The hunters and the herd are on their own today. Watch what happens!") } },
+                        new Choice { label = StoryText.Get("GuidedDailyMissions.help_mother_hunt", "Help Mother hunt"), feedback = StoryText.Get("GuidedDailyMissions.the_snow_leopards_catch_prey", "The Snow Leopards catch prey more often today."),
+                                     apply = () => GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, GameTuning.Current.effectHunt, 1) },
+                        new Choice { label = StoryText.Get("GuidedDailyMissions.stay_hidden_and_wait", "Stay hidden and wait"), feedback = StoryText.Get("GuidedDailyMissions.the_snow_leopards_save_energy", "The Snow Leopards save energy today, and the herd escapes more often."),
+                                     apply = () => { GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, -GameTuning.Current.effectHunt, 1); GuidedEffects.Add(GuidedEffects.Kind.LeopardHunger, GameTuning.Current.effectRestHunger, 1); } },
+                        Nature(StoryText.Get("GuidedDailyMissions.the_hunters_and_the_herd", "The hunters and the herd are on their own today. Watch what happens!")) } },
             };
         return new List<GuidedEvent>
         {
             new GuidedEvent {
-                id = GuidedAchievements.ResourceDecision, title = "Mission 1: Find What You Need",
-                text = $"{name}'s herd is getting hungry and thirsty. Every animal needs food and water to survive. Where should the herd go first?",
+                id = GuidedAchievements.ResourceDecision, title = StoryText.Get("GuidedDailyMissions.mission_find_what_you_need", "Mission 1: Find What You Need"),
+                text = StoryText.Format("GuidedDailyMissions.s_herd_is_getting_hungry", "{0}'s herd is getting hungry and thirsty. Every animal needs food and water to survive. Where should the herd go first?", name),
                 eligible = () => Day >= 1 && Sheep > 0,
                 choices = new[] {
-                    new Choice { label = "Lead them to fresh grass", feedback = "The Blue Sheep get hungry 25% more slowly today. Tap one to watch its Fullness.",
-                                 apply = () => GuidedEffects.Add(GuidedEffects.Kind.SheepHunger, 0.75f, 1) },
-                    new Choice { label = "Lead them to the stream", feedback = "The Blue Sheep get thirsty 25% more slowly today. Tap one to watch its Hydration.",
-                                 apply = () => GuidedEffects.Add(GuidedEffects.Kind.SheepThirst, 0.75f, 1) },
-                    Nature("The herd will look for food and water on its own. Watch where they go!") } },
+                    new Choice { label = StoryText.Get("GuidedDailyMissions.lead_them_to_fresh_grass", "Lead them to fresh grass"), feedback = StoryText.Get("GuidedDailyMissions.the_blue_sheep_get_hungry", "The Blue Sheep get hungry 25% more slowly today. Tap one to watch its Fullness."),
+                                 apply = () => GuidedEffects.Add(GuidedEffects.Kind.SheepHunger, GameTuning.Current.effectSlower, 1) },
+                    new Choice { label = StoryText.Get("GuidedDailyMissions.lead_them_to_the_stream", "Lead them to the stream"), feedback = StoryText.Get("GuidedDailyMissions.the_blue_sheep_get_thirsty", "The Blue Sheep get thirsty 25% more slowly today. Tap one to watch its Hydration."),
+                                 apply = () => GuidedEffects.Add(GuidedEffects.Kind.SheepThirst, GameTuning.Current.effectSlower, 1) },
+                    Nature(StoryText.Get("GuidedDailyMissions.the_herd_will_look_for", "The herd will look for food and water on its own. Watch where they go!")) } },
             new GuidedEvent {
-                id = GuidedAchievements.SafetyDecision, title = "Mission 2: Stay Safe, Stay Strong",
-                text = $"A Snow Leopard is watching {name}'s herd from the rocks. It needs food for its family, and the Blue Sheep need to stay safe. What should we do?",
+                id = GuidedAchievements.SafetyDecision, title = StoryText.Get("GuidedDailyMissions.mission_stay_safe_stay_strong", "Mission 2: Stay Safe, Stay Strong"),
+                text = StoryText.Format("GuidedDailyMissions.a_snow_leopard_is_watching", "A Snow Leopard is watching {0}'s herd from the rocks. It needs food for its family, and the Blue Sheep need to stay safe. What should we do?", name),
                 eligible = () => Day >= 2 && Sheep > 0 && Leopards > 0,
                 choices = new[] {
-                    new Choice { label = "Help the herd stay alert", feedback = "The Blue Sheep escape more often today.",
-                                 apply = () => GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, -0.15f, 1) },
-                    new Choice { label = "Help the Snow Leopard hunt", feedback = "The Snow Leopards catch prey more often today.",
-                                 apply = () => GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, 0.15f, 1) },
-                    Nature("The herd and the hunter are on their own today. Watch what happens!") } },
+                    new Choice { label = StoryText.Get("GuidedDailyMissions.help_the_herd_stay_alert", "Help the herd stay alert"), feedback = StoryText.Get("GuidedDailyMissions.the_blue_sheep_escape_more", "The Blue Sheep escape more often today."),
+                                 apply = () => GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, -GameTuning.Current.effectHunt, 1) },
+                    new Choice { label = StoryText.Get("GuidedDailyMissions.help_the_snow_leopard_hunt", "Help the Snow Leopard hunt"), feedback = StoryText.Get("GuidedDailyMissions.the_snow_leopards_catch_prey", "The Snow Leopards catch prey more often today."),
+                                 apply = () => GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, GameTuning.Current.effectHunt, 1) },
+                    Nature(StoryText.Get("GuidedDailyMissions.the_herd_and_the_hunter", "The herd and the hunter are on their own today. Watch what happens!")) } },
         };
     }
 
@@ -155,6 +155,17 @@ public partial class GuidedChallenge
         return false;
     }
 
+    // Holiday: less clutter. The tracker folds into a round flag button on the left (HudIconTab); tap it to see the
+    // mission beside it (folds back after UiStyle.tabOpenSeconds); a ticked step opens it to show the tick.
+    HudIconTab dailyTrackerTab;
+    string dailyTrackerFull = "";
+
+    void ApplyTrackerText()
+    {
+        if (trackerText == null || trackerBox == null) return;
+        trackerText.text = dailyTrackerFull;
+    }
+
     void UpdateTracker(int day)
     {
         if (trackerBox == null) return;
@@ -169,17 +180,21 @@ public partial class GuidedChallenge
         trackerKey = key;
 
         var sb = new System.Text.StringBuilder();
-        sb.Append($"<size=72%><color=#8A6D3B>MISSION {(int)m.id + 1} OF {GuidedAchievements.Count} · DAY {m.day}</color></size>\n");
-        sb.Append($"<b>{m.name}</b>\n<size=82%>");
+        sb.Append(StoryText.Format("GuidedDailyMissions.mission_of_day", "<size=72%><color=#8A6D3B>MISSION {0} OF {1} · DAY {2}</color></size>\n", (int)m.id + 1, GuidedAchievements.Count, m.day));
+        sb.Append($"<b>{m.name}</b>");
+        sb.Append("\n<size=82%>");
         foreach (var s in m.steps)
         {
             bool done = resolved.Contains(s.id);
             sb.Append(done ? $"<color=#2E7D4F>● <s>{s.text}</s></color>\n" : $"<color=#B9A27A>○</color> {s.text}\n");
         }
         sb.Append("</size>");
-        trackerText.text = sb.ToString();
+        dailyTrackerFull = sb.ToString();
+        if (stepTicked && dailyTrackerTab != null) dailyTrackerTab.Open();   // show the tick, then fold back
+        ApplyTrackerText();
         if (trackerMedal != null && trackerMedal.TryGetComponent(out BadgeMedalGraphic g)) { g.fill = GuidedAchievements.Colour(m.id); g.SetVerticesDirty(); }
         if (trackerMedal != null) SetText(trackerMedal, "Text", GuidedAchievements.Symbol(m.id));
+        if (dailyTrackerTab != null) dailyTrackerTab.SetBadge(GuidedAchievements.Symbol(m.id), GuidedAchievements.Colour(m.id));   // holiday: mission number on the flag button
         if (stepTicked) StartCoroutine(EndingCelebration.PopIn((RectTransform)trackerBox.transform, 0f));   // a little bounce for each tick
     }
 
@@ -255,14 +270,14 @@ public partial class GuidedChallenge
     string SafetyOutcome()
     {
         var sb = new System.Text.StringBuilder();
-        if (chosenLabels.TryGetValue(GuidedAchievements.SafetyDecision, out var choice)) sb.Append($"You chose: <b>{choice}</b>\n");
+        if (chosenLabels.TryGetValue(GuidedAchievements.SafetyDecision, out var choice)) sb.Append(StoryText.Format("GuidedDailyMissions.you_chose", "You chose: <b>{0}</b>\n", choice));
         catchesByDay.TryGetValue(2, out int caught);
         sb.Append(caught == 0 ? "On Day 2 no Blue Sheep were caught.\n"
                  : caught == 1 ? "On Day 2 the Snow Leopards caught 1 Blue Sheep.\n"
-                 : $"On Day 2 the Snow Leopards caught {caught} Blue Sheep.\n");
+                 : StoryText.Format("GuidedDailyMissions.on_day_the_snow_leopards", "On Day 2 the Snow Leopards caught {0} Blue Sheep.\n", caught));
         if (dayStarts.TryGetValue(2, out var start))
-            sb.Append($"Blue Sheep: {start.sheep} at the start of the day, {Sheep} now.   Snow Leopards: {start.leopards}, now {Leopards}.\n");
-        sb.Append("\nSnow Leopards must hunt to feed their family, and Blue Sheep must stay alert to survive. A choice that helps one animal also changes things for the other.");
+            sb.Append(StoryText.Format("GuidedDailyMissions.blue_sheep_at_the_start", "Blue Sheep: {0} at the start of the day, {1} now.   Snow Leopards: {2}, now {3}.\n", start.sheep, Sheep, start.leopards, Leopards));
+        sb.Append(StoryText.Get("GuidedDailyMissions.snow_leopards_must_hunt_to", "\nSnow Leopards must hunt to feed their family, and Blue Sheep must stay alert to survive. A choice that helps one animal also changes things for the other."));
         return sb.ToString();
     }
 
@@ -285,7 +300,7 @@ public partial class GuidedChallenge
         if (isNew) newBadges.Add(m.badge);
         var body = m.id == GuidedAchievements.Id.SurvivalGuardian ? SafetyOutcome() + "\n\n" : "";
         body += $"<b>{m.unlockText}</b>\n<size=80%>Learning: {m.objective}" + (isNew ? "" : " · You already have this badge. Great work again!") + "</size>";
-        OpenMissionCard($"MISSION {(int)m.id + 1} COMPLETE!", isNew ? $"New badge: {m.badge}!" : m.badge, body, m, ("Yay! Continue", CloseMissionCard));
+        OpenMissionCard(StoryText.Format("GuidedDailyMissions.mission_complete", "MISSION {0} COMPLETE!", (int)m.id + 1), isNew ? StoryText.Format("GuidedDailyMissions.new_badge", "New badge: {0}!", m.badge) : m.badge, body, m, ("Yay! Continue", CloseMissionCard));
         EndingCelebration.Burst(missionPanel.transform, isNew ? 110 : 60);
         // 28 Nov: no voice here: Shumin's VO script has no badge / mission-complete line (the card shows the text).
     }
@@ -300,26 +315,26 @@ public partial class GuidedChallenge
         string text;
         if (SnowyStory)
         {
-            text = $"{name}'s family has caught enough food for now. Snow Leopards hunt Blue Sheep, and Blue Sheep eat grass. How should the family share the valley?";
+            text = StoryText.Format("GuidedDailyMissions.s_family_has_caught_enough", "{0}'s family has caught enough food for now. Snow Leopards hunt Blue Sheep, and Blue Sheep eat grass. How should the family share the valley?", name);
             choices = new[] {
-                new Choice { label = "Rest and let the herd recover", feedback = "The Snow Leopards hunt less today, so more Blue Sheep survive. Watch: more sheep means more grass is eaten.",
-                             apply = () => { GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, -0.15f, 1); GuidedEffects.Add(GuidedEffects.Kind.LeopardHunger, 0.85f, 1); } },
-                new Choice { label = "Keep hunting while it is easy", feedback = "The Snow Leopards catch prey more often today. Watch: fewer sheep means the grass can grow back.",
-                             apply = () => GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, 0.15f, 1) },
-                new Choice { label = "Let nature take its course", feedback = "The family and the herd are on their own today. Watch how the leopards, sheep and grass change together.", apply = () => { } } };
+                new Choice { label = StoryText.Get("GuidedDailyMissions.rest_and_let_the_herd", "Rest and let the herd recover"), feedback = StoryText.Get("GuidedDailyMissions.the_snow_leopards_hunt_less", "The Snow Leopards hunt less today, so more Blue Sheep survive. Watch: more sheep means more grass is eaten."),
+                             apply = () => { GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, -GameTuning.Current.effectHunt, 1); GuidedEffects.Add(GuidedEffects.Kind.LeopardHunger, GameTuning.Current.effectRestHunger, 1); } },
+                new Choice { label = StoryText.Get("GuidedDailyMissions.keep_hunting_while_it_is", "Keep hunting while it is easy"), feedback = StoryText.Get("GuidedDailyMissions.the_snow_leopards_catch_prey_2", "The Snow Leopards catch prey more often today. Watch: fewer sheep means the grass can grow back."),
+                             apply = () => GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, GameTuning.Current.effectHunt, 1) },
+                new Choice { label = StoryText.Get("GuidedDailyMissions.let_nature_take_its_course", "Let nature take its course"), feedback = StoryText.Get("GuidedDailyMissions.the_family_and_the_herd", "The family and the herd are on their own today. Watch how the leopards, sheep and grass change together."), apply = () => { } } };
         }
         else
         {
-            text = $"{name}'s herd has found a meadow, but the grass is getting short. Blue Sheep eat grass, and Snow Leopards hunt Blue Sheep. What should the herd do?";
+            text = StoryText.Format("GuidedDailyMissions.s_herd_has_found_a", "{0}'s herd has found a meadow, but the grass is getting short. Blue Sheep eat grass, and Snow Leopards hunt Blue Sheep. What should the herd do?", name);
             choices = new[] {
-                new Choice { label = "Move on and let the meadow regrow", feedback = "The Blue Sheep graze more gently today, so the grass grows back faster. Watch: more grass keeps the herd strong.",
-                             apply = () => { GuidedEffects.Add(GuidedEffects.Kind.Graze, 0.75f, 1); GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, 1.25f, 1); } },
-                new Choice { label = "Eat as much as they can", feedback = "The Blue Sheep get hungry more slowly today, but the meadow is eaten faster. Watch what happens to the grass.",
-                             apply = () => { GuidedEffects.Add(GuidedEffects.Kind.SheepHunger, 0.75f, 1); GuidedEffects.Add(GuidedEffects.Kind.Graze, 1.25f, 1); } },
-                new Choice { label = "Let nature take its course", feedback = "The herd, the hunters and the grass are on their own today. Watch how they change together.", apply = () => { } } };
+                new Choice { label = StoryText.Get("GuidedDailyMissions.move_on_and_let_the", "Move on and let the meadow regrow"), feedback = StoryText.Get("GuidedDailyMissions.the_blue_sheep_graze_more", "The Blue Sheep graze more gently today, so the grass grows back faster. Watch: more grass keeps the herd strong."),
+                             apply = () => { GuidedEffects.Add(GuidedEffects.Kind.Graze, GameTuning.Current.effectSlower, 1); GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, GameTuning.Current.effectFaster, 1); } },
+                new Choice { label = StoryText.Get("GuidedDailyMissions.eat_as_much_as_they", "Eat as much as they can"), feedback = StoryText.Get("GuidedDailyMissions.the_blue_sheep_get_hungry_2", "The Blue Sheep get hungry more slowly today, but the meadow is eaten faster. Watch what happens to the grass."),
+                             apply = () => { GuidedEffects.Add(GuidedEffects.Kind.SheepHunger, GameTuning.Current.effectSlower, 1); GuidedEffects.Add(GuidedEffects.Kind.Graze, GameTuning.Current.effectFaster, 1); } },
+                new Choice { label = StoryText.Get("GuidedDailyMissions.let_nature_take_its_course", "Let nature take its course"), feedback = StoryText.Get("GuidedDailyMissions.the_herd_the_hunters_and", "The herd, the hunters and the grass are on their own today. Watch how they change together."), apply = () => { } } };
         }
         Show(new GuidedEvent {
-            id = GuidedAchievements.BalanceQuestion, title = "Mission 3: Keep the Balance",
+            id = GuidedAchievements.BalanceQuestion, title = StoryText.Get("GuidedDailyMissions.mission_keep_the_balance", "Mission 3: Keep the Balance"),
             text = text, eligible = () => true, choices = choices });
     }
 
@@ -333,6 +348,12 @@ public partial class GuidedChallenge
         trackerBox = UiPrefab.LoadOrBuild(DailyTrackerPrefab, root, BuildDailyTracker);
         trackerMedal = UiPrefab.Part<RectTransform>(trackerBox, "Medal");
         trackerText = UiPrefab.Part<TextMeshProUGUI>(trackerBox, "TrackerText");
+        var trt = (RectTransform)trackerBox.transform;
+        if (trackerBox.TryGetComponent(out Image tImg)) tImg.raycastTarget = true;   // tap to open / close
+        var tBtn = UiPrefab.GetOrAdd<Button>(trackerBox);
+        tBtn.transition = UnityEngine.UI.Selectable.Transition.None;
+        tBtn.onClick.AddListener(() => { if (dailyTrackerTab != null) dailyTrackerTab.Close(); });   // tap the open panel: fold back
+        dailyTrackerTab = HudIconTab.Create("MissionTab", "Mission", UiStyle.Current.missionTabPosition, trt);
         trackerBox.SetActive(false);
 
         missionPanel = UiPrefab.LoadOrBuild(DailyCardPrefab, root, BuildDailyCard);
@@ -345,7 +366,7 @@ public partial class GuidedChallenge
         for (int i = 0; i < 3; i++)
         {
             var b = UiPrefab.PartGo(missionPanel, $"Answer {i + 1}");
-            missionButtons[i] = b.GetComponent<Button>() ?? b.AddComponent<Button>();
+            missionButtons[i] = UiPrefab.GetOrAdd<Button>(b);
             missionButtonLabels[i] = b.GetComponentInChildren<TextMeshProUGUI>(true);
         }
         missionPanel.SetActive(false);

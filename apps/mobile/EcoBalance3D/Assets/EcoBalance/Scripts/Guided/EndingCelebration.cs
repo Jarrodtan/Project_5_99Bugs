@@ -311,7 +311,7 @@ public static class EndingCelebration
     static MonoBehaviour Runner(Transform t)
     {
         var root = t.root;
-        return root.GetComponent<CelebrationRunner>() ?? root.gameObject.AddComponent<CelebrationRunner>();
+        return UiPrefab.GetOrAdd<CelebrationRunner>(root.gameObject);
     }
 
     static RectTransform Child(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size)

@@ -348,6 +348,60 @@ public class AnimalBrain : MonoBehaviour
     [Tooltip("Hunger used up by each parent when reproducing.")]
     public float reproduceHungerCost = 25f;
 
+    // [AI-GENERATED BEGIN] Claude Code (Claude Opus 5.5, claude-opus-5-5) - holiday step 9
+    // Research doc (Simulation Logic > M3 Reproduction): mating starts a pregnancy; the mother gives birth after the
+    // gestation, only if she is still alive (1 baby). Her next cycle comes ~91 (sheep) / 183-274 (leopard) days after
+    // mating; the father is free again after the normal cooldown. All in simulated days.
+    [Header("Pregnancy (research doc)")]
+    [Tooltip("Blue Sheep gestation in simulated days (research: ~40).")]
+    public float gestationDays = 40f;
+    [Tooltip("Snow Leopard gestation in simulated days (research: 23-27, picked at random).")]
+    public Vector2 predatorGestationDays = new Vector2(23f, 27f);
+    [Tooltip("Days from mating to the mother's next possible mating (research: ~91 for Blue Sheep).")]
+    public float motherCycleDays = 91f;
+    [Tooltip("Same for Snow Leopards (research: ~183-274; picked at random).")]
+    public Vector2 predatorMotherCycleDays = new Vector2(183f, 274f);
+
+    /// <summary>Simulated seconds until this mother gives birth (0 = not pregnant).</summary>
+    [System.NonSerialized] public float pregnancyLeft;
+    public bool IsPregnant => pregnancyLeft > 0f;
+    /// <summary>Whole simulated days until the birth (for Animal Information).</summary>
+    public int PregnancyDaysLeft => IsPregnant ? Mathf.Max(1, Mathf.CeilToInt(pregnancyLeft / DaySeconds)) : 0;
+    /// <summary>Day this animal was born (0 = it was there when the story started).</summary>
+    [System.NonSerialized] public int BirthDay;
+    /// <summary>Age in simulated days for animals born during the run (0 for starting animals).</summary>
+    public int AgeDays => BirthDay > 0 ? Mathf.Max(0, Today - BirthDay) : 0;
+
+    static ClockService clockRef;
+    static int Today
+    {
+        get
+        {
+            if (clockRef == null) clockRef = FindAnyObjectByType<ClockService>();
+            return clockRef != null ? clockRef.Day : 0;
+        }
+    }
+
+    void StartPregnancy()
+    {
+        bool cat = IsPredator;
+        float days = cat ? Random.Range(predatorGestationDays.x, predatorGestationDays.y) : gestationDays;
+        pregnancyLeft = Mathf.Max(1f, days) * DaySeconds;
+        float cycle = cat ? Random.Range(predatorMotherCycleDays.x, predatorMotherCycleDays.y) : motherCycleDays;
+        reproduce_cooldown = Mathf.Max(reproduce_cooldown, cycle * DaySeconds);
+    }
+
+    void GiveBirth()
+    {
+        pregnancyLeft = 0f;
+        if (!EventsMode || simulator == null || IsCaught) return;
+        if (!simulator.populations.TryGetValue(species_data, out float population) || population >= simulator.maxPopulationPerSpecies) return;
+        CreatureSpawner.QueueBirth(this);   // the baby appears beside her
+        simulator.RecordBirth(species_data);
+        DramaDirector.Report(DramaDirector.Moment.Birth, transform, StoryText.Format("AnimalBrain.a_baby_was_born", "A baby {0} was born!", SpeciesLabel(species_data)));
+    }
+    // [AI-GENERATED END]
+
     [Tooltip("Seconds both mates stand still after reproducing.")]
     public float mateDuration = 2f;
 
@@ -498,6 +552,7 @@ public class AnimalBrain : MonoBehaviour
     {
         Mother = mother;
         age = 0f;
+        BirthDay = Mathf.Max(1, Today);   // holiday step 9
         adultScale = transform.localScale;
         transform.localScale = adultScale * babyScale;
     }
@@ -534,6 +589,7 @@ public class AnimalBrain : MonoBehaviour
         bool newborn = IsYoung;   // already a baby: keep the adult size MakeBaby saved
         growUpSeconds = Mathf.Max(1f, youngForDays * AuthoredDaySeconds);
         if (newborn) Mother = mother; else MakeBaby(mother);
+        if (!newborn) BirthDay = 0;   // a starting youngster, not born during the run
         age =Mathf.Clamp01(grownFraction) * growUpSeconds * DayScale;
         GrowUp(0f);   // size for that age
     }
@@ -551,6 +607,7 @@ public class AnimalBrain : MonoBehaviour
         !IsYoung &&
         canBreed &&   // [AI-GENERATED] Claude Code (Claude Opus 5.5): Guided family rule
         reproduce_cooldown <= 0f &&
+        !IsPregnant &&   // holiday step 9
         !IsCaught &&
         MatingReadiness > 0f;
 
@@ -1006,6 +1063,7 @@ public class AnimalBrain : MonoBehaviour
             return false;
 
         reproduce_cooldown -= dt;
+        if (pregnancyLeft > 0f) { pregnancyLeft -= dt; if (pregnancyLeft <= 0f) GiveBirth(); }   // holiday step 9
 
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): weather matters: heat dries animals out, hard cold burns energy
         curr_hunger = Mathf.Max(
@@ -1675,7 +1733,7 @@ public class AnimalBrain : MonoBehaviour
                 presentationHunt = false;
                 Caught?.Invoke(this, prey_brain);
                 DramaDirector.Report(DramaDirector.Moment.Catch, transform,   // [AI-GENERATED] Claude Code (Claude Opus 5.5)
-                    $"The {SpeciesLabel(species_data)} caught a {SpeciesLabel(prey_brain.species_data)}. Hunting is how it feeds its family.");
+                    StoryText.Format("AnimalBrain.the_caught_a_hunting_is", "The {0} caught a {1}. Hunting is how it feeds its family.", SpeciesLabel(species_data), SpeciesLabel(prey_brain.species_data)));
 
                 if (EventsMode)
                 {
@@ -1868,7 +1926,7 @@ public class AnimalBrain : MonoBehaviour
             return false;
 
         // The first animal is treated as the mother and records the single birth.
-        FinishMating(true, partner);
+        FinishMating(true, partner, instant: true);   // demo key: the baby comes straight away
 
         // The partner shows the mating action but does not record another birth.
         partner.FinishMating(false, this);
@@ -1877,7 +1935,7 @@ public class AnimalBrain : MonoBehaviour
     }
 
 
-    void FinishMating(bool recordBirth, AnimalBrain partner)
+    void FinishMating(bool recordBirth, AnimalBrain partner, bool instant = false)
     {
         // [AI-GENERATED BEGIN] Claude Code (Claude Opus 5.5, claude-opus-5-5) - reviewed by Tan Wei Leong
         // Make the moment visible: turn to face the partner and float hearts above.
@@ -1890,7 +1948,7 @@ public class AnimalBrain : MonoBehaviour
         HeartPop.Spawn(transform.position + Vector3.up * HeartHeight(), recordBirth ? 3 : 2);
         if (recordBirth)
             DramaDirector.Report(DramaDirector.Moment.Mating, transform,
-                $"Two {SpeciesLabel(species_data, plural: true)} are starting a family! ♥");
+                StoryText.Format("AnimalBrain.two_are_starting_a_family", "Two {0} are starting a family! ♥", SpeciesLabel(species_data, plural: true)));
         // [AI-GENERATED END]
 
         reproduce_cooldown =
@@ -1918,7 +1976,13 @@ public class AnimalBrain : MonoBehaviour
         if (recordBirth)
             Debug.Log($"[Birth] {species_data?.name} mated (Events mode: {EventsMode}); queuing baby beside mother.", this);
 
-        if (recordBirth && EventsMode)
+        if (recordBirth && EventsMode && !instant)
+        {
+            // Holiday step 9: the female becomes pregnant; the baby comes after the gestation (GiveBirth).
+            var mum = AnimalSex == Sex.Female || partner == null ? this : partner;
+            mum.StartPregnancy();
+        }
+        else if (recordBirth && EventsMode)
         {
             CreatureSpawner.QueueBirth(this);   // [AI-GENERATED] Claude Code (Claude Opus 5.5): baby appears beside this mother
             simulator.RecordBirth(
@@ -2313,7 +2377,7 @@ public class AnimalBrain : MonoBehaviour
         if (!Application.isPlaying)
             return;
 
-        string text = $"{CurrentAction}\nHunger {curr_hunger:0}  Thirst {curr_thirst:0}\n";
+        string text = StoryText.Format("AnimalBrain.hunger_thirst", "{0}\nHunger {1:0}  Thirst {2:0}\n", CurrentAction, curr_hunger, curr_thirst);
 
         for (int i = 0; i < scores.Length; i++)
             text += $"{(AnimalAction)i}: {scores[i]:0.00}\n";

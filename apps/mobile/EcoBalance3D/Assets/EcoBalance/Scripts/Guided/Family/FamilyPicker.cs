@@ -16,7 +16,7 @@ public static partial class ScreenFlow
         if (familyPicker != null) return;
         Mascot.HoldForLoading();   // the Mode Selection mascot stops talking and hides while the picker is open
         // Recorded VO (UXGD, VoiceOver_M3/Scripts/Animal Selection.wav), voice only.
-        Mascot.Speak("Every animal has a story to tell. Would you like to follow Milo the Blue Sheep, or Snowy the Snow Leopard, on their adventure?");
+        Mascot.Speak(StoryText.Get("FamilyPicker.every_animal_has_a_story", "Every animal has a story to tell. Would you like to follow Milo the Blue Sheep, or Snowy the Snow Leopard, on their adventure?"));
 
         var canvasGo = new GameObject("[Family Picker]", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         familyPicker = canvasGo;
@@ -31,8 +31,8 @@ public static partial class ScreenFlow
         var dim = Rect(canvasGo.transform, "Dim", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.55f));
         var card = Rect(dim.transform, "Card", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500f, 900f), Cream);
 
-        Text(card.transform, "Whose story will you follow?", 64f, Ink, new Vector2(0f, 370f), new Vector2(1400f, 90f));
-        Text(card.transform, "Help them survive a year in the Himalayan Highlands.", 34f, Ink, new Vector2(0f, 300f), new Vector2(1400f, 60f));
+        Text(card.transform, StoryText.Get("FamilyPicker.whose_story_will_you_follow", "Whose story will you follow?"), 64f, Ink, new Vector2(0f, 370f), new Vector2(1400f, 90f));
+        Text(card.transform, StoryText.Get("FamilyPicker.help_them_survive_a_year", "Help them survive a year in the Himalayan Highlands."), 34f, Ink, new Vector2(0f, 300f), new Vector2(1400f, 60f));
         StyleLikeShumin(card, "");   // cream card, brown edge, Chewy font (before the choices, so they keep their own look)
 
         // Back: plain outlined button, so the two green Follow buttons are the obvious choices.
@@ -42,10 +42,10 @@ public static partial class ScreenFlow
         backEdge.effectColor = Brown;
         backEdge.effectDistance = new Vector2(3f, -3f);
 
-        FamilyChoice(card.transform, new Vector2(-355f, -20f), FamilyStory.BlueSheep, false, "Miloy", "Blue Sheep",
-            "A curious young lamb who lives with his mum and sibling in the herd. He eats grass and must watch out for Snow Leopards.");
-        FamilyChoice(card.transform, new Vector2(355f, -20f), FamilyStory.SnowLeopard, true, "Snowy", "Snow Leopard",
-            "A young cub who lives with her mother and sibling. Her mum hunts Blue Sheep to feed the family.");
+        FamilyChoice(card.transform, new Vector2(-355f, -20f), FamilyStory.BlueSheep, false, "Miloy", StoryText.Get("FamilyPicker.blue_sheep", "Blue Sheep"),
+            StoryText.Get("FamilyPicker.a_curious_young_lamb_who", "A curious young lamb who lives with his mum and sibling in the herd. He eats grass and must watch out for Snow Leopards."));
+        FamilyChoice(card.transform, new Vector2(355f, -20f), FamilyStory.SnowLeopard, true, "Snowy", StoryText.Get("FamilyPicker.snow_leopard", "Snow Leopard"),
+            StoryText.Get("FamilyPicker.a_young_cub_who_lives", "A young cub who lives with her mother and sibling. Her mum hunts Blue Sheep to feed the family."));
 
         var font = ShuminFont("Chewy");
         foreach (var t in card.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true))

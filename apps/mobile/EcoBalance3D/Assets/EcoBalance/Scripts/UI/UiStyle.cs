@@ -35,6 +35,17 @@ public class UiStyle : ScriptableObject
     [Tooltip("Extra space around the text inside the cream box.")]
     public Vector2 weatherPadding = new Vector2(60f, 28f);
 
+    [Header("Left round tabs (weather, mission): same round button as Shu Min's camera buttons")]
+    [Tooltip("Centre of the round button, from the middle of a 2560x1600 screen (camera buttons sit at x -1173.8).")]
+    public Vector2 weatherTabPosition = new Vector2(-1173.8f, 480f);
+    public Vector2 missionTabPosition = new Vector2(-1173.8f, 320f);
+    public Vector2 tabButtonSize = new Vector2(135f, 144f);
+    public Vector2 tabIconSize = new Vector2(80f, 80f);
+    [Tooltip("Space between the round button and the panel that opens beside it.")]
+    public float tabGap = 16f;
+    [Tooltip("An opened panel folds back by itself after this many seconds.")]
+    public float tabOpenSeconds = 8f;
+
     [Header("Free mode: Edit Terrain panel (right side)")]
     public Color terrainPanel = new Color(0.97f, 0.94f, 0.87f, 0.97f);
     public Color terrainButton = new Color(0.9f, 0.85f, 0.74f, 1f);

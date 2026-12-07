@@ -16,8 +16,8 @@ using UnityEngine.UI;
 public partial class GuidedChallenge : MonoBehaviour
 {
     public const int ChallengeDays = 96;   // 30 Nov (Shumin, PDF p20): 4 seasons x 24 days, was 20
-    const float QuietSecondsBetweenEvents = 12f;   // real seconds of watching between two popups
-    const float QuietDaysBetweenEvents = 0.2f;     // ...or this much of a game day if shorter (12 s at 1x; see QuietGapSeconds)
+    static float QuietSecondsBetweenEvents => GameTuning.Current.quietSecondsBetweenEvents;   // holiday: tune in Resources/Config/GameTuning
+    static float QuietDaysBetweenEvents => GameTuning.Current.quietDaysBetweenEvents;   // holiday: tune in Resources/Config/GameTuning
     public const string GalleryKey = "EcoBalance.GuidedEndings";
 
     // ---------- Events (GE01-GE06 core, GE07-GE08 additional) ----------
@@ -70,13 +70,13 @@ public partial class GuidedChallenge : MonoBehaviour
     /// </summary>
     public static string FocalOutcome(string name, bool died, int day, FamilyDeathCause cause, int lastDay)
     {
-        if (!died) return $"{name} made it through all four seasons!";   // 28 Nov: no "20 days" (Shumin dropped the day limit from the UI)
+        if (!died) return StoryText.Format("GuidedChallenge.made_it_through_all_four", "{0} made it through all four seasons!", name);   // 28 Nov: no "20 days" (Shumin dropped the day limit from the UI)
         return cause switch
         {
-            FamilyDeathCause.Caught => $"{name} was caught by a Snow Leopard on Day {day}. The story ended early.",
-            FamilyDeathCause.Hunger => $"{name} could not find enough food and died on Day {day}. The story ended early.",
-            FamilyDeathCause.Thirst => $"{name} could not find enough water and died on Day {day}. The story ended early.",
-            _ => $"{name} did not survive past Day {day}. The story ended early.",
+            FamilyDeathCause.Caught => StoryText.Format("GuidedChallenge.was_caught_by_a_snow", "{0} was caught by a Snow Leopard on Day {1}. The story ended early.", name, day),
+            FamilyDeathCause.Hunger => StoryText.Format("GuidedChallenge.could_not_find_enough_food", "{0} could not find enough food and died on Day {1}. The story ended early.", name, day),
+            FamilyDeathCause.Thirst => StoryText.Format("GuidedChallenge.could_not_find_enough_water", "{0} could not find enough water and died on Day {1}. The story ended early.", name, day),
+            _ => StoryText.Format("GuidedChallenge.did_not_survive_past_day", "{0} did not survive past Day {1}. The story ended early.", name, day),
         };
     }
 
@@ -343,8 +343,8 @@ public partial class GuidedChallenge : MonoBehaviour
 
         var e = GuidedEndings.All[i];
         endTitle.text = e.title;
-        endText.text = $"<b>{result.focal}</b>\n\n{e.description}\n\n<i>{e.takeaway}</i>\n\n<size=80%>Blue Sheep {Sheep} · Snow Leopards {Leopards} · Grass {Vegetation:0}%</size>"
-                     + (isNew ? "\n<color=#E0A000>New ending unlocked!</color>" : "");
+        endText.text = StoryText.Format("GuidedChallenge.blue_sheep_snow_leopards_grass", "<b>{0}</b>\n\n{1}\n\n<i>{2}</i>\n\n<size=80%>Blue Sheep {3} · Snow Leopards {4} · Grass {5:0}%</size>", result.focal, e.description, e.takeaway, Sheep, Leopards, Vegetation)
+                     + (isNew ? StoryText.Get("GuidedChallenge.color_e_a_new_ending", "\n<color=#E0A000>New ending unlocked!</color>") : "");
         endPanel.SetActive(true);
     }
 
@@ -893,15 +893,15 @@ public partial class GuidedChallenge : MonoBehaviour
         var endCard = Box(endPanel.transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200f, 820f), new Color(0.97f, 0.97f, 0.95f, 1f));
         endTitle = Label(endCard.transform, "", 64f, new Color(0.12f, 0.16f, 0.2f), 60f, 40f, 670f, TextAlignmentOptions.Top);
         endText = Label(endCard.transform, "", 36f, new Color(0.2f, 0.24f, 0.28f), 80f, 160f, 170f, TextAlignmentOptions.Top);
-        Button(endCard.transform, "Play again", new Vector2(-370f, 50f), new Color(0.3f, 0.62f, 0.38f), ScreenFlow.RestartGuided);
-        Button(endCard.transform, "Ending Gallery", new Vector2(0f, 50f), new Color(0.28f, 0.5f, 0.75f), ShowGallery);
+        Button(endCard.transform, StoryText.Get("GuidedChallenge.play_again", "Play again"), new Vector2(-370f, 50f), new Color(0.3f, 0.62f, 0.38f), ScreenFlow.RestartGuided);
+        Button(endCard.transform, StoryText.Get("GuidedChallenge.ending_gallery", "Ending Gallery"), new Vector2(0f, 50f), new Color(0.28f, 0.5f, 0.75f), ShowGallery);
         Button(endCard.transform, "Home", new Vector2(370f, 50f), new Color(0.55f, 0.55f, 0.55f), ScreenFlow.GoHome);
         endPanel.SetActive(false);
 
         // Ending Gallery.
         gallery = Dim(root, "Gallery");
         var galCard = Box(gallery.transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200f, 1000f), new Color(0.97f, 0.97f, 0.95f, 1f));
-        Label(galCard.transform, "Ending Gallery", 56f, new Color(0.12f, 0.16f, 0.2f), 60f, 30f, 880f, TextAlignmentOptions.Top);
+        Label(galCard.transform, StoryText.Get("GuidedChallenge.ending_gallery", "Ending Gallery"), 56f, new Color(0.12f, 0.16f, 0.2f), 60f, 30f, 880f, TextAlignmentOptions.Top);
         galleryText = Label(galCard.transform, "", 32f, new Color(0.2f, 0.24f, 0.28f), 80f, 130f, 150f, TextAlignmentOptions.TopLeft);
         Button(galCard.transform, "Back", new Vector2(0f, 30f), new Color(0.55f, 0.55f, 0.55f), () => gallery.SetActive(false));
         gallery.SetActive(false);

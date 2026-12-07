@@ -216,19 +216,19 @@ public class SeasonWeather : MonoBehaviour
 
     static string SeasonLine(Season s) => s switch
     {
-        Season.Spring => "Spring is here! Rain helps the grass grow fast.",
-        Season.Summer => "Summer! Watch out for dry days with no rain.",
-        Season.Autumn => "Autumn. The grass is growing slower now.",
-        _ => "Winter! Snow covers the grass. Can the herds find enough food?",
+        Season.Spring => StoryText.Get("SeasonWeather.spring_is_here_rain_helps", "Spring is here! Rain helps the grass grow fast."),
+        Season.Summer => StoryText.Get("SeasonWeather.summer_watch_out_for_dry", "Summer! Watch out for dry days with no rain."),
+        Season.Autumn => StoryText.Get("SeasonWeather.autumn_the_grass_is_growing", "Autumn. The grass is growing slower now."),
+        _ => StoryText.Get("SeasonWeather.winter_snow_covers_the_grass", "Winter! Snow covers the grass. Can the herds find enough food?"),
     };
 
     static string WeatherLine(Weather w) => w switch
     {
-        Weather.Rain => "It's raining! Grass and rivers fill up.",
-        Weather.Snow => "Snow is falling. Food is harder to find.",
+        Weather.Rain => StoryText.Get("SeasonWeather.it_s_raining_grass_and", "It's raining! Grass and rivers fill up."),
+        Weather.Snow => StoryText.Get("SeasonWeather.snow_is_falling_food_is", "Snow is falling. Food is harder to find."),
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): glacier river - hot drought melts ice, cold drought freezes it
         _ => Temperature >= 5f
-            ? "Heatwave! The grass is drying up, but melting glaciers keep the river flowing."
-            : "Dry and freezing! Little ice melts, so the river is running low.",
+            ? StoryText.Get("SeasonWeather.heatwave_the_grass_is_drying", "Heatwave! The grass is drying up, but melting glaciers keep the river flowing.")
+            : StoryText.Get("SeasonWeather.dry_and_freezing_little_ice", "Dry and freezing! Little ice melts, so the river is running low."),
     };
 }

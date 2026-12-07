@@ -14,7 +14,7 @@ public partial class GuidedChallenge
 {
     const string SaveKey = "EcoBalance.GuidedSave";
 
-    [Serializable] class AnimalSave { public bool predator; public Vector3 pos; public float yaw, hunger, thirst; }
+    [Serializable] class AnimalSave { public bool predator; public Vector3 pos; public float yaw, hunger, thirst; public float pregnancyLeft; public int birthDay; }
     [Serializable] class SnapshotSave { public int sheep, leopards; public float grass; }
     [Serializable] class SaveData
     {
@@ -54,7 +54,8 @@ public partial class GuidedChallenge
         foreach (var a in AnimalBrain.All)
             if (a != null && !a.IsCaught)
                 d.animals.Add(new AnimalSave { predator = a.IsPredatorSpecies, pos = a.transform.position,
-                                               yaw = a.transform.eulerAngles.y, hunger = a.curr_hunger, thirst = a.curr_thirst });
+                                               yaw = a.transform.eulerAngles.y, hunger = a.curr_hunger, thirst = a.curr_thirst,
+                                               pregnancyLeft = a.pregnancyLeft, birthDay = a.BirthDay });   // holiday step 9
         PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(d));
         PlayerPrefs.Save();
         return true;
@@ -103,13 +104,15 @@ public partial class GuidedChallenge
                 a.transform.rotation = Quaternion.Euler(0f, save.yaw, 0f);
                 a.curr_hunger = save.hunger;
                 a.curr_thirst = save.thirst;
+                a.pregnancyLeft = save.pregnancyLeft;   // holiday step 9: a pregnancy carries on after Continue
+                a.BirthDay = save.birthDay;
                 break;
             }
 
         introDone = true;   // the story is already under way
         quietUntil = Time.unscaledTime + QuietSecondsBetweenEvents;
         Mascot.Hide();
-        DramaDirector.Announce($"Welcome back! {Chapters[CurrentChapter - 1].title}, Day {d.day}");
+        DramaDirector.Announce(StoryText.Format("GuidedSave.welcome_back_day", "Welcome back! {0}, Day {1}", Chapters[CurrentChapter - 1].title, d.day));
         if (speed != null) speed.Play();
     }
 }

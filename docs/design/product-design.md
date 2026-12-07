@@ -122,6 +122,10 @@ Simulation rules follow the research document (Simulation Logic tab); see [archi
 
 | What | Where (Unity) | Notes |
 |---|---|---|
+| Game tuning: event pacing, banners, mission tap size / skip time, planting (helps per chapter, amount), fire (day, spread, sprays), decision effect sizes (25% slower etc.), family age scale, HUD warning levels, journal limits, thought bubbles | `Resources/Config/GameTuning` (select it, edit in the Inspector; works during Play) | Animal stats stay on the animal prefabs (AnimalBrain). |
+| Text with live numbers ("Day {0}", "{0} is eating grass") | `Resources/Guided/StoryText.json` | Keep the `{0}`, `{1}` markers: the game puts the numbers / names there. |
+| Left round tabs (weather, mission): button look, picture, position, size, seconds open | `Resources/UI/HudIconTab` prefab, `Resources/UI/Icons/Weather.png` / `Mission.png`, `Resources/UI/UiStyle` (Left round tabs) | Same round button as the camera buttons; the panel opens to its right. |
+| All player-facing text: mascot lines (FE-M / GE-M ids), chapters, missions and badges, decision cards and choices, contextual questions, Field Journal (facts, labels, notes), endings and gallery, wildlife checklist, planting, fire, family picker | `Resources/Guided/StoryText.json` (key / text) | Missing key or bad JSON falls back to the doc text. A changed line plays without its recorded voice clip. |
 | Stats card, mission tracker, mission complete, daily tracker + card, chapter card, Watch banner, status pill, case toast | `Assets/EcoBalance/Resources/UI/*.prefab` | Move, resize, recolour, swap sprites and fonts. **Keep object names** (e.g. `Name`, `FullnessFill`): the game finds parts by name |
 | Name tags, ground ring, weather line, Edit Terrain panel | `Resources/UI/UiStyle.asset` | Colours, sizes, positions in the Inspector |
 | Terrain and water colours | `Resources/LowPolyStyle.asset` (if missing: right-click > Create > LowPolyStyle in Resources) | Flat colour per layer, snow in Winter |

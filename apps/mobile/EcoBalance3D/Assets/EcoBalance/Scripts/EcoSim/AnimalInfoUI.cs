@@ -243,7 +243,7 @@ public class AnimalInfoUI : MonoBehaviour
         if (factText != null)
         {
             if (factAnimal != selectedAnimal) { factAnimal = selectedAnimal; fact = FieldJournalScreen.NextFactFor(selectedAnimal.IsPredatorSpecies); }
-            factText.text = "Did you know?\n" + fact;
+            factText.text = StoryText.Get("AnimalInfoUI.did_you_know", "Did you know?\n") + fact;
         }
 
         // Hunger
@@ -267,7 +267,7 @@ public class AnimalInfoUI : MonoBehaviour
         {
             actionText.text =
                 HimalayaRiver.InWater(selectedAnimal.transform.position, AnimalMotionBridge.SwimWithin)
-                    ? "Currently: Swimming"   // [AI-GENERATED] Claude Code (Claude Opus 5.5): crossing at a ford
+                    ? StoryText.Get("AnimalInfoUI.currently_swimming", "Currently: Swimming")   // [AI-GENERATED] Claude Code (Claude Opus 5.5): crossing at a ford
                     : $"Currently: {GetActionText(selectedAnimal.CurrentAction, selectedAnimal.IsHeadDown)}";
         }
 
@@ -306,10 +306,10 @@ public class AnimalInfoUI : MonoBehaviour
         switch (action)
         {
             case AnimalBrain.AnimalAction.EatingGrass:
-                return atTarget ? "Eating Grass" : "Going to Grass";
+                return atTarget ? StoryText.Get("AnimalInfoUI.eating_grass", "Eating Grass") : StoryText.Get("AnimalInfoUI.going_to_grass", "Going to Grass");
 
             case AnimalBrain.AnimalAction.DrinkingWater:
-                return atTarget ? "Drinking Water" : "Going to Water";
+                return atTarget ? StoryText.Get("AnimalInfoUI.drinking_water", "Drinking Water") : StoryText.Get("AnimalInfoUI.going_to_water", "Going to Water");
 
             case AnimalBrain.AnimalAction.Hunting:
                 return "Hunting";

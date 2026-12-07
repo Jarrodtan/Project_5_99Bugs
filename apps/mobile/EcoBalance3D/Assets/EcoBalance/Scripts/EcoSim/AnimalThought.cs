@@ -7,7 +7,7 @@ using UnityEngine;
 /// </summary>
 public static class AnimalThought
 {
-    public const float NeedThreshold = 40f;
+    public static float NeedThreshold => GameTuning.Current.thoughtNeedThreshold;   // holiday: tune in Resources/Config/GameTuning
 
     public enum Kind
     {
@@ -145,7 +145,7 @@ public static class AnimalThought
             shortName = target.Substring(space + 1).ToLowerInvariant();
         else
             shortName = target.ToLowerInvariant();
-        huntLineText = "I'm hungry, hunting a " + shortName + ".";
+        huntLineText = StoryText.Get("AnimalThought.i_m_hungry_hunting_a", "I'm hungry, hunting a ") + shortName + ".";
         return huntLineText;
     }
 }

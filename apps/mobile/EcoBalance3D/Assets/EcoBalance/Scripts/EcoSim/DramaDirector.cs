@@ -16,9 +16,9 @@ public class DramaDirector : MonoBehaviour
 {
     public enum Moment { Catch = 0, Mating = 1, Birth = 2, Hunt = 3 }   // higher = more exciting
 
-    const float ShowSeconds = 7f;     // banner stays this long (real time)
-    const float QuietSeconds = 6f;    // gap after a banner before the next one
-    const float WatchSeconds = 12f;   // after Watch, no new banners while the player is watching
+    static float ShowSeconds => GameTuning.Current.bannerShowSeconds;   // holiday: tune in Resources/Config/GameTuning
+    static float QuietSeconds => GameTuning.Current.bannerQuietSeconds;   // holiday: tune in Resources/Config/GameTuning
+    static float WatchSeconds => GameTuning.Current.bannerWatchSeconds;   // holiday: tune in Resources/Config/GameTuning
 
     static DramaDirector instance;
 

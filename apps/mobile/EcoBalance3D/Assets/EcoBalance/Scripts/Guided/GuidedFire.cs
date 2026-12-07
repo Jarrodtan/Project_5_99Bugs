@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 /// </summary>
 public partial class GuidedChallenge
 {
-    const int FireDayInChapter = 14;   // mid-season: days 14, 38 and 86 (Summer, Autumn, Spring)
+    static int FireDayInChapter => GameTuning.Current.fireDayInChapter;   // holiday: tune in Resources/Config/GameTuning
     int fireChapter;
 
     /// <summary>Fires put out by the player / grass patches burned, this story.</summary>
@@ -46,12 +46,12 @@ public partial class GuidedChallenge
         var patch = GrassFire.PickStartPatch();
         if (patch == null) return;
         var fire = GrassFire.Ignite(patch);
-        Mascot.Alert("Oh no! A fire in the grass! Tap the flames to spray water before it spreads!", fire.transform);
+        Mascot.Alert(StoryText.Get("GuidedFire.oh_no_a_fire_in", "Oh no! A fire in the grass! Tap the flames to spray water before it spreads!"), fire.transform);
     }
 
     string FireRecap() =>
         FiresPutOut + PatchesBurned == 0 ? "" :
-        $"\nFires put out: {FiresPutOut}   Grass burned: {PatchesBurned} patch{(PatchesBurned == 1 ? "" : "es")}";
+        StoryText.Format("GuidedFire.recap", "\nFires put out: {0}   Grass burned: {1} {2}", FiresPutOut, PatchesBurned, PatchesBurned == 1 ? StoryText.Get("Word.patch", "patch") : StoryText.Get("Word.patches", "patches"));
 }
 
 /// <summary>One burning grass patch: particle flames and smoke, scares animals away, eats the grass, spreads; tap to spray water (3 sprays put it out).</summary>
@@ -60,12 +60,12 @@ public class GrassFire : MonoBehaviour
     static readonly List<GrassFire> active = new List<GrassFire>();
     public static IReadOnlyList<GrassFire> Active => active;
 
-    const int MaxFires = 5;
-    const float SpreadRadius = 30f;
-    const float BurnDays = 0.5f;       // a patch burns out in half a game day
-    const float SpreadEveryDays = 0.25f;
-    const float TapRadiusPx = 110f;    // at 1200 px screen height; generous for small fingers
-    const int SpraysToPutOut = 3;      // each tap = one water spray; flames shrink a third each time
+    static int MaxFires => GameTuning.Current.fireMaxFires;   // holiday: tune in Resources/Config/GameTuning
+    static float SpreadRadius => GameTuning.Current.fireSpreadRadius;   // holiday: tune in Resources/Config/GameTuning
+    static float BurnDays => GameTuning.Current.fireBurnDays;   // holiday: tune in Resources/Config/GameTuning
+    static float SpreadEveryDays => GameTuning.Current.fireSpreadEveryDays;   // holiday: tune in Resources/Config/GameTuning
+    static float TapRadiusPx => GameTuning.Current.fireTapRadiusPx;   // holiday: tune in Resources/Config/GameTuning
+    static int SpraysToPutOut => GameTuning.Current.fireSpraysToPutOut;   // holiday: tune in Resources/Config/GameTuning
 
     ResourcePatch patch;
     float spreadTimer;
@@ -280,7 +280,7 @@ public class GrassFire : MonoBehaviour
         BurntPatch.Mark(patch);
         Remove();
         if (active.Count == 0)
-            Mascot.Alert("You put out the fire! Well done! The burnt grass will grow back slowly.", null);
+            Mascot.Alert(StoryText.Get("GuidedFire.you_put_out_the_fire", "You put out the fire! Well done! The burnt grass will grow back slowly."), null);
     }
 
     static void SetStrength(ParticleSystem ps, float rate, float size)
@@ -331,8 +331,8 @@ public class GrassFire : MonoBehaviour
 /// </summary>
 public class BurntPatch : MonoBehaviour
 {
-    const float SlowFactor = 0.25f;
-    const float BurnRecoverDays = 3f;
+    static float SlowFactor => GameTuning.Current.fireBurntGrowthFactor;   // holiday: tune in Resources/Config/GameTuning
+    static float BurnRecoverDays => GameTuning.Current.fireBurnRecoverDays;   // holiday: tune in Resources/Config/GameTuning
 
     ResourcePatch patch;
     float normalRegrow;

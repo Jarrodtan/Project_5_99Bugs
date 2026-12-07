@@ -16,9 +16,9 @@ using UnityEngine.UI;
 /// </summary>
 public partial class GuidedChallenge
 {
-    const float MissionTapRadiusPx = 110f;   // at 1200 px screen height (animals move: a bit kinder than planting)
-    const float MissionSkipAfterSeconds = 90f;
-    const int MissionPlantsNeeded = 3;
+    static float MissionTapRadiusPx => GameTuning.Current.missionTapRadiusPx;   // holiday: tune in Resources/Config/GameTuning
+    static float MissionSkipAfterSeconds => GameTuning.Current.missionSkipAfterSeconds;   // holiday: tune in Resources/Config/GameTuning
+    static int MissionPlantsNeeded => GameTuning.Current.missionPlantsNeeded;   // holiday: tune in Resources/Config/GameTuning
 
     class Objective
     {
@@ -58,25 +58,25 @@ public partial class GuidedChallenge
         var list = new List<GuidedEvent>
         {
             new GuidedEvent {
-                id = "BS01", title = "Miloy's First Summer", mission = StartBS01,
-                text = "Summer has arrived in the highlands! Miloy and his herd are surrounded by fresh grass and open mountain landscapes. " +
-                       "As Miloy explores his home, he needs food and water to grow and stay healthy. Let's discover where he can find them!",
+                id = "BS01", title = StoryText.Get("GuidedMissions.miloy_s_first_summer", "Miloy's First Summer"), mission = StartBS01,
+                text = StoryText.Get("GuidedMissions.summer_has_arrived_in_the", "Summer has arrived in the highlands! Miloy and his herd are surrounded by fresh grass and open mountain landscapes. ") +
+                       StoryText.Get("GuidedMissions.as_miloy_explores_his_home", "As Miloy explores his home, he needs food and water to grow and stay healthy. Let's discover where he can find them!"),
                 eligible = () => BlueSheepStory && Day >= 2, chapter = 1 },
             new GuidedEvent {
-                id = "BS02", title = "A Season of Plenty", mission = StartBS02,
-                text = "Summer brings plenty of fresh grass to the highlands. As the sheep eat, the grass slowly grows back. " +
-                       "Should we help more grass grow, or let nature take care of itself?",
+                id = "BS02", title = StoryText.Get("GuidedMissions.a_season_of_plenty", "A Season of Plenty"), mission = StartBS02,
+                text = StoryText.Get("GuidedMissions.summer_brings_plenty_of_fresh", "Summer brings plenty of fresh grass to the highlands. As the sheep eat, the grass slowly grows back. ") +
+                       StoryText.Get("GuidedMissions.should_we_help_more_grass", "Should we help more grass grow, or let nature take care of itself?"),
                 eligible = () => BlueSheepStory && Day >= 3 && resolved.Contains("BS01"), chapter = 1 },
             new GuidedEvent {
-                id = "BS03-F", title = "A Predator's Home", mission = StartBS03F,
-                text = "Snow Leopards share the highlands with Miloy's herd. They can be dangerous to Blue Sheep, " +
-                       "but they also play an important role in the ecosystem.",
+                id = "BS03-F", title = StoryText.Get("GuidedMissions.a_predator_s_home", "A Predator's Home"), mission = StartBS03F,
+                text = StoryText.Get("GuidedMissions.snow_leopards_share_the_highlands", "Snow Leopards share the highlands with Miloy's herd. They can be dangerous to Blue Sheep, ") +
+                       StoryText.Get("GuidedMissions.but_they_also_play_an", "but they also play an important role in the ecosystem."),
                 eligible = () => BlueSheepStory && Day >= 4 && resolved.Contains("BS02"), chapter = 1 },   // doc: Day 22 of 24, late Summer (was Day 6 = Autumn)
             // Snow Leopard library (Snowy's story).
             new GuidedEvent {
-                id = "SL01", title = "Snowy's First Summer", mission = StartSL01,
-                text = "Summer has arrived in the highlands! Snowy is a young Snow Leopard living with her mother and sibling. " +
-                       "While the cubs grow and explore, their mother searches for Blue Sheep to keep the family fed. Let's discover Snowy's family and the animals they depend on.",
+                id = "SL01", title = StoryText.Get("GuidedMissions.snowy_s_first_summer", "Snowy's First Summer"), mission = StartSL01,
+                text = StoryText.Get("GuidedMissions.summer_has_arrived_in_the_2", "Summer has arrived in the highlands! Snowy is a young Snow Leopard living with her mother and sibling. ") +
+                       StoryText.Get("GuidedMissions.while_the_cubs_grow_and", "While the cubs grow and explore, their mother searches for Blue Sheep to keep the family fed. Let's discover Snowy's family and the animals they depend on."),
                 eligible = () => !BlueSheepStory && Day >= 2, chapter = 1 },
         };
         events.InsertRange(0, list);   // before the older GE events, so a mission wins when both are due
@@ -89,28 +89,28 @@ public partial class GuidedChallenge
         objectives.Clear();
         var milo = FamilyManager.MainAnimal;
         objectives.Add(new Objective {
-            label = "Meet Miloy: find and tap Miloy", feedback = "You found Miloy!",
+            label = StoryText.Get("GuidedMissions.meet_miloy_find_and_tap", "Meet Miloy: find and tap Miloy"), feedback = StoryText.Get("GuidedMissions.you_found_miloy", "You found Miloy!"),
             done = milo == null,
             tryTap = (tap, cam) => milo != null && milo.Brain != null && Near(cam, tap, milo.Brain.transform.position) ? milo.Brain.transform.position : (Vector3?)null });
         bool anyGrass = false;
         foreach (var p in ResourcePatch.All) if (p != null && !p.IsWater && p.Amount > p.MaxAmount * 0.1f) { anyGrass = true; break; }
         objectives.Add(new Objective {
-            label = "Discover Food: tap a patch of grass",
-            feedback = anyGrass ? "Blue Sheep eat grass to get energy." : "There's no green grass right now, but Blue Sheep eat grass to get energy.",
+            label = StoryText.Get("GuidedMissions.discover_food_tap_a_patch", "Discover Food: tap a patch of grass"),
+            feedback = anyGrass ? StoryText.Get("GuidedMissions.blue_sheep_eat_grass_to", "Blue Sheep eat grass to get energy.") : StoryText.Get("GuidedMissions.there_s_no_green_grass", "There's no green grass right now, but Blue Sheep eat grass to get energy."),
             done = !anyGrass,
             tryTap = (tap, cam) => NearestPatch(cam, tap, false) });
         objectives.Add(new Objective {
-            label = "Discover Water: tap a water pool", feedback = "Miloy needs water to stay healthy.",
+            label = StoryText.Get("GuidedMissions.discover_water_tap_a_water", "Discover Water: tap a water pool"), feedback = StoryText.Get("GuidedMissions.miloy_needs_water_to_stay", "Miloy needs water to stay healthy."),
             tryTap = (tap, cam) => NearestPatch(cam, tap, true) });
-        missionCompletion = "Great job! You've discovered what Miloy needs to grow and thrive in the highlands!";
-        ShowMissionCard(e, "Can you discover what Miloy needs to grow and stay healthy?", false);
+        missionCompletion = StoryText.Get("GuidedMissions.great_job_you_ve_discovered", "Great job! You've discovered what Miloy needs to grow and thrive in the highlands!");
+        ShowMissionCard(e, StoryText.Get("GuidedMissions.can_you_discover_what_miloy", "Can you discover what Miloy needs to grow and stay healthy?"), false);
     }
 
     void StartBS02(GuidedEvent e)
     {
         objectives.Clear();
         missionPlanted = 0;
-        ShowMissionCard(e, "Can you help Miloy's herd make the most of Summer while keeping the grassland healthy?", true);
+        ShowMissionCard(e, StoryText.Get("GuidedMissions.can_you_help_miloy_s", "Can you help Miloy's herd make the most of Summer while keeping the grassland healthy?"), true);
     }
 
     void StartBS03F(GuidedEvent e)
@@ -118,35 +118,35 @@ public partial class GuidedChallenge
         objectives.Clear();
         bool leopardAlive = AnyAlive(true);
         objectives.Add(new Objective {
-            label = "Discover the Predator: tap a Snow Leopard",
-            feedback = leopardAlive ? "Snow Leopards need to hunt other animals for food." : "No Snow Leopards are left, but they need to hunt other animals for food.",
+            label = StoryText.Get("GuidedMissions.discover_the_predator_tap_a", "Discover the Predator: tap a Snow Leopard"),
+            feedback = leopardAlive ? StoryText.Get("GuidedMissions.snow_leopards_need_to_hunt", "Snow Leopards need to hunt other animals for food.") : StoryText.Get("GuidedMissions.no_snow_leopards_are_left", "No Snow Leopards are left, but they need to hunt other animals for food."),
             done = !leopardAlive,
             tryTap = (tap, cam) => NearestAnimal(cam, tap, true) });
         objectives.Add(new Objective {
-            label = "Discover the Prey: tap a Blue Sheep", feedback = "Blue Sheep are an important food source for Snow Leopards.",
+            label = StoryText.Get("GuidedMissions.discover_the_prey_tap_a", "Discover the Prey: tap a Blue Sheep"), feedback = StoryText.Get("GuidedMissions.blue_sheep_are_an_important", "Blue Sheep are an important food source for Snow Leopards."),
             done = !AnyAlive(false),
             tryTap = (tap, cam) => NearestAnimal(cam, tap, false) });
-        missionCompletion = "Blue Sheep and Snow Leopards are connected through the food chain. Both play important roles in the highlands.";
-        ShowMissionCard(e, "Can you discover how Blue Sheep and Snow Leopards depend on the highlands?", false);
+        missionCompletion = StoryText.Get("GuidedMissions.blue_sheep_and_snow_leopards", "Blue Sheep and Snow Leopards are connected through the food chain. Both play important roles in the highlands.");
+        ShowMissionCard(e, StoryText.Get("GuidedMissions.can_you_discover_how_blue", "Can you discover how Blue Sheep and Snow Leopards depend on the highlands?"), false);
     }
 
     void StartSL01(GuidedEvent e)
     {
         objectives.Clear();
-        objectives.Add(MemberObjective(FamilyRole.Main, "Meet Snowy: find and tap Snowy",
-            "You found Snowy! She is still growing and depends on her mother for food."));
-        objectives.Add(MemberObjective(FamilyRole.Mother, "Meet the Family: tap Snowy's mother",
-            "Snowy's mother hunts to feed the family."));
-        objectives.Add(MemberObjective(FamilyRole.Sibling, "Meet the Family: tap Snowy's sibling",
-            "Snowy and her sibling depend on their mother as they grow up together."));
+        objectives.Add(MemberObjective(FamilyRole.Main, StoryText.Get("GuidedMissions.meet_snowy_find_and_tap", "Meet Snowy: find and tap Snowy"),
+            StoryText.Get("GuidedMissions.you_found_snowy_she_is", "You found Snowy! She is still growing and depends on her mother for food.")));
+        objectives.Add(MemberObjective(FamilyRole.Mother, StoryText.Get("GuidedMissions.meet_the_family_tap_snowy", "Meet the Family: tap Snowy's mother"),
+            StoryText.Get("GuidedMissions.snowy_s_mother_hunts_to", "Snowy's mother hunts to feed the family.")));
+        objectives.Add(MemberObjective(FamilyRole.Sibling, StoryText.Get("GuidedMissions.meet_the_family_tap_snowy_2", "Meet the Family: tap Snowy's sibling"),
+            StoryText.Get("GuidedMissions.snowy_and_her_sibling_depend", "Snowy and her sibling depend on their mother as they grow up together.")));
         objectives.Add(new Objective {
-            label = "Discover the Food Source: tap a Blue Sheep",
-            feedback = "Snow Leopards hunt Blue Sheep for food. Both animals are important parts of the highlands.",
+            label = StoryText.Get("GuidedMissions.discover_the_food_source_tap", "Discover the Food Source: tap a Blue Sheep"),
+            feedback = StoryText.Get("GuidedMissions.snow_leopards_hunt_blue_sheep", "Snow Leopards hunt Blue Sheep for food. Both animals are important parts of the highlands."),
             done = !AnyAlive(false),
             tryTap = (tap, cam) => NearestAnimal(cam, tap, false) });
-        missionCompletion = "Snowy and her sibling depend on their mother for food. Their mother depends on the Blue Sheep living in the highlands. " +
-                            "Let's follow Snowy's family and see how they survive together.";
-        ShowMissionCard(e, "Can you find Snowy's family and discover where they get their food?", false);
+        missionCompletion = StoryText.Get("GuidedMissions.snowy_and_her_sibling_depend_2", "Snowy and her sibling depend on their mother for food. Their mother depends on the Blue Sheep living in the highlands. ") +
+                            StoryText.Get("GuidedMissions.let_s_follow_snowy_s", "Let's follow Snowy's family and see how they survive together.");
+        ShowMissionCard(e, StoryText.Get("GuidedMissions.can_you_find_snowy_s", "Can you find Snowy's family and discover where they get their food?"), false);
     }
 
     // A family member to find; already done (with a note) if that member is no longer alive.
@@ -225,7 +225,7 @@ public partial class GuidedChallenge
         missionTracker.SetActive(false);
         CompleteMission(missionPlanted > 0
             ? $"You planted {missionPlanted} patch{(missionPlanted == 1 ? "" : "es")} of grass, and now nature can do the rest. Let's watch how the grass grows!"
-            : "Summer already provides plenty of grass. Let's watch how nature takes care of itself!");
+            : StoryText.Get("GuidedMissions.summer_already_provides_plenty_of", "Summer already provides plenty of grass. Let's watch how nature takes care of itself!"));
     }
 
     void BackToChoices()
@@ -247,8 +247,8 @@ public partial class GuidedChallenge
         string goalText = "";
         if (decision)
             choices = new[] {
-                new Choice { label = GrowLabel, feedback = "Plant fresh grass on brown patches, then watch it grow." },
-                new Choice { label = NatureLabel, feedback = "Let the grass grow back by itself. Watch what happens!" } };
+                new Choice { label = GrowLabel, feedback = StoryText.Get("GuidedMissions.plant_fresh_grass_on_brown", "Plant fresh grass on brown patches, then watch it grow.") },
+                new Choice { label = NatureLabel, feedback = StoryText.Get("GuidedMissions.let_the_grass_grow_back", "Let the grass grow back by itself. Watch what happens!") } };
         else
         {
             // Nothing to choose: the goals go in the text and the card's button says "Let's explore!" (ShowShumin).
@@ -308,7 +308,7 @@ public partial class GuidedChallenge
                 missionPlanting = false;
                 missionTracker.SetActive(false);
                 GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, 1.5f, 5);
-                CompleteMission("You've helped more grass grow! Let's see how Miloy and his herd use it.\n<size=80%>Grass grows back 50% faster for 5 days.</size>");
+                CompleteMission(StoryText.Get("GuidedMissions.you_ve_helped_more_grass", "You've helped more grass grow! Let's see how Miloy and his herd use it.\n<size=80%>Grass grows back 50% faster for 5 days.</size>"));
             }
             return true;
         }
@@ -332,7 +332,7 @@ public partial class GuidedChallenge
     {
         missionPlanting = false;
         missionTracker.SetActive(false);
-        CompleteMission(missionCompletion ?? "Let's keep watching the highlands!");
+        CompleteMission(missionCompletion ?? StoryText.Get("GuidedMissions.let_s_keep_watching_the", "Let's keep watching the highlands!"));
     }
 
     void CompleteMission(string text)
@@ -396,7 +396,7 @@ public partial class GuidedChallenge
         trackerTitle.text = mission != null ? mission.title : "";
         if (missionPlanting)
         {
-            trackerList.text = $"Tap the grass to plant new grass:  <b>{missionPlanted} / {MissionPlantsNeeded}</b>";
+            trackerList.text = StoryText.Format("GuidedMissions.tap_the_grass_to_plant", "Tap the grass to plant new grass:  <b>{0} / {1}</b>", missionPlanted, MissionPlantsNeeded);
             return;
         }
         string s = "";
@@ -469,8 +469,8 @@ public partial class GuidedChallenge
         eventCardTitle = Label(card.transform, "", 56f, ink, 60f, 40f, 620f, TextAlignmentOptions.Top);
         missionText = Label(card.transform, "", 34f, body, 70f, 140f, 190f, TextAlignmentOptions.Top);
         missionGoBtn = ButtonGo(card.transform, "Let's go!", new Vector2(0f, 50f), green, BeginInvestigation);
-        missionGrowBtn = ButtonGo(card.transform, "Grow More Grass", new Vector2(-230f, 50f), green, ChooseGrowGrass, 420f);
-        missionNatureBtn = ButtonGo(card.transform, "Let Nature Grow", new Vector2(230f, 50f), blue, ChooseLetNatureGrow, 420f);
+        missionGrowBtn = ButtonGo(card.transform, StoryText.Get("GuidedMissions.grow_more_grass", "Grow More Grass"), new Vector2(-230f, 50f), green, ChooseGrowGrass, 420f);
+        missionNatureBtn = ButtonGo(card.transform, StoryText.Get("GuidedMissions.let_nature_grow", "Let Nature Grow"), new Vector2(230f, 50f), blue, ChooseLetNatureGrow, 420f);
         ScreenFlow.StyleLikeShumin(card, null);
         eventCardGo.SetActive(false);
 

@@ -49,7 +49,7 @@ public class SimDebugOverlay : MonoBehaviour
     void Attach(EcosystemSimulator target)
     {
         sim = target;
-        recorder = sim.GetComponent<PopulationHistoryRecorder>() ?? sim.gameObject.AddComponent<PopulationHistoryRecorder>();
+        recorder = UiPrefab.GetOrAdd<PopulationHistoryRecorder>(sim.gameObject);
         detector = sim.GetComponent<CaseDetector>();
         if (detector == null)
         {

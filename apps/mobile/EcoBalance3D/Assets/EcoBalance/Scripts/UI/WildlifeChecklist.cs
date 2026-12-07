@@ -300,7 +300,7 @@ public class WildlifeChecklist : MonoBehaviour
     void ShowToast(string label)
     {
         if (toastCard == null) return;
-        toastText.text = "You spotted: " + label + "!";
+        toastText.text = StoryText.Get("WildlifeChecklist.you_spotted", "You spotted: ") + label + "!";
         toastCard.gameObject.SetActive(true);
         toastGroup.alpha = 1f;
         toastHideAt = Time.unscaledTime + ToastSeconds;
@@ -383,11 +383,11 @@ public class WildlifeChecklist : MonoBehaviour
         header.sizeDelta = new Vector2(0f, HeaderHeight);
         header.gameObject.AddComponent<Button>().onClick.AddListener(ToggleExpand);
 
-        var title = Text(header, "Spot these animals!", 32f, TitleColor, FontStyles.Bold,
+        var title = Text(header, StoryText.Get("WildlifeChecklist.spot_these_animals", "Spot these animals!"), 32f, TitleColor, FontStyles.Bold,
             new Vector2(20f, -12f), new Vector2(340f, 48f));
         title.raycastTarget = false;
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): says how to spot, since ticks only count up close
-        var hint = Text(header, "Zoom in close to watch the animals", 20f, BodyColor, FontStyles.Italic,
+        var hint = Text(header, StoryText.Get("WildlifeChecklist.zoom_in_close_to_watch", "Zoom in close to watch the animals"), 20f, BodyColor, FontStyles.Italic,
             new Vector2(20f, -46f), new Vector2(PanelWidth - 40f, 26f));
         hint.raycastTarget = false;
 
@@ -417,7 +417,7 @@ public class WildlifeChecklist : MonoBehaviour
             rowLabels[i].alignment = TextAlignmentOptions.MidlineLeft;
         }
 
-        celebrationText = Text(body, "You found every behaviour! Try a different ecosystem.", 24f, Green, FontStyles.Bold,
+        celebrationText = Text(body, StoryText.Get("WildlifeChecklist.you_found_every_behaviour_try", "You found every behaviour! Try a different ecosystem."), 24f, Green, FontStyles.Bold,
             new Vector2(18f, -8f - items.Length * RowHeight), new Vector2(PanelWidth - 40f, CelebrationHeight - 8f));
         celebrationText.alignment = TextAlignmentOptions.TopLeft;
         celebrationText.gameObject.SetActive(false);

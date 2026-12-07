@@ -25,7 +25,9 @@ public static class FoodWater
 
     // Levels (100 - average Fullness / Hydration). The doc: animals look for food at 50 % Fullness and
     // start losing health at 0 %, so 50 = "hungry" and 80 = most animals close to starving.
-    public const float HungryAt = 50f, FamineAt = 80f, BitHungryAt = 25f;
+    public static float BitHungryAt => GameTuning.Current.meterBitHungryAt;   // holiday: tune in Resources/Config/GameTuning
+    public static float FamineAt => GameTuning.Current.meterFamineAt;   // holiday: tune in Resources/Config/GameTuning
+    public static float HungryAt => GameTuning.Current.meterHungryAt;   // holiday: tune in Resources/Config/GameTuning
 
     public static readonly Color GrassColor = new Color32(0x2E, 0x9E, 0x4F, 0xFF);
     public static readonly Color GrassEatenColor = new Color32(0x9B, 0xC9, 0x3A, 0xFF);
@@ -47,10 +49,10 @@ public static class FoodWater
 
     /// <summary>What a famine level means, in words a child reads at a glance, and its colour.</summary>
     public static (string label, Color color) FamineBand(float level) =>
-        level >= FamineAt ? ("Famine!", Danger) : level >= HungryAt ? ("Hungry", Warn) : level >= BitHungryAt ? ("A bit hungry", Mild) : ("Well fed", Calm);
+        level >= FamineAt ? ("Famine!", Danger) : level >= HungryAt ? ("Hungry", Warn) : level >= BitHungryAt ? (StoryText.Get("ResourceUseMeter.a_bit_hungry", "A bit hungry"), Mild) : ("Well fed", Calm);
 
     public static (string label, Color color) ThirstBand(float level) =>
-        level >= FamineAt ? ("Very thirsty!", Danger) : level >= HungryAt ? ("Thirsty", Warn) : level >= BitHungryAt ? ("A bit thirsty", Mild) : ("Not thirsty", Calm);
+        level >= FamineAt ? (StoryText.Get("ResourceUseMeter.very_thirsty", "Very thirsty!"), Danger) : level >= HungryAt ? ("Thirsty", Warn) : level >= BitHungryAt ? (StoryText.Get("ResourceUseMeter.a_bit_thirsty", "A bit thirsty"), Mild) : (StoryText.Get("ResourceUseMeter.not_thirsty", "Not thirsty"), Calm);
 
     /// <summary>
     /// How much was eaten in the last day: the running total now minus the running total one day ago.
@@ -94,13 +96,13 @@ public static class FoodWater
         return new List<PopulationSeries>
         {
             new() { Key = GrassLeft, Label = "Grass", Color = GrassColor, IsResource = true, Visible = true },
-            new() { Key = GrassEaten, Label = "Grass eaten", Color = GrassEatenColor, Quiet = true, Visible = true },
+            new() { Key = GrassEaten, Label = StoryText.Get("ResourceUseMeter.grass_eaten", "Grass eaten"), Color = GrassEatenColor, Quiet = true, Visible = true },
             new() { Key = WaterLeft, Label = "Water", Color = WaterColor, IsResource = true, Visible = true },
-            new() { Key = WaterDrunk, Label = "Water drunk", Color = WaterDrunkColor, Quiet = true, Visible = true },
-            new() { Key = Famine, Label = "Famine level", Color = FamineColor, Visible = true, AlertAbove = FamineAt,
-                    AlertText = "Famine! Most animals are close to starving.", Eats = new List<string> { GrassLeft } },
-            new() { Key = Thirst, Label = "Thirst level", Color = ThirstColor, Visible = false, AlertAbove = FamineAt,
-                    AlertText = "The animals are very thirsty!", Eats = new List<string> { WaterLeft } },
+            new() { Key = WaterDrunk, Label = StoryText.Get("ResourceUseMeter.water_drunk", "Water drunk"), Color = WaterDrunkColor, Quiet = true, Visible = true },
+            new() { Key = Famine, Label = StoryText.Get("ResourceUseMeter.famine_level", "Famine level"), Color = FamineColor, Visible = true, AlertAbove = FamineAt,
+                    AlertText = StoryText.Get("ResourceUseMeter.famine_most_animals_are_close", "Famine! Most animals are close to starving."), Eats = new List<string> { GrassLeft } },
+            new() { Key = Thirst, Label = StoryText.Get("ResourceUseMeter.thirst_level", "Thirst level"), Color = ThirstColor, Visible = false, AlertAbove = FamineAt,
+                    AlertText = StoryText.Get("ResourceUseMeter.the_animals_are_very_thirsty", "The animals are very thirsty!"), Eats = new List<string> { WaterLeft } },
         };
     }
 }

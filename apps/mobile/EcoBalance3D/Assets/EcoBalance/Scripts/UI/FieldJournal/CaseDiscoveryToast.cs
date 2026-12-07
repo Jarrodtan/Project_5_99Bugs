@@ -169,7 +169,7 @@ public class CaseDiscoveryToast : MonoBehaviour
         // Holiday: the toast is a prefab designers can edit (Resources/UI/CaseDiscoveryToast); see UiPrefab.
         var root = UiPrefab.LoadOrBuild(PrefabPath, canvasGo.transform, BuildDefault);
         card = (RectTransform)root.transform;
-        group = root.GetComponent<CanvasGroup>() ?? root.AddComponent<CanvasGroup>();
+        group = UiPrefab.GetOrAdd<CanvasGroup>(root);
         titleText = UiPrefab.Part<TextMeshProUGUI>(root, "CaseTitle");
         UiPrefab.OnClick(root, "OpenJournalBtn", OpenJournal);
         UiPrefab.OnClick(root, "CloseBtn", Hide);
@@ -190,9 +190,9 @@ public class CaseDiscoveryToast : MonoBehaviour
         accent.anchorMin = Vector2.zero; accent.anchorMax = new Vector2(0f, 1f); accent.pivot = new Vector2(0f, 0.5f);
         accent.sizeDelta = new Vector2(16f, 0f);
 
-        Text(card, "NEW CASE DISCOVERED!", 26f, Green, FontStyles.Bold, new Vector2(48f, -22f), new Vector2(640f, 36f));
+        Text(card, StoryText.Get("CaseDiscoveryToast.new_case_discovered", "NEW CASE DISCOVERED!"), 26f, Green, FontStyles.Bold, new Vector2(48f, -22f), new Vector2(640f, 36f));
         Text(card, "", 44f, TitleColor, FontStyles.Bold, new Vector2(48f, -58f), new Vector2(640f, 60f)).name = "CaseTitle";
-        Text(card, "Open your Field Journal to find out what happened.", 26f, BodyColor, FontStyles.Normal, new Vector2(48f, -122f), new Vector2(640f, 40f));
+        Text(card, StoryText.Get("CaseDiscoveryToast.open_your_field_journal_to", "Open your Field Journal to find out what happened."), 26f, BodyColor, FontStyles.Normal, new Vector2(48f, -122f), new Vector2(640f, 40f));
 
         var open = Panel(card, "OpenJournalBtn", Blue);
         open.anchorMin = open.anchorMax = open.pivot = new Vector2(1f, 0.5f);

@@ -146,8 +146,8 @@ public class FamilyManager : MonoBehaviour
 
     // ---------- State ----------
 
-    const float EcoDaysPerSimDay = 4f;
-    const float DaysPerMonth = 30.4f;
+    static float EcoDaysPerSimDay => GameTuning.Current.ecoDaysPerSimDay;   // holiday: tune in Resources/Config/GameTuning
+    static float DaysPerMonth => GameTuning.Current.daysPerMonth;   // holiday: tune in Resources/Config/GameTuning
     static float MonthsToSimDays(float months) => months * DaysPerMonth / EcoDaysPerSimDay;
 
     readonly List<FamilyMember> members = new List<FamilyMember>();

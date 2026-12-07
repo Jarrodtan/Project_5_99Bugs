@@ -16,12 +16,12 @@ public partial class GuidedChallenge
     public const int ChapterCount = 4;
     public const int DaysPerChapter = ChallengeDays / ChapterCount;   // 24
 
-    static readonly (string title, string text)[] Chapters =
+    static (string title, string text)[] Chapters => new (string title, string text)[]   // a property: text is read when used (StoryText)
     {
-        ("Chapter 1: Summer", "Grass is growing and the family is together. Help them grow strong before the cold comes."),
-        ("Chapter 2: Autumn", "Days are getting shorter. The grass is drying out, so food gets harder to find."),
-        ("Chapter 3: Winter", "Snow covers the mountain. Every animal must fight to stay warm and fed."),
-        ("Chapter 4: Spring", "The snow melts and new life arrives. Can the family make it through the year?"),
+        (StoryText.Get("GuidedChapters.chapter_summer", "Chapter 1: Summer"), StoryText.Get("GuidedChapters.grass_is_growing_and_the", "Grass is growing and the family is together. Help them grow strong before the cold comes.")),
+        (StoryText.Get("GuidedChapters.chapter_autumn", "Chapter 2: Autumn"), StoryText.Get("GuidedChapters.days_are_getting_shorter_the", "Days are getting shorter. The grass is drying out, so food gets harder to find.")),
+        (StoryText.Get("GuidedChapters.chapter_winter", "Chapter 3: Winter"), StoryText.Get("GuidedChapters.snow_covers_the_mountain_every", "Snow covers the mountain. Every animal must fight to stay warm and fed.")),
+        (StoryText.Get("GuidedChapters.chapter_spring", "Chapter 4: Spring"), StoryText.Get("GuidedChapters.the_snow_melts_and_new", "The snow melts and new life arrives. Can the family make it through the year?")),
     };
 
     /// <summary>1-based chapter for the current day.</summary>
@@ -84,8 +84,8 @@ public partial class GuidedChallenge
         var prev = Chapters[ch - 2].title.Substring(Chapters[ch - 2].title.IndexOf(':') + 2);
         string recap =
             $"<b>Since {prev}</b>\n" +
-            $"Blue Sheep: {before.sheep} → {now.sheep}{Change(now.sheep - before.sheep)}\n" +
-            $"Snow Leopards: {before.leopards} → {now.leopards}{Change(now.leopards - before.leopards)}\n" +
+            StoryText.Format("GuidedChapters.blue_sheep", "Blue Sheep: {0} → {1}{2}\n", before.sheep, now.sheep, Change(now.sheep - before.sheep)) +
+            StoryText.Format("GuidedChapters.snow_leopards", "Snow Leopards: {0} → {1}{2}\n", before.leopards, now.leopards, Change(now.leopards - before.leopards)) +
             $"Grass: {before.grass:0}% → {now.grass:0}%" + FireRecap() + PlantRecap();
         HideSideUiNow();
         if (ShowChapterOnShuminCard(ch, text, recap)) return;   // holiday: same card as Chapter 1
@@ -97,34 +97,26 @@ public partial class GuidedChallenge
     // [AI-GENERATED] Claude Code (Claude Opus 5.5): holiday, every chapter uses Shu Min's chapter card (IntroPanel in
     // GuidedExploration) with the research doc's text (Seasonal Chapters & Narrative > In-game Text), per story.
     // The code card is only a fallback without her scene.
-    static readonly string[] SheepIntro =
-    {
-        "Summer has arrived in the Himalayan Highlands! The weather is warmer and fresh grass is growing. Miloy and his herd begin exploring the highlands, a home they share with many other animals.",
-        "Autumn has arrived in the Himalayan Highlands, and the weather is becoming cooler. Miloy and his herd must prepare for Winter as fresh grass becomes harder to find.",
-        "Winter has arrived, covering the highlands in snow and bringing colder weather. Miloy and his herd must search for food and survive through the coldest season of the year.",
-        "Spring has arrived, bringing warmer weather as fresh grass begins to grow again. Miloy and the animals of the highlands have a chance to recover after the long Winter.",
-    };
-    static readonly string[] SheepGoal =
-    {
-        "Discover what Miloy and his herd need to survive the Summer.",
-        "Help Miloy and his herd prepare for the colder months ahead.",
-        "Explore how Miloy survives when food becomes harder to find.",
-        "Discover how Miloy and the highlands recover after Winter.",
-    };
-    static readonly string[] LeopardIntro =
-    {
-        "Summer has arrived in the Himalayan Highlands, bringing warmer weather and new life. Snowy and her sibling begin exploring their home while their mother searches for food.",
-        "Autumn has arrived, and the highlands are becoming cooler. Snowy continues to grow as her family prepares for the colder months ahead.",
-        "Winter has arrived, covering the highlands in snow. Snowy's family faces new challenges as they search for food and try to survive the cold.",
-        "Spring has arrived, bringing warmer weather and new growth to the highlands. As the ecosystem begins to change, Snowy's family faces new opportunities and challenges.",
-    };
-    static readonly string[] LeopardGoal =
-    {
-        "Discover how Snowy and her family depend on each other and the highlands.",
-        "Explore how Snowy's growth and prey availability affect her survival.",
-        "Help Snowy face the challenges of surviving through Winter.",
-        "Discover how changes in the ecosystem affect Snowy's future survival.",
-    };
+    static string[] SheepIntro => StoryText.Lines(
+        ("Chapter1.SheepIntro", "Summer has arrived in the Himalayan Highlands! The weather is warmer and fresh grass is growing. Miloy and his herd begin exploring the highlands, a home they share with many other animals."),
+        ("Chapter2.SheepIntro", "Autumn has arrived in the Himalayan Highlands, and the weather is becoming cooler. Miloy and his herd must prepare for Winter as fresh grass becomes harder to find."),
+        ("Chapter3.SheepIntro", "Winter has arrived, covering the highlands in snow and bringing colder weather. Miloy and his herd must search for food and survive through the coldest season of the year."),
+        ("Chapter4.SheepIntro", "Spring has arrived, bringing warmer weather as fresh grass begins to grow again. Miloy and the animals of the highlands have a chance to recover after the long Winter."));
+    static string[] SheepGoal => StoryText.Lines(
+        ("Chapter1.SheepGoal", "Discover what Miloy and his herd need to survive the Summer."),
+        ("Chapter2.SheepGoal", "Help Miloy and his herd prepare for the colder months ahead."),
+        ("Chapter3.SheepGoal", "Explore how Miloy survives when food becomes harder to find."),
+        ("Chapter4.SheepGoal", "Discover how Miloy and the highlands recover after Winter."));
+    static string[] LeopardIntro => StoryText.Lines(
+        ("Chapter1.LeopardIntro", "Summer has arrived in the Himalayan Highlands, bringing warmer weather and new life. Snowy and her sibling begin exploring their home while their mother searches for food."),
+        ("Chapter2.LeopardIntro", "Autumn has arrived, and the highlands are becoming cooler. Snowy continues to grow as her family prepares for the colder months ahead."),
+        ("Chapter3.LeopardIntro", "Winter has arrived, covering the highlands in snow. Snowy's family faces new challenges as they search for food and try to survive the cold."),
+        ("Chapter4.LeopardIntro", "Spring has arrived, bringing warmer weather and new growth to the highlands. As the ecosystem begins to change, Snowy's family faces new opportunities and challenges."));
+    static string[] LeopardGoal => StoryText.Lines(
+        ("Chapter1.LeopardGoal", "Discover how Snowy and her family depend on each other and the highlands."),
+        ("Chapter2.LeopardGoal", "Explore how Snowy's growth and prey availability affect her survival."),
+        ("Chapter3.LeopardGoal", "Help Snowy face the challenges of surviving through Winter."),
+        ("Chapter4.LeopardGoal", "Discover how changes in the ecosystem affect Snowy's future survival."));
     GameObject chapterBlocker;
 
     /// <summary>Puts chapter <paramref name="ch"/>'s doc text on Shu Min's card (also used for Chapter 1 at the start).</summary>
@@ -135,7 +127,7 @@ public partial class GuidedChallenge
         int i = Mathf.Clamp(ch, 1, ChapterCount) - 1;
         string season = Chapters[i].title.Substring(Chapters[i].title.IndexOf(':') + 2);
         SetText(Find(introPanel, "ChapterHeader"), "IntroTxt", $"Chapter {ch} · {season}");
-        SetText(introPanel, "SeasonHeaderTxt", $"{season} in the Highlands");
+        SetText(introPanel, "SeasonHeaderTxt", StoryText.Format("GuidedChapters.in_the_highlands", "{0} in the Highlands", season));
         SetText(introPanel, "IntroSeasonTxt", (leopard ? LeopardIntro : SheepIntro)[i]);
         SetText(introPanel, "GoalTxt", (leopard ? LeopardGoal : SheepGoal)[i]);
     }

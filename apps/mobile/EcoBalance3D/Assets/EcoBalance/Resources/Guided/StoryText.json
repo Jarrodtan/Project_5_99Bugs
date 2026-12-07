@@ -1,0 +1,1752 @@
+{
+  "lines": [
+    {
+      "key": "FE-M01",
+      "text": "Welcome to your highlands! Let's see what happens to the animals!"
+    },
+    {
+      "key": "FE-M02",
+      "text": "Click on a Blue Sheep or Snow Leopard to see what it's doing!"
+    },
+    {
+      "key": "FE-M03",
+      "text": "Use the play and speed buttons to watch your ecosystem change!"
+    },
+    {
+      "key": "FE-M04",
+      "text": "Keep an eye on the grass and animal populations. What do you think will happen?"
+    },
+    {
+      "key": "GE-M01",
+      "text": "Here we go! A new adventure awaits! Let's follow our animal friend and see what happens in the highlands."
+    },
+    {
+      "key": "GE-M02",
+      "text": "Let's look around. There's so much to see in the highlands. I wonder what we'll discover."
+    },
+    {
+      "key": "GE-M03",
+      "text": "Hey, look! Let's click on an animal. We can see how it's feeling and what it's doing."
+    },
+    {
+      "key": "FE-M05",
+      "text": "Need help? Try clicking an animal, checking your Field Journal, or editing the terrain!"
+    },
+    {
+      "key": "FE-M06",
+      "text": "Hmm, I wonder what the animals are up to. Let's check on one and see what it's doing."
+    },
+    {
+      "key": "FE-M07",
+      "text": "Don't forget to check your Field Journal! You might discover something new!"
+    },
+    {
+      "key": "FE-M08",
+      "text": "Can you spot a Blue Sheep or a Snow Leopard? Click on one when you spot it!"
+    },
+    {
+      "key": "FE-M09",
+      "text": "You can change the highlands too! Try making hills or even add grass!"
+    },
+    {
+      "key": "FE-M10",
+      "text": "A new Blue Sheep was born! Our herd has grown! Want to take a closer look?"
+    },
+    {
+      "key": "FE-M11",
+      "text": "A new Snow Leopard was born! Want to take a closer look?"
+    },
+    {
+      "key": "FE-M12",
+      "text": "Look! A Snow Leopard is stalking a Blue Sheep! Want to see where it is?"
+    },
+    {
+      "key": "FE-M13",
+      "text": "A Snow Leopard caught a Blue Sheep! Predators need food to survive too!"
+    },
+    {
+      "key": "FE-M14",
+      "text": "The Blue Sheep escaped! Not every hunt is successful!"
+    },
+    {
+      "key": "GE-M04",
+      "text": "Need a little help? No worries! Click on an animal to see how it's doing, or look around to see what's happening in the highlands."
+    },
+    {
+      "key": "GE-M05",
+      "text": "Oh, something's happening in the highlands! Let's take a closer look and see what we can do."
+    },
+    {
+      "key": "GE-M06",
+      "text": "You've made your choice. Now, let's see what happens next."
+    },
+    {
+      "key": "GE-M07",
+      "text": "Can you find a Blue Sheep or Snow Leopard? Click on one to learn more!"
+    },
+    {
+      "key": "Mascot.ModeSelectLine",
+      "text": "Ready to explore the highlands? How would you like to explore today?"
+    },
+    {
+      "key": "Mascot.ConfigureLine",
+      "text": "Let's build your ecosystem! Choose how many Blue Sheep and Snow Leopards you'd like to start with!"
+    },
+    {
+      "key": "Mascot.GuidedIntroScreenLine",
+      "text": "Ready for an ecosystem adventure? Let's help the highlands stay in balance!"
+    },
+    {
+      "key": "Mascot.FindButton",
+      "text": "Explore!"
+    },
+    {
+      "key": "Mascot.FoundLine",
+      "text": "You found one! Let's see how it's doing!"
+    },
+    {
+      "key": "Mascot.FindLeopard",
+      "text": "Can you find a Snow Leopard? Click on one when you spot it!"
+    },
+    {
+      "key": "Mascot.FindSheep",
+      "text": "Can you find a Blue Sheep? Click on one when you spot it!"
+    },
+    {
+      "key": "Chapter1.SheepIntro",
+      "text": "Summer has arrived in the Himalayan Highlands! The weather is warmer and fresh grass is growing. Miloy and his herd begin exploring the highlands, a home they share with many other animals."
+    },
+    {
+      "key": "Chapter2.SheepIntro",
+      "text": "Autumn has arrived in the Himalayan Highlands, and the weather is becoming cooler. Miloy and his herd must prepare for Winter as fresh grass becomes harder to find."
+    },
+    {
+      "key": "Chapter3.SheepIntro",
+      "text": "Winter has arrived, covering the highlands in snow and bringing colder weather. Miloy and his herd must search for food and survive through the coldest season of the year."
+    },
+    {
+      "key": "Chapter4.SheepIntro",
+      "text": "Spring has arrived, bringing warmer weather as fresh grass begins to grow again. Miloy and the animals of the highlands have a chance to recover after the long Winter."
+    },
+    {
+      "key": "Chapter1.SheepGoal",
+      "text": "Discover what Miloy and his herd need to survive the Summer."
+    },
+    {
+      "key": "Chapter2.SheepGoal",
+      "text": "Help Miloy and his herd prepare for the colder months ahead."
+    },
+    {
+      "key": "Chapter3.SheepGoal",
+      "text": "Explore how Miloy survives when food becomes harder to find."
+    },
+    {
+      "key": "Chapter4.SheepGoal",
+      "text": "Discover how Miloy and the highlands recover after Winter."
+    },
+    {
+      "key": "Chapter1.LeopardIntro",
+      "text": "Summer has arrived in the Himalayan Highlands, bringing warmer weather and new life. Snowy and her sibling begin exploring their home while their mother searches for food."
+    },
+    {
+      "key": "Chapter2.LeopardIntro",
+      "text": "Autumn has arrived, and the highlands are becoming cooler. Snowy continues to grow as her family prepares for the colder months ahead."
+    },
+    {
+      "key": "Chapter3.LeopardIntro",
+      "text": "Winter has arrived, covering the highlands in snow. Snowy's family faces new challenges as they search for food and try to survive the cold."
+    },
+    {
+      "key": "Chapter4.LeopardIntro",
+      "text": "Spring has arrived, bringing warmer weather and new growth to the highlands. As the ecosystem begins to change, Snowy's family faces new opportunities and challenges."
+    },
+    {
+      "key": "Chapter1.LeopardGoal",
+      "text": "Discover how Snowy and her family depend on each other and the highlands."
+    },
+    {
+      "key": "Chapter2.LeopardGoal",
+      "text": "Explore how Snowy's growth and prey availability affect her survival."
+    },
+    {
+      "key": "Chapter3.LeopardGoal",
+      "text": "Help Snowy face the challenges of surviving through Winter."
+    },
+    {
+      "key": "Chapter4.LeopardGoal",
+      "text": "Discover how changes in the ecosystem affect Snowy's future survival."
+    },
+    {
+      "key": "Mission1.name",
+      "text": "Find What You Need"
+    },
+    {
+      "key": "Mission1.badge",
+      "text": "Resource Explorer"
+    },
+    {
+      "key": "Mission1.unlockText",
+      "text": "You found out how food and water keep animals alive."
+    },
+    {
+      "key": "Mission1.objective",
+      "text": "Resource dependency"
+    },
+    {
+      "key": "Mission1.Step1",
+      "text": "Tap an animal to check its food and water"
+    },
+    {
+      "key": "Mission1.Step2",
+      "text": "Choose where the family finds food or water"
+    },
+    {
+      "key": "Mission1.Step3",
+      "text": "Watch the family until the end of Day 1"
+    },
+    {
+      "key": "Mission2.name",
+      "text": "Stay Safe, Stay Strong"
+    },
+    {
+      "key": "Mission2.badge",
+      "text": "Survival Guardian"
+    },
+    {
+      "key": "Mission2.unlockText",
+      "text": "You made a survival choice and watched what happened next."
+    },
+    {
+      "key": "Mission2.objective",
+      "text": "Predator–prey interactions"
+    },
+    {
+      "key": "Mission2.Step1",
+      "text": "Decide what to do about the hunt"
+    },
+    {
+      "key": "Mission2.Step2",
+      "text": "Watch what happens until the end of Day 2"
+    },
+    {
+      "key": "Mission3.name",
+      "text": "Keep the Balance"
+    },
+    {
+      "key": "Mission3.badge",
+      "text": "Ecosystem Guardian"
+    },
+    {
+      "key": "Mission3.unlockText",
+      "text": "You worked out how one species affects another."
+    },
+    {
+      "key": "Mission3.objective",
+      "text": "Ecosystem balance"
+    },
+    {
+      "key": "Mission3.Step1",
+      "text": "Watch the grass, the herd and the hunters until the end of Day 3"
+    },
+    {
+      "key": "Mission3.Step2",
+      "text": "Decide how your family shares the valley"
+    },
+    {
+      "key": "ContextualQuestions.your_ecosystem_has_started",
+      "text": "Your ecosystem has started!"
+    },
+    {
+      "key": "ContextualQuestions.what_do_you_think_will",
+      "text": "What do you think will happen to the Blue Sheep over the next few days?"
+    },
+    {
+      "key": "ContextualQuestions.animal_numbers_change_with_food",
+      "text": "Animal numbers change with food, water, births and predators. Watching over time shows the pattern."
+    },
+    {
+      "key": "ContextualQuestions.there_will_be_more_blue",
+      "text": "There will be more Blue Sheep"
+    },
+    {
+      "key": "ContextualQuestions.there_will_be_fewer_blue",
+      "text": "There will be fewer Blue Sheep"
+    },
+    {
+      "key": "ContextualQuestions.nothing_will_change",
+      "text": "Nothing will change"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_watch",
+      "text": "Interesting prediction! Let's watch the Blue Sheep herd!"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_see",
+      "text": "Interesting prediction! Let's see what happens to the Blue Sheep!"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_observe",
+      "text": "Interesting prediction! Let's observe whether the herd stays the same!"
+    },
+    {
+      "key": "ContextualQuestions.there_are_more_blue_sheep",
+      "text": "There are more Blue Sheep now than when you made your prediction! How does this compare with what you thought?"
+    },
+    {
+      "key": "ContextualQuestions.there_are_fewer_blue_sheep",
+      "text": "There are fewer Blue Sheep now than when you made your prediction. What do you think caused it?"
+    },
+    {
+      "key": "ContextualQuestions.the_blue_sheep_herd_is",
+      "text": "The Blue Sheep herd is about the same size as before. What might change it later?"
+    },
+    {
+      "key": "ContextualQuestions.the_grass_is_running_low",
+      "text": "The grass is running low!"
+    },
+    {
+      "key": "ContextualQuestions.what_might_happen_to_the",
+      "text": "What might happen to the Blue Sheep if there isn't enough grass?"
+    },
+    {
+      "key": "ContextualQuestions.food_scarcity_affects_herbivores_without",
+      "text": "Food scarcity affects herbivores: without enough grass, Blue Sheep struggle to survive."
+    },
+    {
+      "key": "ContextualQuestions.some_blue_sheep_may_starve",
+      "text": "Some Blue Sheep may starve"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_watch_2",
+      "text": "Interesting prediction! Let's watch what happens to the Blue Sheep!"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_see_2",
+      "text": "Interesting prediction! Let's see if the Blue Sheep can find enough food!"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_observe_2",
+      "text": "Interesting prediction! Let's observe how the Blue Sheep respond!"
+    },
+    {
+      "key": "ContextualQuestions.some_blue_sheep_couldn_t",
+      "text": "Some Blue Sheep couldn't find enough food and died. How does this compare with your prediction?"
+    },
+    {
+      "key": "ContextualQuestions.the_grass_has_grown_back",
+      "text": "The grass has grown back, and some Blue Sheep survived! How does this compare with your prediction?"
+    },
+    {
+      "key": "ContextualQuestions.there_are_a_lot_fewer",
+      "text": "There are a lot fewer Blue Sheep now."
+    },
+    {
+      "key": "ContextualQuestions.how_might_fewer_blue_sheep",
+      "text": "How might fewer Blue Sheep affect the Snow Leopards?"
+    },
+    {
+      "key": "ContextualQuestions.predators_depend_on_prey_when",
+      "text": "Predators depend on prey: when prey become scarce, predators can go hungry."
+    },
+    {
+      "key": "ContextualQuestions.snow_leopards_may_have_less",
+      "text": "Snow Leopards may have less food"
+    },
+    {
+      "key": "ContextualQuestions.snow_leopards_will_have_more",
+      "text": "Snow Leopards will have more food"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_watch_3",
+      "text": "Interesting prediction! Let's watch whether the Snow Leopards can find enough food!"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_observe_3",
+      "text": "Interesting prediction! Let's observe what happens!"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_see_3",
+      "text": "Interesting prediction! Let's see how the Snow Leopards respond!"
+    },
+    {
+      "key": "ContextualQuestions.a_snow_leopard_is_getting",
+      "text": "A Snow Leopard is getting very hungry while fewer Blue Sheep are around. How does this compare with your prediction?"
+    },
+    {
+      "key": "ContextualQuestions.a_snow_leopard_managed_to",
+      "text": "A Snow Leopard managed to catch a Blue Sheep and find food! How does this compare with your prediction?"
+    },
+    {
+      "key": "ContextualQuestions.there_are_no_snow_leopards",
+      "text": "There are no Snow Leopards left."
+    },
+    {
+      "key": "ContextualQuestions.what_might_happen_to_the_2",
+      "text": "What might happen to the Blue Sheep without Snow Leopards?"
+    },
+    {
+      "key": "ContextualQuestions.without_predators_prey_numbers_can",
+      "text": "Without predators, prey numbers can grow, but food and water still limit them."
+    },
+    {
+      "key": "ContextualQuestions.blue_sheep_may_increase",
+      "text": "Blue Sheep may increase"
+    },
+    {
+      "key": "ContextualQuestions.blue_sheep_may_decrease",
+      "text": "Blue Sheep may decrease"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_observe_4",
+      "text": "Interesting prediction! Let's observe how the Blue Sheep population changes!"
+    },
+    {
+      "key": "ContextualQuestions.let_s_watch_whether_the",
+      "text": "Let's watch whether the Blue Sheep population stays the same!"
+    },
+    {
+      "key": "ContextualQuestions.the_blue_sheep_population_has",
+      "text": "The Blue Sheep population has grown without Snow Leopards around! How does this compare with your prediction?"
+    },
+    {
+      "key": "ContextualQuestions.even_without_snow_leopards_the",
+      "text": "Even without Snow Leopards, the Blue Sheep population has decreased. What else might affect their survival?"
+    },
+    {
+      "key": "ContextualQuestions.there_are_no_blue_sheep",
+      "text": "There are no Blue Sheep left."
+    },
+    {
+      "key": "ContextualQuestions.what_might_happen_to_the_3",
+      "text": "What might happen to the Snow Leopards without Blue Sheep to hunt?"
+    },
+    {
+      "key": "ContextualQuestions.predators_need_prey_to_survive",
+      "text": "Predators need prey to survive: with no prey, they cannot find food."
+    },
+    {
+      "key": "ContextualQuestions.snow_leopards_may_struggle_to",
+      "text": "Snow Leopards may struggle to survive"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_observe_5",
+      "text": "Interesting prediction! Let's observe how the Snow Leopards manage without food!"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_see_4",
+      "text": "Interesting prediction! Let's see what happens!"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_watch_4",
+      "text": "Interesting prediction! Let's watch how the Snow Leopards respond!"
+    },
+    {
+      "key": "ContextualQuestions.a_snow_leopard_couldn_t",
+      "text": "A Snow Leopard couldn't find enough food and died. How does this compare with your prediction?"
+    },
+    {
+      "key": "ContextualQuestions.the_blue_sheep_herd_is_2",
+      "text": "The Blue Sheep herd is growing!"
+    },
+    {
+      "key": "ContextualQuestions.what_might_happen_to_the_4",
+      "text": "What might happen to the grass if there are more Blue Sheep?"
+    },
+    {
+      "key": "ContextualQuestions.more_herbivores_eat_more_plants",
+      "text": "More herbivores eat more plants: grazing and regrowth decide how much grass is left."
+    },
+    {
+      "key": "ContextualQuestions.grass_may_increase",
+      "text": "Grass may increase"
+    },
+    {
+      "key": "ContextualQuestions.grass_may_decrease",
+      "text": "Grass may decrease"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_watch_5",
+      "text": "Interesting prediction! Let's watch how the grass changes as the Blue Sheep graze!"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_observe_6",
+      "text": "Interesting prediction! Let's observe what happens to the grass!"
+    },
+    {
+      "key": "ContextualQuestions.interesting_prediction_let_s_see_5",
+      "text": "Interesting prediction! Let's see whether the amount of grass stays the same!"
+    },
+    {
+      "key": "ContextualQuestions.the_amount_of_grass_has",
+      "text": "The amount of grass has decreased as the Blue Sheep keep grazing. How does this compare with your prediction?"
+    },
+    {
+      "key": "ContextualQuestions.the_grass_has_grown_even",
+      "text": "The grass has grown even with more Blue Sheep around! What might have helped it grow back?"
+    },
+    {
+      "key": "ContextualQuestions.the_amount_of_grass_has_2",
+      "text": "The amount of grass has stayed almost the same so far. What do you think might happen if the Blue Sheep keep grazing?"
+    },
+    {
+      "key": "FieldJournalScreen.snow_leopard",
+      "text": "Snow Leopard"
+    },
+    {
+      "key": "FieldJournalScreen.snow_leopards_live_alone_and",
+      "text": "Snow leopards live alone and are so hard to spot that people call them the “ghost of the mountains”."
+    },
+    {
+      "key": "FieldJournalScreen.their_wide_furry_paws_work",
+      "text": "Their wide, furry paws work like snowshoes, so they don't sink into deep snow."
+    },
+    {
+      "key": "FieldJournalScreen.their_long_thick_tail_helps",
+      "text": "Their long, thick tail helps them balance on rocky cliffs, and they wrap it around themselves to keep warm."
+    },
+    {
+      "key": "FieldJournalScreen.snow_leopards_can_t_roar",
+      "text": "Snow leopards can't roar. They hiss, growl and make a friendly puffing sound called a chuff."
+    },
+    {
+      "key": "FieldJournalScreen.blue_sheep",
+      "text": "Blue Sheep"
+    },
+    {
+      "key": "FieldJournalScreen.blue_sheep_are_excellent_climbers",
+      "text": "Blue sheep are excellent climbers and run up steep cliffs to escape snow leopards."
+    },
+    {
+      "key": "FieldJournalScreen.their_grey_blue_coat_matches",
+      "text": "Their grey-blue coat matches the rocks, so when they stand still they are very hard to see."
+    },
+    {
+      "key": "FieldJournalScreen.they_live_in_herds_so",
+      "text": "They live in herds, so many eyes can watch out for danger."
+    },
+    {
+      "key": "FieldJournalScreen.blue_sheep_are_the_snow",
+      "text": "Blue sheep are the snow leopard's main food in the Himalaya."
+    },
+    {
+      "key": "FieldJournalScreen.the_food_chain",
+      "text": "The Food Chain"
+    },
+    {
+      "key": "FieldJournalScreen.grass_feeds_the_blue_sheep",
+      "text": "Grass feeds the blue sheep, and blue sheep feed the snow leopards. This is called a food chain."
+    },
+    {
+      "key": "FieldJournalScreen.plants_make_their_own_food",
+      "text": "Plants make their own food from sunlight and water."
+    },
+    {
+      "key": "FieldJournalScreen.if_there_are_too_many",
+      "text": "If there are too many sheep, they eat the grass faster than it can grow back."
+    },
+    {
+      "key": "FieldJournalScreen.snow_leopards_keep_the_number",
+      "text": "Snow leopards keep the number of sheep in balance, which gives the grass time to recover."
+    },
+    {
+      "key": "FieldJournalScreen.did_you_know",
+      "text": "Did You Know?"
+    },
+    {
+      "key": "FieldJournalScreen.see_it_on_the_graph",
+      "text": "See it on the graph  ›"
+    },
+    {
+      "key": "FieldJournalScreen.keep_watching_this_run_to",
+      "text": "Keep watching this run to find the rest."
+    },
+    {
+      "key": "FieldJournalScreen.play_free_exploration_to_find",
+      "text": "Play Free Exploration to find the rest."
+    },
+    {
+      "key": "FieldJournalScreen.discovered_tap_to_read_what",
+      "text": "Discovered. Tap to read what happened."
+    },
+    {
+      "key": "FieldJournalScreen.not_discovered_yet_tap_for",
+      "text": "Not discovered yet. Tap for a clue."
+    },
+    {
+      "key": "FieldJournalScreen.no_cases_yet",
+      "text": "No cases yet"
+    },
+    {
+      "key": "FieldJournalScreen.investigation_cases_will_appear_here",
+      "text": "Investigation cases will appear here."
+    },
+    {
+      "key": "FieldJournalScreen.food_water",
+      "text": "Food & Water"
+    },
+    {
+      "key": "FieldJournalScreen.of_the_grass_eaten_today",
+      "text": "of the grass eaten today"
+    },
+    {
+      "key": "FieldJournalScreen.of_the_water_drunk_today",
+      "text": "of the water drunk today"
+    },
+    {
+      "key": "FieldJournalScreen.thirst_level",
+      "text": "Thirst level"
+    },
+    {
+      "key": "FieldJournalScreen.not_thirsty",
+      "text": "Not thirsty"
+    },
+    {
+      "key": "FieldJournalScreen.very_thirsty",
+      "text": "Very thirsty"
+    },
+    {
+      "key": "FieldJournalScreen.color_a_no_animals_left",
+      "text": "<color=#73808A>No animals left</color>"
+    },
+    {
+      "key": "FieldJournalScreen.color_a_waiting_for_the",
+      "text": "<color=#73808A>Waiting for the animals...</color>"
+    },
+    {
+      "key": "FieldJournalScreen.how_much_food_and_water",
+      "text": "How much food and water there is, and how hungry the animals are."
+    },
+    {
+      "key": "FieldJournalScreen.how_each_animal_s_number",
+      "text": "How each animal's number changes over time."
+    },
+    {
+      "key": "FieldJournalScreen.b_nothing_observed_yet_b",
+      "text": "<b>Nothing observed yet</b>\n\nStart an exploration and the journal records how many animals there are every day, "
+    },
+    {
+      "key": "FieldJournalScreen.how_much_grass_and_water",
+      "text": "how much grass and water they use, then writes down what it notices."
+    },
+    {
+      "key": "FieldJournalScreen.guided_exploration",
+      "text": "Guided Exploration"
+    },
+    {
+      "key": "FieldJournalScreen.free_exploration",
+      "text": "Free Exploration"
+    },
+    {
+      "key": "FieldJournalScreen.the_numbers_on_the_graph",
+      "text": " The numbers on the graph match the notes. Tap a name to show or hide its line."
+    },
+    {
+      "key": "FieldJournalScreen.at_the_end",
+      "text": "At the end"
+    },
+    {
+      "key": "FieldJournalScreen.b_what_we_noticed_b",
+      "text": "\n<b>What we noticed</b>\n"
+    },
+    {
+      "key": "FieldJournalScreen.color_a_nothing_big_yet",
+      "text": "<color=#73808A>Nothing big yet. "
+    },
+    {
+      "key": "FieldJournalScreen.keep_the_simulation_running_notes",
+      "text": "Keep the simulation running: notes appear here when an animal's number changes a lot."
+    },
+    {
+      "key": "FieldJournalScreen.nothing_changed_much_in_that",
+      "text": "Nothing changed much in that run."
+    },
+    {
+      "key": "FieldJournalScreen.this_run_has_no_saved",
+      "text": "This run has no saved days."
+    },
+    {
+      "key": "FieldJournalScreen.no_runs_saved_yet_finish",
+      "text": "No runs saved yet. Finish a run and it will show up here."
+    },
+    {
+      "key": "FieldJournalScreen.no_runs_yet",
+      "text": "No runs yet"
+    },
+    {
+      "key": "FieldJournalScreen.play_an_exploration_when_you",
+      "text": "Play an exploration. When you leave it, the run is saved here so you can compare it next time."
+    },
+    {
+      "key": "FieldJournalScreen.most_blue_sheep",
+      "text": "Most blue sheep: "
+    },
+    {
+      "key": "FieldJournalScreen.most_snow_leopards",
+      "text": "Most snow leopards: "
+    },
+    {
+      "key": "FieldJournalScreen.at_the_end_2",
+      "text": "At the end: "
+    },
+    {
+      "key": "FieldJournalScreen.both_animals_made_it_to",
+      "text": "Both animals made it to the end!"
+    },
+    {
+      "key": "FieldJournalScreen.the_blue_sheep_ran_out",
+      "text": "The blue sheep ran out. What could help them next time?"
+    },
+    {
+      "key": "FieldJournalScreen.the_snow_leopards_ran_out",
+      "text": "The snow leopards ran out. What could help them next time?"
+    },
+    {
+      "key": "FieldJournalScreen.snow_leopards",
+      "text": "Snow Leopards"
+    },
+    {
+      "key": "FieldJournalScreen.color_a_no_animals_are",
+      "text": "<color=#73808A>No animals are left to eat or drink.</color>\n"
+    },
+    {
+      "key": "FieldJournalScreen.fun_facts_about_the_animals",
+      "text": "Fun facts about the animals of the Himalayan Highlands."
+    },
+    {
+      "key": "GuidedMissions.miloy_s_first_summer",
+      "text": "Miloy's First Summer"
+    },
+    {
+      "key": "GuidedMissions.summer_has_arrived_in_the",
+      "text": "Summer has arrived in the highlands! Miloy and his herd are surrounded by fresh grass and open mountain landscapes. "
+    },
+    {
+      "key": "GuidedMissions.as_miloy_explores_his_home",
+      "text": "As Miloy explores his home, he needs food and water to grow and stay healthy. Let's discover where he can find them!"
+    },
+    {
+      "key": "GuidedMissions.a_season_of_plenty",
+      "text": "A Season of Plenty"
+    },
+    {
+      "key": "GuidedMissions.summer_brings_plenty_of_fresh",
+      "text": "Summer brings plenty of fresh grass to the highlands. As the sheep eat, the grass slowly grows back. "
+    },
+    {
+      "key": "GuidedMissions.should_we_help_more_grass",
+      "text": "Should we help more grass grow, or let nature take care of itself?"
+    },
+    {
+      "key": "GuidedMissions.a_predator_s_home",
+      "text": "A Predator's Home"
+    },
+    {
+      "key": "GuidedMissions.snow_leopards_share_the_highlands",
+      "text": "Snow Leopards share the highlands with Miloy's herd. They can be dangerous to Blue Sheep, "
+    },
+    {
+      "key": "GuidedMissions.but_they_also_play_an",
+      "text": "but they also play an important role in the ecosystem."
+    },
+    {
+      "key": "GuidedMissions.snowy_s_first_summer",
+      "text": "Snowy's First Summer"
+    },
+    {
+      "key": "GuidedMissions.summer_has_arrived_in_the_2",
+      "text": "Summer has arrived in the highlands! Snowy is a young Snow Leopard living with her mother and sibling. "
+    },
+    {
+      "key": "GuidedMissions.while_the_cubs_grow_and",
+      "text": "While the cubs grow and explore, their mother searches for Blue Sheep to keep the family fed. Let's discover Snowy's family and the animals they depend on."
+    },
+    {
+      "key": "GuidedMissions.meet_miloy_find_and_tap",
+      "text": "Meet Miloy: find and tap Miloy"
+    },
+    {
+      "key": "GuidedMissions.you_found_miloy",
+      "text": "You found Miloy!"
+    },
+    {
+      "key": "GuidedMissions.discover_food_tap_a_patch",
+      "text": "Discover Food: tap a patch of grass"
+    },
+    {
+      "key": "GuidedMissions.blue_sheep_eat_grass_to",
+      "text": "Blue Sheep eat grass to get energy."
+    },
+    {
+      "key": "GuidedMissions.there_s_no_green_grass",
+      "text": "There's no green grass right now, but Blue Sheep eat grass to get energy."
+    },
+    {
+      "key": "GuidedMissions.discover_water_tap_a_water",
+      "text": "Discover Water: tap a water pool"
+    },
+    {
+      "key": "GuidedMissions.miloy_needs_water_to_stay",
+      "text": "Miloy needs water to stay healthy."
+    },
+    {
+      "key": "GuidedMissions.great_job_you_ve_discovered",
+      "text": "Great job! You've discovered what Miloy needs to grow and thrive in the highlands!"
+    },
+    {
+      "key": "GuidedMissions.can_you_discover_what_miloy",
+      "text": "Can you discover what Miloy needs to grow and stay healthy?"
+    },
+    {
+      "key": "GuidedMissions.can_you_help_miloy_s",
+      "text": "Can you help Miloy's herd make the most of Summer while keeping the grassland healthy?"
+    },
+    {
+      "key": "GuidedMissions.discover_the_predator_tap_a",
+      "text": "Discover the Predator: tap a Snow Leopard"
+    },
+    {
+      "key": "GuidedMissions.snow_leopards_need_to_hunt",
+      "text": "Snow Leopards need to hunt other animals for food."
+    },
+    {
+      "key": "GuidedMissions.no_snow_leopards_are_left",
+      "text": "No Snow Leopards are left, but they need to hunt other animals for food."
+    },
+    {
+      "key": "GuidedMissions.discover_the_prey_tap_a",
+      "text": "Discover the Prey: tap a Blue Sheep"
+    },
+    {
+      "key": "GuidedMissions.blue_sheep_are_an_important",
+      "text": "Blue Sheep are an important food source for Snow Leopards."
+    },
+    {
+      "key": "GuidedMissions.blue_sheep_and_snow_leopards",
+      "text": "Blue Sheep and Snow Leopards are connected through the food chain. Both play important roles in the highlands."
+    },
+    {
+      "key": "GuidedMissions.can_you_discover_how_blue",
+      "text": "Can you discover how Blue Sheep and Snow Leopards depend on the highlands?"
+    },
+    {
+      "key": "GuidedMissions.meet_snowy_find_and_tap",
+      "text": "Meet Snowy: find and tap Snowy"
+    },
+    {
+      "key": "GuidedMissions.you_found_snowy_she_is",
+      "text": "You found Snowy! She is still growing and depends on her mother for food."
+    },
+    {
+      "key": "GuidedMissions.meet_the_family_tap_snowy",
+      "text": "Meet the Family: tap Snowy's mother"
+    },
+    {
+      "key": "GuidedMissions.snowy_s_mother_hunts_to",
+      "text": "Snowy's mother hunts to feed the family."
+    },
+    {
+      "key": "GuidedMissions.meet_the_family_tap_snowy_2",
+      "text": "Meet the Family: tap Snowy's sibling"
+    },
+    {
+      "key": "GuidedMissions.snowy_and_her_sibling_depend",
+      "text": "Snowy and her sibling depend on their mother as they grow up together."
+    },
+    {
+      "key": "GuidedMissions.discover_the_food_source_tap",
+      "text": "Discover the Food Source: tap a Blue Sheep"
+    },
+    {
+      "key": "GuidedMissions.snow_leopards_hunt_blue_sheep",
+      "text": "Snow Leopards hunt Blue Sheep for food. Both animals are important parts of the highlands."
+    },
+    {
+      "key": "GuidedMissions.snowy_and_her_sibling_depend_2",
+      "text": "Snowy and her sibling depend on their mother for food. Their mother depends on the Blue Sheep living in the highlands. "
+    },
+    {
+      "key": "GuidedMissions.let_s_follow_snowy_s",
+      "text": "Let's follow Snowy's family and see how they survive together."
+    },
+    {
+      "key": "GuidedMissions.can_you_find_snowy_s",
+      "text": "Can you find Snowy's family and discover where they get their food?"
+    },
+    {
+      "key": "GuidedMissions.summer_already_provides_plenty_of",
+      "text": "Summer already provides plenty of grass. Let's watch how nature takes care of itself!"
+    },
+    {
+      "key": "GuidedMissions.plant_fresh_grass_on_brown",
+      "text": "Plant fresh grass on brown patches, then watch it grow."
+    },
+    {
+      "key": "GuidedMissions.let_the_grass_grow_back",
+      "text": "Let the grass grow back by itself. Watch what happens!"
+    },
+    {
+      "key": "GuidedMissions.you_ve_helped_more_grass",
+      "text": "You've helped more grass grow! Let's see how Miloy and his herd use it.\n<size=80%>Grass grows back 50% faster for 5 days.</size>"
+    },
+    {
+      "key": "GuidedMissions.let_s_keep_watching_the",
+      "text": "Let's keep watching the highlands!"
+    },
+    {
+      "key": "GuidedMissions.grow_more_grass",
+      "text": "Grow More Grass"
+    },
+    {
+      "key": "GuidedMissions.let_nature_grow",
+      "text": "Let Nature Grow"
+    },
+    {
+      "key": "GuidedDailyMissions.let_nature_take_its_course",
+      "text": "Let nature take its course"
+    },
+    {
+      "key": "GuidedDailyMissions.mission_find_what_you_need",
+      "text": "Mission 1: Find What You Need"
+    },
+    {
+      "key": "GuidedDailyMissions.go_to_the_stream_for",
+      "text": "Go to the stream for a drink"
+    },
+    {
+      "key": "GuidedDailyMissions.the_snow_leopards_get_thirsty",
+      "text": "The Snow Leopards get thirsty 25% more slowly today. Tap one to watch its Hydration."
+    },
+    {
+      "key": "GuidedDailyMissions.rest_in_the_shade_to",
+      "text": "Rest in the shade to save energy"
+    },
+    {
+      "key": "GuidedDailyMissions.the_snow_leopards_get_hungry",
+      "text": "The Snow Leopards get hungry 25% more slowly today. Tap one to watch its Fullness."
+    },
+    {
+      "key": "GuidedDailyMissions.the_family_will_look_for",
+      "text": "The family will look for food and water on its own. Watch where they go!"
+    },
+    {
+      "key": "GuidedDailyMissions.mission_stay_safe_stay_strong",
+      "text": "Mission 2: Stay Safe, Stay Strong"
+    },
+    {
+      "key": "GuidedDailyMissions.help_mother_hunt",
+      "text": "Help Mother hunt"
+    },
+    {
+      "key": "GuidedDailyMissions.the_snow_leopards_catch_prey",
+      "text": "The Snow Leopards catch prey more often today."
+    },
+    {
+      "key": "GuidedDailyMissions.stay_hidden_and_wait",
+      "text": "Stay hidden and wait"
+    },
+    {
+      "key": "GuidedDailyMissions.the_snow_leopards_save_energy",
+      "text": "The Snow Leopards save energy today, and the herd escapes more often."
+    },
+    {
+      "key": "GuidedDailyMissions.the_hunters_and_the_herd",
+      "text": "The hunters and the herd are on their own today. Watch what happens!"
+    },
+    {
+      "key": "GuidedDailyMissions.lead_them_to_fresh_grass",
+      "text": "Lead them to fresh grass"
+    },
+    {
+      "key": "GuidedDailyMissions.the_blue_sheep_get_hungry",
+      "text": "The Blue Sheep get hungry 25% more slowly today. Tap one to watch its Fullness."
+    },
+    {
+      "key": "GuidedDailyMissions.lead_them_to_the_stream",
+      "text": "Lead them to the stream"
+    },
+    {
+      "key": "GuidedDailyMissions.the_blue_sheep_get_thirsty",
+      "text": "The Blue Sheep get thirsty 25% more slowly today. Tap one to watch its Hydration."
+    },
+    {
+      "key": "GuidedDailyMissions.the_herd_will_look_for",
+      "text": "The herd will look for food and water on its own. Watch where they go!"
+    },
+    {
+      "key": "GuidedDailyMissions.help_the_herd_stay_alert",
+      "text": "Help the herd stay alert"
+    },
+    {
+      "key": "GuidedDailyMissions.the_blue_sheep_escape_more",
+      "text": "The Blue Sheep escape more often today."
+    },
+    {
+      "key": "GuidedDailyMissions.help_the_snow_leopard_hunt",
+      "text": "Help the Snow Leopard hunt"
+    },
+    {
+      "key": "GuidedDailyMissions.the_herd_and_the_hunter",
+      "text": "The herd and the hunter are on their own today. Watch what happens!"
+    },
+    {
+      "key": "GuidedDailyMissions.snow_leopards_must_hunt_to",
+      "text": "\nSnow Leopards must hunt to feed their family, and Blue Sheep must stay alert to survive. A choice that helps one animal also changes things for the other."
+    },
+    {
+      "key": "GuidedDailyMissions.rest_and_let_the_herd",
+      "text": "Rest and let the herd recover"
+    },
+    {
+      "key": "GuidedDailyMissions.the_snow_leopards_hunt_less",
+      "text": "The Snow Leopards hunt less today, so more Blue Sheep survive. Watch: more sheep means more grass is eaten."
+    },
+    {
+      "key": "GuidedDailyMissions.keep_hunting_while_it_is",
+      "text": "Keep hunting while it is easy"
+    },
+    {
+      "key": "GuidedDailyMissions.the_snow_leopards_catch_prey_2",
+      "text": "The Snow Leopards catch prey more often today. Watch: fewer sheep means the grass can grow back."
+    },
+    {
+      "key": "GuidedDailyMissions.the_family_and_the_herd",
+      "text": "The family and the herd are on their own today. Watch how the leopards, sheep and grass change together."
+    },
+    {
+      "key": "GuidedDailyMissions.move_on_and_let_the",
+      "text": "Move on and let the meadow regrow"
+    },
+    {
+      "key": "GuidedDailyMissions.the_blue_sheep_graze_more",
+      "text": "The Blue Sheep graze more gently today, so the grass grows back faster. Watch: more grass keeps the herd strong."
+    },
+    {
+      "key": "GuidedDailyMissions.eat_as_much_as_they",
+      "text": "Eat as much as they can"
+    },
+    {
+      "key": "GuidedDailyMissions.the_blue_sheep_get_hungry_2",
+      "text": "The Blue Sheep get hungry more slowly today, but the meadow is eaten faster. Watch what happens to the grass."
+    },
+    {
+      "key": "GuidedDailyMissions.the_herd_the_hunters_and",
+      "text": "The herd, the hunters and the grass are on their own today. Watch how they change together."
+    },
+    {
+      "key": "GuidedDailyMissions.mission_keep_the_balance",
+      "text": "Mission 3: Keep the Balance"
+    },
+    {
+      "key": "GuidedChapters.chapter_summer",
+      "text": "Chapter 1: Summer"
+    },
+    {
+      "key": "GuidedChapters.grass_is_growing_and_the",
+      "text": "Grass is growing and the family is together. Help them grow strong before the cold comes."
+    },
+    {
+      "key": "GuidedChapters.chapter_autumn",
+      "text": "Chapter 2: Autumn"
+    },
+    {
+      "key": "GuidedChapters.days_are_getting_shorter_the",
+      "text": "Days are getting shorter. The grass is drying out, so food gets harder to find."
+    },
+    {
+      "key": "GuidedChapters.chapter_winter",
+      "text": "Chapter 3: Winter"
+    },
+    {
+      "key": "GuidedChapters.snow_covers_the_mountain_every",
+      "text": "Snow covers the mountain. Every animal must fight to stay warm and fed."
+    },
+    {
+      "key": "GuidedChapters.chapter_spring",
+      "text": "Chapter 4: Spring"
+    },
+    {
+      "key": "GuidedChapters.the_snow_melts_and_new",
+      "text": "The snow melts and new life arrives. Can the family make it through the year?"
+    },
+    {
+      "key": "GuidedEndings.ecosystem_collapse",
+      "text": "Ecosystem Collapse"
+    },
+    {
+      "key": "GuidedEndings.neither_blue_sheep_nor_snow",
+      "text": "Neither Blue Sheep nor Snow Leopards remain in the highlands. The animal food web shown in this story has collapsed, even if some vegetation is still growing."
+    },
+    {
+      "key": "GuidedEndings.both_animal_populations_are_zero",
+      "text": "Both animal populations are zero at evaluation. Changes in vegetation, grazing, hunting and animal survival can combine over the seasons. This outcome necessarily means the selected focal animal has died and its storyline has ended early."
+    },
+    {
+      "key": "GuidedEndings.when_plants_prey_and_predators",
+      "text": "When plants, prey and predators are connected, the loss of one population can affect the survival of others."
+    },
+    {
+      "key": "GuidedEndings.no_animals_are_left_in",
+      "text": "No animals are left in the highlands."
+    },
+    {
+      "key": "GuidedEndings.predator_free_highlands",
+      "text": "Predator-Free Highlands"
+    },
+    {
+      "key": "GuidedEndings.blue_sheep_still_graze_in",
+      "text": "Blue Sheep still graze in the highlands, but no Snow Leopards remain. The herd no longer faces Snow Leopard hunting, yet it still depends on enough vegetation and water to survive."
+    },
+    {
+      "key": "GuidedEndings.at_least_one_blue_sheep",
+      "text": "At least one Blue Sheep survives while the Snow Leopard population is zero. Predation pressure from Snow Leopards has disappeared, but grazing pressure and other survival needs continue. This outcome can occur even if Miloy survives his story."
+    },
+    {
+      "key": "GuidedEndings.removing_predators_changes_the_food",
+      "text": "Removing predators changes the food web; prey survival still depends on available resources."
+    },
+    {
+      "key": "GuidedEndings.the_herd_lives_on_but",
+      "text": "The herd lives on, but the hunters are gone."
+    },
+    {
+      "key": "GuidedEndings.disappearing_herd",
+      "text": "Disappearing Herd"
+    },
+    {
+      "key": "GuidedEndings.no_blue_sheep_remain_in",
+      "text": "No Blue Sheep remain in the highlands, although Snow Leopards are still alive. Snowy's family may have survived this far, but without Blue Sheep to hunt, future feeding opportunities are uncertain."
+    },
+    {
+      "key": "GuidedEndings.the_blue_sheep_population_is",
+      "text": "The Blue Sheep population is zero while at least one Snow Leopard survives. Hunting success and prey availability can change throughout the story; once the herd is gone, the Snow Leopards lose their represented prey source. This outcome can occur while Snowy is still alive."
+    },
+    {
+      "key": "GuidedEndings.predators_need_a_continuing_prey",
+      "text": "Predators need a continuing prey population; catching more food now can reduce food opportunities later."
+    },
+    {
+      "key": "GuidedEndings.the_hunters_remain_but_the",
+      "text": "The hunters remain, but the herd is gone."
+    },
+    {
+      "key": "GuidedEndings.thriving_highlands",
+      "text": "Thriving Highlands"
+    },
+    {
+      "key": "GuidedEndings.blue_sheep_and_snow_leopards",
+      "text": "Blue Sheep and Snow Leopards are still living in the highlands, and enough vegetation remains to support grazing. Miloy's herd and Snowy's family are part of a food web that has continued through the changing seasons."
+    },
+    {
+      "key": "GuidedEndings.at_the_evaluation_point_at",
+      "text": "At the evaluation point, at least five Blue Sheep and one Snow Leopard remain, with vegetation at 50% or higher. Grazing resources and predator–prey relationships remain present, although individual animals may have died and future survival is not guaranteed."
+    },
+    {
+      "key": "GuidedEndings.plants_support_herbivores_and_herbivores",
+      "text": "Plants support herbivores, and herbivores support predators. Protecting one part of the food web can affect the others."
+    },
+    {
+      "key": "GuidedEndings.plants_prey_and_predators_all",
+      "text": "Plants, prey and predators all made it!"
+    },
+    {
+      "key": "GuidedEndings.fragile_balance",
+      "text": "Fragile Balance"
+    },
+    {
+      "key": "GuidedEndings.both_blue_sheep_and_snow",
+      "text": "Both Blue Sheep and Snow Leopards remain, but the ecosystem is under pressure. Vegetation may be low, or too few Blue Sheep remain to support a more stable food web. The next season could bring further challenges."
+    },
+    {
+      "key": "GuidedEndings.both_species_survive_at_the",
+      "text": "Both species survive at the evaluation point, but either the Blue Sheep population is below five or vegetation is below 50%, or both. Choices affecting grazing, energy use and hunting may have contributed to these conditions, alongside autonomous animal behaviour."
+    },
+    {
+      "key": "GuidedEndings.the_survival_of_both_species",
+      "text": "The survival of both species does not mean their food supply or long-term balance is secure."
+    },
+    {
+      "key": "GuidedEndings.both_animals_survive_but_it",
+      "text": "Both animals survive, but it's a close call."
+    },
+    {
+      "key": "WildlifeChecklist.you_spotted",
+      "text": "You spotted: "
+    },
+    {
+      "key": "WildlifeChecklist.spot_these_animals",
+      "text": "Spot these animals!"
+    },
+    {
+      "key": "WildlifeChecklist.zoom_in_close_to_watch",
+      "text": "Zoom in close to watch the animals"
+    },
+    {
+      "key": "WildlifeChecklist.you_found_every_behaviour_try",
+      "text": "You found every behaviour! Try a different ecosystem."
+    },
+    {
+      "key": "GuidedPlant.the_grass_is_getting_low",
+      "text": "The grass is getting low! Tap a brown patch to plant new grass for the sheep."
+    },
+    {
+      "key": "GuidedPlant.you_have_no_more_helps",
+      "text": "You have no more helps this season. Watch how the animals manage!"
+    },
+    {
+      "key": "GuidedPlant.new_grass_planted_the_sheep",
+      "text": "New grass planted! The sheep will find food here."
+    },
+    {
+      "key": "GuidedPlant.new_grass_planted_that_was",
+      "text": "New grass planted! That was your last help this season."
+    },
+    {
+      "key": "GuidedFire.oh_no_a_fire_in",
+      "text": "Oh no! A fire in the grass! Tap the flames to spray water before it spreads!"
+    },
+    {
+      "key": "GuidedFire.you_put_out_the_fire",
+      "text": "You put out the fire! Well done! The burnt grass will grow back slowly."
+    },
+    {
+      "key": "FamilyPicker.every_animal_has_a_story",
+      "text": "Every animal has a story to tell. Would you like to follow Milo the Blue Sheep, or Snowy the Snow Leopard, on their adventure?"
+    },
+    {
+      "key": "FamilyPicker.whose_story_will_you_follow",
+      "text": "Whose story will you follow?"
+    },
+    {
+      "key": "FamilyPicker.help_them_survive_a_year",
+      "text": "Help them survive a year in the Himalayan Highlands."
+    },
+    {
+      "key": "FamilyPicker.blue_sheep",
+      "text": "Blue Sheep"
+    },
+    {
+      "key": "FamilyPicker.a_curious_young_lamb_who",
+      "text": "A curious young lamb who lives with his mum and sibling in the herd. He eats grass and must watch out for Snow Leopards."
+    },
+    {
+      "key": "FamilyPicker.snow_leopard",
+      "text": "Snow Leopard"
+    },
+    {
+      "key": "FamilyPicker.a_young_cub_who_lives",
+      "text": "A young cub who lives with her mother and sibling. Her mum hunts Blue Sheep to feed the family."
+    },
+    {
+      "key": "GuidedChallenge.color_e_a_new_ending",
+      "text": "\n<color=#E0A000>New ending unlocked!</color>"
+    },
+    {
+      "key": "GuidedChallenge.play_again",
+      "text": "Play again"
+    },
+    {
+      "key": "GuidedChallenge.ending_gallery",
+      "text": "Ending Gallery"
+    },
+    {
+      "key": "GuidedAchievements.badges_earned",
+      "text": "{0} / {1} Badges Earned"
+    },
+    {
+      "key": "GuidedChallenge.made_it_through_all_four",
+      "text": "{0} made it through all four seasons!"
+    },
+    {
+      "key": "GuidedChallenge.was_caught_by_a_snow",
+      "text": "{0} was caught by a Snow Leopard on Day {1}. The story ended early."
+    },
+    {
+      "key": "GuidedChallenge.could_not_find_enough_food",
+      "text": "{0} could not find enough food and died on Day {1}. The story ended early."
+    },
+    {
+      "key": "GuidedChallenge.could_not_find_enough_water",
+      "text": "{0} could not find enough water and died on Day {1}. The story ended early."
+    },
+    {
+      "key": "GuidedChallenge.did_not_survive_past_day",
+      "text": "{0} did not survive past Day {1}. The story ended early."
+    },
+    {
+      "key": "GuidedChallenge.blue_sheep_snow_leopards_grass",
+      "text": "<b>{0}</b>\n\n{1}\n\n<i>{2}</i>\n\n<size=80%>Blue Sheep {3} · Snow Leopards {4} · Grass {5:0}%</size>"
+    },
+    {
+      "key": "GuidedChapters.blue_sheep",
+      "text": "Blue Sheep: {0} → {1}{2}\n"
+    },
+    {
+      "key": "GuidedChapters.snow_leopards",
+      "text": "Snow Leopards: {0} → {1}{2}\n"
+    },
+    {
+      "key": "GuidedChapters.in_the_highlands",
+      "text": "{0} in the Highlands"
+    },
+    {
+      "key": "GuidedDailyMissions.and_her_family_walked_far",
+      "text": "{0} and her family walked far today and they are tired, hungry and thirsty. Every animal needs food and water to survive. What should the family do first?"
+    },
+    {
+      "key": "GuidedDailyMissions.s_mother_has_spotted_a",
+      "text": "{0}'s mother has spotted a herd of Blue Sheep. Hunting is hard and risky, but the family needs food to stay strong. What should they do?"
+    },
+    {
+      "key": "GuidedDailyMissions.s_herd_is_getting_hungry",
+      "text": "{0}'s herd is getting hungry and thirsty. Every animal needs food and water to survive. Where should the herd go first?"
+    },
+    {
+      "key": "GuidedDailyMissions.a_snow_leopard_is_watching",
+      "text": "A Snow Leopard is watching {0}'s herd from the rocks. It needs food for its family, and the Blue Sheep need to stay safe. What should we do?"
+    },
+    {
+      "key": "GuidedDailyMissions.mission_of_day",
+      "text": "<size=72%><color=#8A6D3B>MISSION {0} OF {1} · DAY {2}</color></size>\n"
+    },
+    {
+      "key": "GuidedDailyMissions.you_chose",
+      "text": "You chose: <b>{0}</b>\n"
+    },
+    {
+      "key": "GuidedDailyMissions.on_day_the_snow_leopards",
+      "text": "On Day 2 the Snow Leopards caught {0} Blue Sheep.\n"
+    },
+    {
+      "key": "GuidedDailyMissions.blue_sheep_at_the_start",
+      "text": "Blue Sheep: {0} at the start of the day, {1} now.   Snow Leopards: {2}, now {3}.\n"
+    },
+    {
+      "key": "GuidedDailyMissions.mission_complete",
+      "text": "MISSION {0} COMPLETE!"
+    },
+    {
+      "key": "GuidedDailyMissions.new_badge",
+      "text": "New badge: {0}!"
+    },
+    {
+      "key": "GuidedDailyMissions.s_family_has_caught_enough",
+      "text": "{0}'s family has caught enough food for now. Snow Leopards hunt Blue Sheep, and Blue Sheep eat grass. How should the family share the valley?"
+    },
+    {
+      "key": "GuidedDailyMissions.s_herd_has_found_a",
+      "text": "{0}'s herd has found a meadow, but the grass is getting short. Blue Sheep eat grass, and Snow Leopards hunt Blue Sheep. What should the herd do?"
+    },
+    {
+      "key": "GuidedEndings.endings_discovered",
+      "text": "{0} / {1} Endings Discovered"
+    },
+    {
+      "key": "GuidedMissions.tap_the_grass_to_plant",
+      "text": "Tap the grass to plant new grass:  <b>{0} / {1}</b>"
+    },
+    {
+      "key": "GuidedSave.welcome_back_day",
+      "text": "Welcome back! {0}, Day {1}"
+    },
+    {
+      "key": "GuidedScreens.the_challenge_ended_on_day",
+      "text": "The challenge ended on Day {0}."
+    },
+    {
+      "key": "SimHud.is_swimming_across_the_water",
+      "text": "{0} is swimming across the water to get away!"
+    },
+    {
+      "key": "SimHud.is_swimming_across_the_water_2",
+      "text": "{0} is swimming across the water after a Blue Sheep!"
+    },
+    {
+      "key": "SimHud.is_swimming_across_at_a",
+      "text": "{0} is swimming across at a shallow crossing."
+    },
+    {
+      "key": "SimHud.is_eating_grass_to_stay",
+      "text": "{0} is eating grass to stay full."
+    },
+    {
+      "key": "SimHud.is_hungry_and_walking_to",
+      "text": "{0} is hungry and walking to some grass."
+    },
+    {
+      "key": "SimHud.is_drinking_from_the_stream",
+      "text": "{0} is drinking from the stream."
+    },
+    {
+      "key": "SimHud.is_thirsty_and_walking_to",
+      "text": "{0} is thirsty and walking to the stream."
+    },
+    {
+      "key": "SimHud.is_creeping_up_quietly_on",
+      "text": "{0} is creeping up quietly on the herd."
+    },
+    {
+      "key": "SimHud.is_chasing_a_blue_sheep",
+      "text": "{0} is chasing a Blue Sheep!"
+    },
+    {
+      "key": "SimHud.spotted_a_snow_leopard_and",
+      "text": "{0} spotted a Snow Leopard and is running to safety."
+    },
+    {
+      "key": "SimHud.is_well_fed_and_looking",
+      "text": "{0} is well fed and looking for a partner."
+    },
+    {
+      "key": "SimHud.stopped_to_look_around_before",
+      "text": "{0} stopped to look around before moving on."
+    },
+    {
+      "key": "SimHud.is_wandering_around_its_home",
+      "text": "{0} is wandering around its home."
+    },
+    {
+      "key": "FieldJournalData.case_found",
+      "text": "Case found: {0}!"
+    },
+    {
+      "key": "FieldJournalData.reached_the_most_so_far",
+      "text": "{0} reached {1:0}, the most so far."
+    },
+    {
+      "key": "FieldJournalData.fell_to_the_fewest_so",
+      "text": "{0} fell to {1:0}, the fewest so far."
+    },
+    {
+      "key": "FieldJournalData.the_last_is_gone",
+      "text": "The last {0} is gone."
+    },
+    {
+      "key": "FieldJournalData.the_is_running_out",
+      "text": "The {0} is running out."
+    },
+    {
+      "key": "FieldJournalData.the_grew_back",
+      "text": "The {0} grew back."
+    },
+    {
+      "key": "FieldJournalScreen.of_cases_discovered",
+      "text": "{0} of {1} cases discovered. {2}"
+    },
+    {
+      "key": "FieldJournalScreen.what_happened",
+      "text": "<b>What happened?</b>\n{0}"
+    },
+    {
+      "key": "FieldJournalScreen.this_run_so_far",
+      "text": "This {0} run so far."
+    },
+    {
+      "key": "FieldJournalScreen.your_last_run_up_to",
+      "text": "Your last {0} run, up to {1}."
+    },
+    {
+      "key": "FieldJournalScreen.no_change",
+      "text": "no change {0}"
+    },
+    {
+      "key": "FieldJournalScreen.star_last_days_stars_both",
+      "text": "1 star: last {0} days  ·  2 stars: both animals still alive at the end  ·  3 stars: last all {1} days"
+    },
+    {
+      "key": "FieldJournalScreen.your_last_runs_tap_one",
+      "text": "Your last {0} runs. Tap one to see how it went."
+    },
+    {
+      "key": "FieldJournalScreen.lasted_days",
+      "text": "{0} · lasted {1} days"
+    },
+    {
+      "key": "FieldJournalScreen.run_before_days_this_run",
+      "text": "Run before: {0} days. This run: {1} days."
+    },
+    {
+      "key": "FieldJournalScreen.you_lasted_days_longer",
+      "text": "{0}\nYou lasted {1} days longer!"
+    },
+    {
+      "key": "FieldJournalScreen.so_close_can_you_beat",
+      "text": "{0}\nSo close! Can you beat {1} days?"
+    },
+    {
+      "key": "FieldJournalScreen.same_as_last_time_try",
+      "text": "{0}\nSame as last time. Try something different!"
+    },
+    {
+      "key": "AnimalBrain.a_baby_was_born",
+      "text": "A baby {0} was born!"
+    },
+    {
+      "key": "AnimalBrain.the_caught_a_hunting_is",
+      "text": "The {0} caught a {1}. Hunting is how it feeds its family."
+    },
+    {
+      "key": "AnimalBrain.two_are_starting_a_family",
+      "text": "Two {0} are starting a family! ♥"
+    },
+    {
+      "key": "AnimalBrain.hunger_thirst",
+      "text": "{0}\nHunger {1:0}  Thirst {2:0}\n"
+    },
+    {
+      "key": "GuidedFire.recap",
+      "text": "\nFires put out: {0}   Grass burned: {1} {2}"
+    },
+    {
+      "key": "GuidedPlant.recap",
+      "text": "\nGrass you planted: {0} {1}"
+    },
+    {
+      "key": "Word.patch",
+      "text": "patch"
+    },
+    {
+      "key": "Word.patches",
+      "text": "patches"
+    },
+    {
+      "key": "FieldJournalData.look_at_the_line",
+      "text": " Look at the {0} line: what changed just before?"
+    },
+    {
+      "key": "FieldJournalScreen.all_cases_solved",
+      "text": "All {0} cases solved. Great detective work!"
+    },
+    {
+      "key": "FieldJournalScreen.cases_to_discover",
+      "text": "{0} cases to discover. Read a clue, then watch what happens to the animals."
+    },
+    {
+      "key": "SimHud.expecting_one",
+      "text": "\nShe is expecting a baby tomorrow."
+    },
+    {
+      "key": "SimHud.expecting",
+      "text": "\nShe is expecting a baby in {0} days."
+    },
+    {
+      "key": "SimHud.born_today",
+      "text": "\nBorn today!"
+    },
+    {
+      "key": "SimHud.born_one",
+      "text": "\nBorn on Day {0} (1 day old)."
+    },
+    {
+      "key": "SimHud.born_on_day",
+      "text": "\nBorn on Day {0} ({1} days old)."
+    },
+    {
+      "key": "GuidedEventData.let_nature_take_its_course",
+      "text": "Let nature take its course"
+    },
+    {
+      "key": "GuidedEventData.you_let_nature_take_its",
+      "text": "You let nature take its course. Let's watch what happens!"
+    },
+    {
+      "key": "GuidedStatsCard.gets_thirsty_faster_days_left",
+      "text": "Gets thirsty faster: 3 days left"
+    },
+    {
+      "key": "LoadingOverlay.building_the_himalayas",
+      "text": "Building the Himalayas"
+    },
+    {
+      "key": "LoadingOverlay.growing_grass",
+      "text": "Growing grass"
+    },
+    {
+      "key": "LoadingOverlay.filling_the_rivers",
+      "text": "Filling the rivers"
+    },
+    {
+      "key": "LoadingOverlay.waking_up_the_animals",
+      "text": "Waking up the animals"
+    },
+    {
+      "key": "SimHud.very_thirsty",
+      "text": "Very thirsty"
+    },
+    {
+      "key": "SimHud.hungry_or_thirsty",
+      "text": "Hungry or thirsty"
+    },
+    {
+      "key": "SimHud.going_to_eat",
+      "text": "Going to eat"
+    },
+    {
+      "key": "SimHud.going_to_drink",
+      "text": "Going to drink"
+    },
+    {
+      "key": "SimHud.running_away",
+      "text": "Running away!"
+    },
+    {
+      "key": "SimHud.with_a_partner",
+      "text": "With a partner"
+    },
+    {
+      "key": "SimHud.looking_for_a_mate",
+      "text": "Looking for a mate"
+    },
+    {
+      "key": "SimHud.looking_around",
+      "text": "Looking around"
+    },
+    {
+      "key": "SimHud.this_snow_leopard",
+      "text": "This Snow Leopard"
+    },
+    {
+      "key": "SimHud.this_blue_sheep",
+      "text": "This Blue Sheep"
+    },
+    {
+      "key": "ScreenFlow.leave_the_story_size_save",
+      "text": "Leave the story?\n<size=70%>Save & Exit to continue it later.</size>"
+    },
+    {
+      "key": "ScreenFlow.leave_the_simulation_size_your",
+      "text": "Leave the simulation?\n<size=70%>Your ecosystem in this run will be lost.</size>"
+    },
+    {
+      "key": "ScreenFlow.save_exit",
+      "text": "Save & Exit"
+    },
+    {
+      "key": "ScreenFlow.start_over",
+      "text": "Start over"
+    },
+    {
+      "key": "ScreenFlow.sound_settings",
+      "text": "Sound Settings"
+    },
+    {
+      "key": "ScreenFlow.sound_effects",
+      "text": "Sound Effects"
+    },
+    {
+      "key": "ScreenFlow.blue_sheep",
+      "text": "Blue Sheep"
+    },
+    {
+      "key": "ScreenFlow.snow_leopard",
+      "text": "Snow Leopard"
+    },
+    {
+      "key": "CaseDiscoveryToast.new_case_discovered",
+      "text": "NEW CASE DISCOVERED!"
+    },
+    {
+      "key": "CaseDiscoveryToast.open_your_field_journal_to",
+      "text": "Open your Field Journal to find out what happened."
+    },
+    {
+      "key": "ResourceUseMeter.a_bit_hungry",
+      "text": "A bit hungry"
+    },
+    {
+      "key": "ResourceUseMeter.very_thirsty",
+      "text": "Very thirsty!"
+    },
+    {
+      "key": "ResourceUseMeter.a_bit_thirsty",
+      "text": "A bit thirsty"
+    },
+    {
+      "key": "ResourceUseMeter.not_thirsty",
+      "text": "Not thirsty"
+    },
+    {
+      "key": "ResourceUseMeter.grass_eaten",
+      "text": "Grass eaten"
+    },
+    {
+      "key": "ResourceUseMeter.water_drunk",
+      "text": "Water drunk"
+    },
+    {
+      "key": "ResourceUseMeter.famine_level",
+      "text": "Famine level"
+    },
+    {
+      "key": "ResourceUseMeter.famine_most_animals_are_close",
+      "text": "Famine! Most animals are close to starving."
+    },
+    {
+      "key": "ResourceUseMeter.thirst_level",
+      "text": "Thirst level"
+    },
+    {
+      "key": "ResourceUseMeter.the_animals_are_very_thirsty",
+      "text": "The animals are very thirsty!"
+    },
+    {
+      "key": "AnimalInfoUI.did_you_know",
+      "text": "Did you know?\n"
+    },
+    {
+      "key": "AnimalInfoUI.currently_swimming",
+      "text": "Currently: Swimming"
+    },
+    {
+      "key": "AnimalInfoUI.eating_grass",
+      "text": "Eating Grass"
+    },
+    {
+      "key": "AnimalInfoUI.going_to_grass",
+      "text": "Going to Grass"
+    },
+    {
+      "key": "AnimalInfoUI.drinking_water",
+      "text": "Drinking Water"
+    },
+    {
+      "key": "AnimalInfoUI.going_to_water",
+      "text": "Going to Water"
+    },
+    {
+      "key": "AnimalThought.i_m_hungry_hunting_a",
+      "text": "I'm hungry, hunting a "
+    },
+    {
+      "key": "SeasonWeather.spring_is_here_rain_helps",
+      "text": "Spring is here! Rain helps the grass grow fast."
+    },
+    {
+      "key": "SeasonWeather.summer_watch_out_for_dry",
+      "text": "Summer! Watch out for dry days with no rain."
+    },
+    {
+      "key": "SeasonWeather.autumn_the_grass_is_growing",
+      "text": "Autumn. The grass is growing slower now."
+    },
+    {
+      "key": "SeasonWeather.winter_snow_covers_the_grass",
+      "text": "Winter! Snow covers the grass. Can the herds find enough food?"
+    },
+    {
+      "key": "SeasonWeather.it_s_raining_grass_and",
+      "text": "It's raining! Grass and rivers fill up."
+    },
+    {
+      "key": "SeasonWeather.snow_is_falling_food_is",
+      "text": "Snow is falling. Food is harder to find."
+    },
+    {
+      "key": "SeasonWeather.heatwave_the_grass_is_drying",
+      "text": "Heatwave! The grass is drying up, but melting glaciers keep the river flowing."
+    },
+    {
+      "key": "SeasonWeather.dry_and_freezing_little_ice",
+      "text": "Dry and freezing! Little ice melts, so the river is running low."
+    }
+  ]
+}

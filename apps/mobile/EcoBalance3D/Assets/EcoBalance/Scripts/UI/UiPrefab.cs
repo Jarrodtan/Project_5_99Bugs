@@ -43,8 +43,13 @@ public static class UiPrefab
     {
         var go = PartGo(root, name);
         if (go == null) return null;
-        var b = go.GetComponent<Button>() ?? go.AddComponent<Button>();
+        var b = UiPrefab.GetOrAdd<Button>(go);
         b.onClick.AddListener(action);
         return go;
     }
+
+    /// <summary>The component on <paramref name="go"/>, added if missing. Use this, not GetComponent() ?? AddComponent():
+    /// in the Editor a missing component is a "fake null" that ?? does not see, so nothing gets added.</summary>
+    public static T GetOrAdd<T>(GameObject go) where T : Component
+        => go.TryGetComponent(out T c) ? c : go.AddComponent<T>();
 }

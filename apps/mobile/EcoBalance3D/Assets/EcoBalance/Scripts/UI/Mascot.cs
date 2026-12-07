@@ -18,43 +18,41 @@ public class Mascot : MonoBehaviour
 {
     // ---------- Lines (text from the doc) ----------
 
-    static readonly string[] FreeIntro =
-    {
-        "Welcome to your highlands! Let's see what happens to the animals!",              // FE-M01
-        "Click on a Blue Sheep or Snow Leopard to see what it's doing!",                   // FE-M02
-        "Use the play and speed buttons to watch your ecosystem change!",                  // FE-M03
-        "Keep an eye on the grass and animal populations. What do you think will happen?", // FE-M04
-    };
-    const string FreeHelp = "Need help? Try clicking an animal, checking your Field Journal, or editing the terrain!";   // FE-M05
-    const string HintAny = "Hmm, I wonder what the animals are up to. Let's check on one and see what it's doing.";                                         // FE-M06
-    const string HintJournal = "Don't forget to check your Field Journal! You might discover something new!";              // FE-M07
-    const string HintInspect = "Can you spot a Blue Sheep or a Snow Leopard? Click on one when you spot it!";              // FE-M08
-    const string TerrainIntro = "You can change the highlands too! Try making hills or even add grass!";                   // FE-M09
-    const string SheepBorn = "A new Blue Sheep was born! Our herd has grown! Want to take a closer look?";                 // FE-M10
-    const string LeopardBorn = "A new Snow Leopard was born! Want to take a closer look?";                                 // FE-M11
-    const string Stalking = "Look! A Snow Leopard is stalking a Blue Sheep! Want to see where it is?";                     // FE-M12
-    const string CaughtLine = "A Snow Leopard caught a Blue Sheep! Predators need food to survive too!";                   // FE-M13
-    const string Escaped = "The Blue Sheep escaped! Not every hunt is successful!";                                        // FE-M14
+    static string[] FreeIntro => StoryText.Lines(
+        ("FE-M01", "Welcome to your highlands! Let's see what happens to the animals!"),
+        ("FE-M02", "Click on a Blue Sheep or Snow Leopard to see what it's doing!"),
+        ("FE-M03", "Use the play and speed buttons to watch your ecosystem change!"),
+        ("FE-M04", "Keep an eye on the grass and animal populations. What do you think will happen?"));   // holiday: editable in Resources/Guided/StoryText.json
+    static string FreeHelp => StoryText.Get("FE-M05", "Need help? Try clicking an animal, checking your Field Journal, or editing the terrain!");   // FE-M05
+    static string HintAny => StoryText.Get("FE-M06", "Hmm, I wonder what the animals are up to. Let's check on one and see what it's doing.");   // FE-M06
+    static string HintJournal => StoryText.Get("FE-M07", "Don't forget to check your Field Journal! You might discover something new!");   // FE-M07
+    static string HintInspect => StoryText.Get("FE-M08", "Can you spot a Blue Sheep or a Snow Leopard? Click on one when you spot it!");   // FE-M08
+    static string TerrainIntro => StoryText.Get("FE-M09", "You can change the highlands too! Try making hills or even add grass!");   // FE-M09
+    static string SheepBorn => StoryText.Get("FE-M10", "A new Blue Sheep was born! Our herd has grown! Want to take a closer look?");   // FE-M10
+    static string LeopardBorn => StoryText.Get("FE-M11", "A new Snow Leopard was born! Want to take a closer look?");   // FE-M11
+    static string Stalking => StoryText.Get("FE-M12", "Look! A Snow Leopard is stalking a Blue Sheep! Want to see where it is?");   // FE-M12
+    static string CaughtLine => StoryText.Get("FE-M13", "A Snow Leopard caught a Blue Sheep! Predators need food to survive too!");   // FE-M13
+    static string Escaped => StoryText.Get("FE-M14", "The Blue Sheep escaped! Not every hunt is successful!");   // FE-M14
 
-    static readonly string[] GuidedIntro =
-    {
-        "Here we go! A new adventure awaits! Let's follow our animal friend and see what happens in the highlands.",                // GE-M01
-        "Let's look around. There's so much to see in the highlands. I wonder what we'll discover.",  // GE-M02
-        "Hey, look! Let's click on an animal. We can see how it's feeling and what it's doing.",                           // GE-M03
-    };
-    const string GuidedHelp = "Need a little help? No worries! Click on an animal to see how it's doing, or look around to see what's happening in the highlands.";       // GE-M04
-    public const string EventLine = "Oh, something's happening in the highlands! Let's take a closer look and see what we can do.";         // GE-M05
-    public const string DecisionLine = "You've made your choice. Now, let's see what happens next.";                        // GE-M06
-    const string GuidedHint = "Can you find a Blue Sheep or Snow Leopard? Click on one to learn more!";           // GE-M07
+    static string[] GuidedIntro => StoryText.Lines(
+        ("GE-M01", "Here we go! A new adventure awaits! Let's follow our animal friend and see what happens in the highlands."),
+        ("GE-M02", "Let's look around. There's so much to see in the highlands. I wonder what we'll discover."),
+        ("GE-M03", "Hey, look! Let's click on an animal. We can see how it's feeling and what it's doing."));   // holiday: editable in Resources/Guided/StoryText.json
+    static string GuidedHelp => StoryText.Get("GE-M04", "Need a little help? No worries! Click on an animal to see how it's doing, or look around to see what's happening in the highlands.");   // GE-M04
+    public static string EventLine => StoryText.Get("GE-M05", "Oh, something's happening in the highlands! Let's take a closer look and see what we can do.");   // GE-M05
+    public static string DecisionLine => StoryText.Get("GE-M06", "You've made your choice. Now, let's see what happens next.");   // GE-M06
+    static string GuidedHint => StoryText.Get("GE-M07", "Can you find a Blue Sheep or Snow Leopard? Click on one to learn more!");   // GE-M07
 
-    public const string ModeSelectLine = "Ready to explore the highlands? How would you like to explore today?";
-    public const string ConfigureLine = "Let's build your ecosystem! Choose how many Blue Sheep and Snow Leopards you'd like to start with!";
-    public const string GuidedIntroScreenLine = "Ready for an ecosystem adventure? Let's help the highlands stay in balance!";
+    public static string ModeSelectLine => StoryText.Get("Mascot.ModeSelectLine", "Ready to explore the highlands? How would you like to explore today?");
+    public static string ConfigureLine => StoryText.Get("Mascot.ConfigureLine", "Let's build your ecosystem! Choose how many Blue Sheep and Snow Leopards you'd like to start with!");
+    public static string GuidedIntroScreenLine => StoryText.Get("Mascot.GuidedIntroScreenLine", "Ready for an ecosystem adventure? Let's help the highlands stay in balance!");
 
     // [AI-GENERATED] Claude Code (Claude Opus 5.5) - Discovery activity (doc "Interactive Discovery Activities"), offered from Free Help
-    const string FindButton = "Explore!";
-    const string FoundLine = "You found one! Let's see how it's doing!";
-    static string FindLine(bool leopard) => $"Can you find a {(leopard ? "Snow Leopard" : "Blue Sheep")}? Click on one when you spot it!";
+    static string FindButton => StoryText.Get("Mascot.FindButton", "Explore!");
+    static string FoundLine => StoryText.Get("Mascot.FoundLine", "You found one! Let's see how it's doing!");
+    static string FindLine(bool leopard) => leopard
+        ? StoryText.Get("Mascot.FindLeopard", "Can you find a Snow Leopard? Click on one when you spot it!")
+        : StoryText.Get("Mascot.FindSheep", "Can you find a Blue Sheep? Click on one when you spot it!");
 
     const float HintAfterSeconds = 45f;     // no meaningful interaction for this long
     const float HintCooldown = 90f;         // shared by all hints

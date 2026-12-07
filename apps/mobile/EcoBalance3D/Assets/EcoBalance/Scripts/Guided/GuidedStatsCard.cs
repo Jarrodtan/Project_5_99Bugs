@@ -20,7 +20,7 @@ using UnityEngine.UI;
 /// </summary>
 public class GuidedStatsCard : MonoBehaviour
 {
-    const float Low = 30f;   // a value under this turns orange
+    static float Low => GameTuning.Current.statsLowWarning;   // holiday: tune in Resources/Config/GameTuning
     public const string PrefabPath = "UI/GuidedStatsCard";   // under Resources
     static readonly Color Ink = new Color(0.22f, 0.16f, 0.1f);
     static readonly Color Warn = new Color(0.85f, 0.42f, 0.08f);
@@ -43,6 +43,8 @@ public class GuidedStatsCard : MonoBehaviour
     Image icon;
     readonly Bar[] bars = new Bar[3];
     bool open;
+    float closeAt;   // holiday: closes by itself like the weather and mission tabs, to keep the sim clear
+    static float OpenSeconds => UiStyle.Current.tabOpenSeconds;
     float nextRefresh;
 
     class Bar { public RectTransform fill; public Image fillImg; public TextMeshProUGUI value; public Color col, ink; }
@@ -72,6 +74,7 @@ public class GuidedStatsCard : MonoBehaviour
         // Steps aside while the Animal Information card (or a prediction question) is open, like Edit Terrain does.
         bool show = wanted && main != null && main.Brain != null && !SimHud.RightPanelOpen;
         if (canvas.enabled != show) canvas.enabled = show;
+        if (open && Time.unscaledTime > closeAt) Toggle();
         if (!show || Time.unscaledTime < nextRefresh) return;
         nextRefresh = Time.unscaledTime + 0.25f;
         Refresh(main);
@@ -182,6 +185,7 @@ public class GuidedStatsCard : MonoBehaviour
     void Toggle()
     {
         open = !open;
+        closeAt = Time.unscaledTime + OpenSeconds;
         if (details != null) details.SetActive(open);
         if (pillStats != null) pillStats.SetActive(!open);   // the bars show the numbers when open
         if (toggleTxt != null) toggleTxt.text = open ? "-" : "+";
@@ -227,7 +231,7 @@ public class GuidedStatsCard : MonoBehaviour
                                 value = Get<TextMeshProUGUI>(n + "Value"), col = fillImg != null ? fillImg.color : Color.green };
             bars[i].ink = bars[i].value != null ? bars[i].value.color : Ink;
         }
-        var btn = root.GetComponent<Button>() ?? root.gameObject.AddComponent<Button>();
+        var btn = UiPrefab.GetOrAdd<Button>(root.gameObject);
         btn.onClick.AddListener(Toggle);
         if (details != null) details.SetActive(false);
     }
@@ -288,7 +292,7 @@ public class GuidedStatsCard : MonoBehaviour
         MakeBar(details.transform, font, 1, WaterCol);
         MakeBar(details.transform, font, 2, HealthCol);
         var fx = Text("Effects", details.transform, font, 22f, FontStyles.Normal);
-        fx.text = "Gets thirsty faster: 3 days left";
+        fx.text = StoryText.Get("GuidedStatsCard.gets_thirsty_faster_days_left", "Gets thirsty faster: 3 days left");
         fx.textWrappingMode = TextWrappingModes.Normal;
         fx.gameObject.AddComponent<LayoutElement>().preferredWidth = 380f;   // long effect lines wrap, never run past the box
         return root;

@@ -139,7 +139,7 @@ public sealed class ObservationNote
 public static class ObservationNotes
 {
     /// <summary>How many notes the journal lists (the most recent ones).</summary>
-    public const int MaxShown = 5;
+    public static int MaxShown => GameTuning.Current.journalMaxNotes;   // holiday: tune in Resources/Config/GameTuning
     /// <summary>"Shortly before": about two HUD days (one tick is 2 s, one day 120 s).</summary>
     public const int RelatedWithinTicks = 120;
     public static readonly Color CaseColor = new(0.85f, 0.51f, 0.17f);
@@ -191,7 +191,7 @@ public static class ObservationNotes
         {
             string text = Describe(c);
             string compare = RelatedLine(c, changes, series);
-            if (compare != null) text += $" Look at the {compare} line: what changed just before?";
+            if (compare != null) text += StoryText.Format("FieldJournalData.look_at_the_line", " Look at the {0} line: what changed just before?", compare);
             notes.Add((new ObservationNote { Index = c.Index, Tick = c.Tick, Text = text, Color = c.Series.Color }, notes.Count));
         }
 
@@ -201,7 +201,7 @@ public static class ObservationNotes
                 if (tick < history[0].Tick) continue;   // older than the history still kept
                 int i = 0;
                 while (i < n - 1 && history[i].Tick < tick) i++;
-                notes.Add((new ObservationNote { Index = i, Tick = history[i].Tick, Text = $"Case found: {title}!", Color = CaseColor }, notes.Count));
+                notes.Add((new ObservationNote { Index = i, Tick = history[i].Tick, Text = StoryText.Format("FieldJournalData.case_found", "Case found: {0}!", title), Color = CaseColor }, notes.Count));
             }
 
         return notes.OrderBy(x => x.note.Index).ThenBy(x => x.order).Select(x => x.note).ToList();
@@ -256,11 +256,11 @@ public static class ObservationNotes
     static string Describe(Change c) => c.Kind switch
     {
         Kind.Alert => c.Series.AlertText,
-        Kind.Rise => $"{c.Series.Label} reached {c.Value:0}, the most so far.",
-        Kind.Fall => $"{c.Series.Label} fell to {c.Value:0}, the fewest so far.",
-        Kind.Gone => $"The last {c.Series.Label} is gone.",
-        Kind.Low => $"The {c.Series.Label} is running out.",
-        _ => $"The {c.Series.Label} grew back.",
+        Kind.Rise => StoryText.Format("FieldJournalData.reached_the_most_so_far", "{0} reached {1:0}, the most so far.", c.Series.Label, c.Value),
+        Kind.Fall => StoryText.Format("FieldJournalData.fell_to_the_fewest_so", "{0} fell to {1:0}, the fewest so far.", c.Series.Label, c.Value),
+        Kind.Gone => StoryText.Format("FieldJournalData.the_last_is_gone", "The last {0} is gone.", c.Series.Label),
+        Kind.Low => StoryText.Format("FieldJournalData.the_is_running_out", "The {0} is running out.", c.Series.Label),
+        _ => StoryText.Format("FieldJournalData.the_grew_back", "The {0} grew back.", c.Series.Label),
     };
 
     // A change shortly before on the same food chain: the food going the same way (less food, fewer

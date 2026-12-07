@@ -31,6 +31,7 @@ public static class UiPrefabMaker
         made += Make(DramaDirector.BannerPrefab, DramaDirector.BuildBanner, null);
         made += Make(DramaDirector.StatusPrefab, DramaDirector.BuildStatusPill, null);
         made += Make(CaseDiscoveryToast.PrefabPath, CaseDiscoveryToast.BuildDefault, null);
+        made += Make(HudIconTab.PrefabPath, HudIconTab.Build, null);   // holiday: round weather / mission button
 
         // Look settings for UI made while the game runs (name tags, weather line, terrain panel).
         string stylePath = "Assets/EcoBalance/Resources/" + UiStyle.Path + ".asset";
