@@ -580,6 +580,50 @@
       "completion": "The herd count tells us how many potential prey remain. It can help explain Mother's feeding opportunities, while each hunt still depends on what happens in the highlands."
     },
     {
+      "id": "SL06",
+      "story": "SnowLeopard",
+      "slot": "flexible",
+      "fromDay": 43,
+      "toDay": 45,
+      "title": "The Cost of Hunting",
+      "text": "A catch can feed Snowy's family. It also removes a Blue Sheep from the herd. How can one catch support the family?",
+      "choices": [
+        {
+          "label": "Feed the Cubs First",
+          "feedback": "The cubs get first access if Mother makes a catch.",
+          "effects": [
+            {
+              "kind": "LeopardHunger",
+              "days": 3,
+              "value": 0.85,
+              "target": "cubs"
+            }
+          ]
+        },
+        {
+          "label": "Feed Mother First",
+          "feedback": "Mother gets first access if she makes a catch.",
+          "effects": [
+            {
+              "kind": "LeopardHunger",
+              "days": 3,
+              "value": 0.85,
+              "target": "mother"
+            }
+          ]
+        },
+        {
+          "label": "Keep the Usual Order",
+          "feedback": "The family will share the next catch through its usual routine.",
+          "effects": []
+        }
+      ],
+      "addNatureChoice": false,
+      "trigger": "sheepAbove",
+      "triggerValue": 0,
+      "completion": "One catch can help several animals, depending on how the meal is shared. The herd loses a sheep either way."
+    },
+    {
       "id": "SL06-F",
       "story": "SnowLeopard",
       "slot": "scheduled",
@@ -607,7 +651,8 @@
           "feedback": "Dependent cubs receive food through their mother."
         }
       ],
-      "completion": "Changes in one part of the chain can affect the animals further along it."
+      "completion": "Changes in one part of the chain can affect the animals further along it.",
+      "fallbackFor": "SL06"
     },
     {
       "id": "SL07",
@@ -784,6 +829,36 @@
         }
       ],
       "addNatureChoice": false
+    },
+    {
+      "id": "SL10",
+      "story": "SnowLeopard",
+      "slot": "scheduled",
+      "fromDay": 76,
+      "toDay": 78,
+      "title": "Spring in the Highlands",
+      "text": "Spring has arrived in the highlands. Snowy's family still needs enough food to survive, while the Blue Sheep population may need time to recover after Winter. Should you help Snowy's family find their next meal or allow the animals to recover naturally?",
+      "choices": [
+        {
+          "label": "Improve Hunting Success",
+          "feedback": "Mother may have a better chance of catching prey. Let's see whether she can find enough food for her family.",
+          "effects": [
+            {
+              "kind": "HuntSuccess",
+              "days": 5,
+              "value": 0.1,
+              "target": "mother"
+            }
+          ]
+        },
+        {
+          "label": "Let Nature Recover",
+          "feedback": "The animals will continue their natural routines. Let's see how Snowy's family and the herd recover.",
+          "effects": []
+        }
+      ],
+      "addNatureChoice": false,
+      "completion": "Spring brings new opportunities for the animals of the highlands, but Snowy's family still needs enough food to survive. The recovery of both Snow Leopards and Blue Sheep depends on what happens next."
     },
     {
       "id": "SL11",
