@@ -25,6 +25,7 @@ public partial class GuidedChallenge
         public string label, feedback;
         public bool done;
         public Func<Vector2, Camera, Vector3?> tryTap;   // returns where the valid target is, or null
+        public Func<bool> poll;   // holiday: a goal done by looking at the UI (the Ecosystem Overview), checked every frame
     }
 
     GuidedEvent mission;
@@ -66,18 +67,18 @@ public partial class GuidedChallenge
                 id = "BS02", title = StoryText.Get("GuidedMissions.a_season_of_plenty", "A Season of Plenty"), mission = StartBS02,
                 text = StoryText.Get("GuidedMissions.summer_brings_plenty_of_fresh", "Summer brings plenty of fresh grass to the highlands. As the sheep eat, the grass slowly grows back. ") +
                        StoryText.Get("GuidedMissions.should_we_help_more_grass", "Should we help more grass grow, or let nature take care of itself?"),
-                eligible = () => BlueSheepStory && Day >= 3 && resolved.Contains("BS01"), chapter = 1 },
+                eligible = () => BlueSheepStory && Day >= 9 && resolved.Contains("BS01"), chapter = 1 },   // PDF: Days 9-12
             new GuidedEvent {
                 id = "BS03-F", title = StoryText.Get("GuidedMissions.a_predator_s_home", "A Predator's Home"), mission = StartBS03F,
                 text = StoryText.Get("GuidedMissions.snow_leopards_share_the_highlands", "Snow Leopards share the highlands with Miloy's herd. They can be dangerous to Blue Sheep, ") +
                        StoryText.Get("GuidedMissions.but_they_also_play_an", "but they also play an important role in the ecosystem."),
-                eligible = () => BlueSheepStory && Day >= 4 && resolved.Contains("BS02"), chapter = 1 },   // doc: Day 22 of 24, late Summer (was Day 6 = Autumn)
+                eligible = () => BlueSheepStory && Day >= 22 && resolved.Contains("BS02") && !resolved.Contains("BS03"), chapter = 1 },   // PDF: fallback on Day 22 when BS03 (Events.json) never came   // doc: Day 22 of 24, late Summer (was Day 6 = Autumn)
             // Snow Leopard library (Snowy's story).
             new GuidedEvent {
                 id = "SL01", title = StoryText.Get("GuidedMissions.snowy_s_first_summer", "Snowy's First Summer"), mission = StartSL01,
                 text = StoryText.Get("GuidedMissions.summer_has_arrived_in_the_2", "Summer has arrived in the highlands! Snowy is a young Snow Leopard living with her mother and sibling. ") +
                        StoryText.Get("GuidedMissions.while_the_cubs_grow_and", "While the cubs grow and explore, their mother searches for Blue Sheep to keep the family fed. Let's discover Snowy's family and the animals they depend on."),
-                eligible = () => !BlueSheepStory && Day >= 2, chapter = 1 },
+                eligible = () => !BlueSheepStory && Day >= 4, chapter = 1 },   // PDF: Days 4-6
         };
         events.InsertRange(0, list);   // before the older GE events, so a mission wins when both are due
     }
@@ -155,7 +156,7 @@ public partial class GuidedChallenge
         var m = FamilyManager.Get(role);
         return new Objective {
             label = label,
-            feedback = m != null ? feedback : "This family member is no longer with Snowy, but the family keeps going.",
+            feedback = m != null ? feedback : StoryText.Get("GuidedMissions.this_family_member_is_no", "This family member is no longer with Snowy, but the family keeps going."),
             done = m == null,
             tryTap = (tap, cam) => m != null && m.IsAlive && m.Brain != null && Near(cam, tap, m.Brain.transform.position) ? m.Brain.transform.position : (Vector3?)null };
     }
@@ -224,7 +225,7 @@ public partial class GuidedChallenge
         eventCardGo.SetActive(false);
         missionTracker.SetActive(false);
         CompleteMission(missionPlanted > 0
-            ? $"You planted {missionPlanted} patch{(missionPlanted == 1 ? "" : "es")} of grass, and now nature can do the rest. Let's watch how the grass grows!"
+            ? (missionPlanted == 1 ? StoryText.Get("GuidedMissions.planted_one", "You planted 1 patch of grass, and now nature can do the rest. Let's watch how the grass grows!") : StoryText.Format("GuidedMissions.planted_many", "You planted {0} patches of grass, and now nature can do the rest. Let's watch how the grass grows!", missionPlanted))
             : StoryText.Get("GuidedMissions.summer_already_provides_plenty_of", "Summer already provides plenty of grass. Let's watch how nature takes care of itself!"));
     }
 
@@ -237,7 +238,8 @@ public partial class GuidedChallenge
     }
 
     bool missionDecision;
-    const string GrowLabel = "Grow More Grass", NatureLabel = "Let Nature Grow";
+    static string GrowLabel => StoryText.Get("GuidedMissions.grow_more_grass", "Grow More Grass");
+    static string NatureLabel => StoryText.Get("GuidedMissions.let_nature_grow", "Let Nature Grow");
 
     /// <summary>The mission as a card for Shumin's layout: the story text plus the challenge, and its options
     /// (a decision mission: grow grass or let nature grow; a find-and-tap mission: one "Let's explore!" with the goals).</summary>
@@ -269,8 +271,11 @@ public partial class GuidedChallenge
             foreach (var e in events)
                 if (e.mission != null && e.id.StartsWith(lib) && !resolved.Contains(e.id)) { Show(e); break; }
         }
+        if (mission == null && pendingPlant != null && !showing && !missionCardOpen) StartPendingPlanting();
         if (mission == null) return false;
-        if (!missionTracker.activeSelf) return true;   // a card is up: its buttons drive the flow
+        if (!missionTracker.activeSelf) return true;
+        foreach (var o in objectives)
+            if (!o.done && o.poll != null && o.poll()) { o.done = true; lastFound = o.feedback; RefreshTracker(); }   // a card is up: its buttons drive the flow
 
         bool allFound = !missionPlanting && AllObjectivesDone();
         if (allFound)
@@ -337,7 +342,7 @@ public partial class GuidedChallenge
 
     void CompleteMission(string text)
     {
-        doneTitle.text = mission != null ? $"{mission.title}: complete!" : "Mission complete!";
+        doneTitle.text = mission != null ? StoryText.Format("GuidedMissions.title_complete", "{0}: complete!", mission.title) : StoryText.Get("GuidedMissions.mission_complete", "Mission complete!");
         string found = "";
         foreach (var o in objectives) if (o.done) found += $"\n- {o.feedback}";
         doneText.text = text + (found.Length > 0 ? $"\n<size=80%>{found}</size>" : "");
@@ -502,8 +507,8 @@ public partial class GuidedChallenge
         var go = Box(root, "MissionTracker", new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(860f, 330f), new Color(0.97f, 0.97f, 0.95f, 0.95f), new Vector2(0.5f, 1f));
         Label(go.transform, "", 38f, ink, 30f, 18f, 260f, TextAlignmentOptions.Top).name = "TrackerTitle";
         Label(go.transform, "", 28f, body, 40f, 80f, 110f, TextAlignmentOptions.TopLeft).name = "TrackerList";
-        ButtonGo(go.transform, "Back to choices", new Vector2(-200f, 14f), grey, null, 340f, 80f).name = "BackButton";
-        ButtonGo(go.transform, "Skip", new Vector2(220f, 14f), grey, null, 220f, 80f).name = "SkipButton";
+        ButtonGo(go.transform, StoryText.Get("GuidedMissions.back_to_choices", "Back to choices"), new Vector2(-200f, 14f), grey, null, 340f, 80f).name = "BackButton";
+        ButtonGo(go.transform, StoryText.Get("GuidedMissions.skip", "Skip"), new Vector2(220f, 14f), grey, null, 220f, 80f).name = "SkipButton";
         ScreenFlow.StyleLikeShumin(go, null);
         return go;
     }
@@ -518,7 +523,7 @@ public partial class GuidedChallenge
         var doneCard = Box(go.transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100f, 700f), new Color(0.97f, 0.97f, 0.95f, 1f));
         Label(doneCard.transform, "", 54f, ink, 60f, 40f, 580f, TextAlignmentOptions.Top).name = "DoneTitle";
         Label(doneCard.transform, "", 34f, body, 70f, 150f, 180f, TextAlignmentOptions.Top).name = "DoneText";
-        ButtonGo(doneCard.transform, "Continue", new Vector2(0f, 50f), green, null).name = "ContinueButton";
+        ButtonGo(doneCard.transform, StoryText.Get("GuidedMissions.continue", "Continue"), new Vector2(0f, 50f), green, null).name = "ContinueButton";
         ScreenFlow.StyleLikeShumin(doneCard, null);
         return go;
     }

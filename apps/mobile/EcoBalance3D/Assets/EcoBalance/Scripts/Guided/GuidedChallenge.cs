@@ -367,7 +367,7 @@ public partial class GuidedChallenge : MonoBehaviour
         foreach (int i in GuidedEndings.GalleryOrder)
         {
             var e = GuidedEndings.All[i];
-            sb.Append(GuidedEndings.IsUnlocked(i) ? $"<b>{e.title}</b>\n<size=80%>{e.card}</size>\n\n" : "<b>???</b>\n<size=80%>Not discovered yet. Try different choices!</size>\n\n");
+            sb.Append(GuidedEndings.IsUnlocked(i) ? $"<b>{e.title}</b>\n<size=80%>{e.card}</size>\n\n" : StoryText.Get("GuidedChallenge.ending_locked", "<b>???</b>\n<size=80%>Not discovered yet. Try different choices!</size>\n\n"));
         }
         galleryText.text = GuidedEndings.Progress() + "\n\n" + sb;
         gallery.SetActive(true);
@@ -628,7 +628,7 @@ public partial class GuidedChallenge : MonoBehaviour
                 btn.pivot = new Vector2(1f, 1f);
                 btn.rotation = Quaternion.identity;
                 btn.anchoredPosition = new Vector2(flipped ? 10f : -10f, -8f);
-                foreach (var t in btn.GetComponentsInChildren<TMP_Text>(true)) t.text = "Got It";
+                foreach (var t in btn.GetComponentsInChildren<TMP_Text>(true)) t.text = StoryText.Get("GuidedChallenge.got_it", "Got It");
                 btn.gameObject.SetActive(true);
             }
         }
@@ -768,7 +768,7 @@ public partial class GuidedChallenge : MonoBehaviour
         var optionHeading = Find(eventCard, "OptionTxt");
         if (optionHeading != null) optionHeading.gameObject.SetActive(!noChoice);
         var confirmLabel = confirm != null ? confirm.GetComponentInChildren<TMP_Text>(true) : null;
-        if (confirmLabel != null) confirmLabel.text = noChoice ? "Let's explore!" : "Confirm Choice";
+        if (confirmLabel != null) confirmLabel.text = noChoice ? StoryText.Get("GuidedChallenge.lets_explore", "Let's explore!") : StoryText.Get("GuidedChallenge.confirm_choice", "Confirm Choice");
         if (noChoice && confirmButton != null) confirmButton.interactable = true;
         for (int i = 0; i < 3; i++)
         {
@@ -809,9 +809,9 @@ public partial class GuidedChallenge : MonoBehaviour
             SetText(feedbackCard, "FeedbackTitleTxt", chosen.label);
             // 28 Nov: the effect was in the middle AND in the box, and the box heading still said "Option Name"
             // (Shumin's placeholder): the middle asks the player to watch, the box holds the effect.
-            const string WatchLine = "Watch the animals and the grass over the next few days. What changes?";
+            string WatchLine = StoryText.Get("GuidedChallenge.watch_line", "Watch the animals and the grass over the next few days. What changes?");
             SetText(feedbackCard, "FeedbackDescriptionTxt", WatchLine);
-            SetText(feedbackCard, "EffectDurationTxt", "Today's effect");
+            SetText(feedbackCard, "EffectDurationTxt", StoryText.Get("GuidedChallenge.todays_effect", "Today's effect"));
             SetText(feedbackCard, "EffectDescriptionTxt (1)", chosen.feedback);
             SetText(feedbackCard, "ObservationDescriptionTxt (1)", WatchLine);
             feedbackCard.gameObject.SetActive(true);
@@ -841,7 +841,7 @@ public partial class GuidedChallenge : MonoBehaviour
 
     void UpdatePill()
     {
-        if (pill != null) pill.text = $"Guided challenge · Day {Day}";   // 28 Nov (Shumin): no "/ 20", the story isn't a fixed day count
+        if (pill != null) pill.text = StoryText.Format("GuidedChallenge.day_pill", "Guided challenge · Day {0}", Day);   // 28 Nov (Shumin): no "/ 20", the story isn't a fixed day count
         if (FindShuminUI())   // Shumin's DayPanel: "Day 12 / 20 | Summer" in the mock-up
         {
             // One line across the whole panel: the season box alone was too narrow to read on a tablet.

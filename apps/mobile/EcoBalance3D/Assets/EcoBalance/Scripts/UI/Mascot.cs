@@ -284,10 +284,10 @@ public class Mascot : MonoBehaviour
         if (hideAt > 0f && voice != null && voice.isPlaying)
             hideAt = Mathf.Max(hideAt, Time.unscaledTime + voice.clip.length + 0.5f);
         bool last = index == sequence.Length - 1;
-        if (eventNotice) { SetLabel(nextLabel, "Look"); skipBtn?.SetActive(false); }
-        else if (watchTarget != null) { SetLabel(nextLabel, "Watch"); SetLabel(skipLabel, "Dismiss"); skipBtn?.SetActive(true); }
-        else if (altLabel != null && last) { SetLabel(nextLabel, "Got It"); SetLabel(skipLabel, altLabel); skipBtn?.SetActive(true); }
-        else { SetLabel(nextLabel, last ? "Got It" : "Next"); SetLabel(skipLabel, "Skip"); skipBtn?.SetActive(intro && !last); }
+        if (eventNotice) { SetLabel(nextLabel, StoryText.Get("Mascot.look", "Look")); skipBtn?.SetActive(false); }
+        else if (watchTarget != null) { SetLabel(nextLabel, StoryText.Get("Mascot.watch", "Watch")); SetLabel(skipLabel, StoryText.Get("Mascot.dismiss", "Dismiss")); skipBtn?.SetActive(true); }
+        else if (altLabel != null && last) { SetLabel(nextLabel, StoryText.Get("Mascot.got_it", "Got It")); SetLabel(skipLabel, altLabel); skipBtn?.SetActive(true); }
+        else { SetLabel(nextLabel, last ? StoryText.Get("Mascot.got_it", "Got It") : StoryText.Get("Mascot.next", "Next")); SetLabel(skipLabel, StoryText.Get("Mascot.skip", "Skip")); skipBtn?.SetActive(intro && !last); }
         nextBtn?.SetActive(true);
     }
 
@@ -452,7 +452,7 @@ public class Mascot : MonoBehaviour
         if (!sheep && !leopards) { Dismiss(); return; }
         bool leopard = sheep && leopards ? Random.value < 0.5f : leopards;
         findLeopard = leopard;
-        Say(new[] { FindLine(leopard) }, false, null, -1f, "Skip", () => { findLeopard = null; Dismiss(); });
+        Say(new[] { FindLine(leopard) }, false, null, -1f, StoryText.Get("Mascot.skip", "Skip"), () => { findLeopard = null; Dismiss(); });
     }
 
     /// <summary>[AI-GENERATED] Claude Code (Claude Opus 5.5): season and weather news, said by the mascot instead of the
@@ -533,8 +533,8 @@ public class Mascot : MonoBehaviour
             rt.anchoredPosition -= new Vector2(rt.rect.width + 16f, 0f);
         }
         help.gameObject.SetActive(true);
-        foreach (var t in help.GetComponentsInChildren<TMP_Text>(true)) t.text = "Help";
-        if (help.GetComponentInChildren<TMP_Text>(true) == null && help.TryGetComponent(out Button hb)) ButtonCaption.Ensure(hb, "Help", 20f);
+        foreach (var t in help.GetComponentsInChildren<TMP_Text>(true)) t.text = StoryText.Get("Mascot.help", "Help");
+        if (help.GetComponentInChildren<TMP_Text>(true) == null && help.TryGetComponent(out Button hb)) ButtonCaption.Ensure(hb, StoryText.Get("Mascot.help", "Help"), 20f);
         Wire(help.gameObject, () =>
         {
             if (ModalOpen()) return;

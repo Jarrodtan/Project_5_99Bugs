@@ -191,7 +191,7 @@ public static class GuidedScreens
                 int i = GalleryOrder[slot];
                 bool got = GuidedEndings.IsUnlocked(i);
                 SetText(card, "EndingTitleTxt", got ? GuidedEndings.All[i].title : "???");
-                SetText(card, "CardDescriptionTxt", got ? GuidedEndings.All[i].card : "Not discovered yet. Keep exploring!");
+                SetText(card, "CardDescriptionTxt", got ? GuidedEndings.All[i].card : StoryText.Get("GuidedScreens.not_discovered_yet_keep_exploring", "Not discovered yet. Keep exploring!"));
                 EndingCelebration.Illustrate(card, i, got);
                 FitOneLine(Find(card, "EndingTitleTxt"));   // "Ecosystem Collapse" wrapped onto the description
                 FitBox(Find(card, "CardDescriptionTxt"));    // long lessons were cut off

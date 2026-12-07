@@ -272,8 +272,8 @@ public partial class GuidedChallenge
         var sb = new System.Text.StringBuilder();
         if (chosenLabels.TryGetValue(GuidedAchievements.SafetyDecision, out var choice)) sb.Append(StoryText.Format("GuidedDailyMissions.you_chose", "You chose: <b>{0}</b>\n", choice));
         catchesByDay.TryGetValue(2, out int caught);
-        sb.Append(caught == 0 ? "On Day 2 no Blue Sheep were caught.\n"
-                 : caught == 1 ? "On Day 2 the Snow Leopards caught 1 Blue Sheep.\n"
+        sb.Append(caught == 0 ? StoryText.Get("GuidedDailyMissions.day2_none_caught", "On Day 2 no Blue Sheep were caught.\n")
+                 : caught == 1 ? StoryText.Get("GuidedDailyMissions.day2_one_caught", "On Day 2 the Snow Leopards caught 1 Blue Sheep.\n")
                  : StoryText.Format("GuidedDailyMissions.on_day_the_snow_leopards", "On Day 2 the Snow Leopards caught {0} Blue Sheep.\n", caught));
         if (dayStarts.TryGetValue(2, out var start))
             sb.Append(StoryText.Format("GuidedDailyMissions.blue_sheep_at_the_start", "Blue Sheep: {0} at the start of the day, {1} now.   Snow Leopards: {2}, now {3}.\n", start.sheep, Sheep, start.leopards, Leopards));
@@ -299,8 +299,8 @@ public partial class GuidedChallenge
         bool isNew = GuidedAchievements.Unlock(m.id);
         if (isNew) newBadges.Add(m.badge);
         var body = m.id == GuidedAchievements.Id.SurvivalGuardian ? SafetyOutcome() + "\n\n" : "";
-        body += $"<b>{m.unlockText}</b>\n<size=80%>Learning: {m.objective}" + (isNew ? "" : " · You already have this badge. Great work again!") + "</size>";
-        OpenMissionCard(StoryText.Format("GuidedDailyMissions.mission_complete", "MISSION {0} COMPLETE!", (int)m.id + 1), isNew ? StoryText.Format("GuidedDailyMissions.new_badge", "New badge: {0}!", m.badge) : m.badge, body, m, ("Yay! Continue", CloseMissionCard));
+        body += StoryText.Format("GuidedDailyMissions.unlock_learning", "<b>{0}</b>\n<size=80%>Learning: {1}", m.unlockText, m.objective) + (isNew ? "" : StoryText.Get("GuidedDailyMissions.you_already_have_this_badge", " · You already have this badge. Great work again!")) + "</size>";
+        OpenMissionCard(StoryText.Format("GuidedDailyMissions.mission_complete", "MISSION {0} COMPLETE!", (int)m.id + 1), isNew ? StoryText.Format("GuidedDailyMissions.new_badge", "New badge: {0}!", m.badge) : m.badge, body, m, (StoryText.Get("GuidedDailyMissions.yay_continue", "Yay! Continue"), CloseMissionCard));
         EndingCelebration.Burst(missionPanel.transform, isNew ? 110 : 60);
         // 28 Nov: no voice here: Shumin's VO script has no badge / mission-complete line (the card shows the text).
     }

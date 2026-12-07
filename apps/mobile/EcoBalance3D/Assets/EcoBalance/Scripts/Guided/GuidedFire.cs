@@ -35,7 +35,7 @@ public partial class GuidedChallenge
         if (Keyboard.current != null && Keyboard.current.bKey.wasPressedThisFrame)
         {
             var p = GrassFire.PickStartPatch();
-            if (p != null) Mascot.Alert("Oh no! A fire in the grass! Tap the flames to spray water before it spreads!", GrassFire.Ignite(p).transform);
+            if (p != null) Mascot.Alert(StoryText.Get("GuidedFire.oh_no_a_fire_in", "Oh no! A fire in the grass! Tap the flames to spray water before it spreads!"), GrassFire.Ignite(p).transform);
             return;
         }
         if (fireChapter == CurrentChapter || CurrentChapter == 3) return;   // one per chapter, none in Winter (snow)

@@ -39,6 +39,7 @@ public class UiStyle : ScriptableObject
     [Tooltip("Centre of the round button, from the middle of a 2560x1600 screen (camera buttons sit at x -1173.8).")]
     public Vector2 weatherTabPosition = new Vector2(-1173.8f, 480f);
     public Vector2 missionTabPosition = new Vector2(-1173.8f, 320f);
+    public Vector2 checklistTabPosition = new Vector2(-1173.8f, 320f);   // Free only, so it shares the mission slot
     public Vector2 tabButtonSize = new Vector2(135f, 144f);
     public Vector2 tabIconSize = new Vector2(80f, 80f);
     [Tooltip("Space between the round button and the panel that opens beside it.")]

@@ -18,7 +18,7 @@ public class ResourceRingManager : MonoBehaviour
     const float HeightOffset = 0.08f;   // above the ground under each point
     const int Segments = 40;
     const string HintPrefKey = "EcoBalance.RingHint";
-    const string HintText = "Green rings show grass the animals can eat.";
+    static string HintText => StoryText.Get("ResourceRingManager.hint", "Green rings show grass the animals can eat.");
 
     // Low alpha so the map stays readable; colour is enough to tell water from food.
     static readonly Color WaterColor = new Color(0.3f, 0.55f, 0.9f, 0.4f);

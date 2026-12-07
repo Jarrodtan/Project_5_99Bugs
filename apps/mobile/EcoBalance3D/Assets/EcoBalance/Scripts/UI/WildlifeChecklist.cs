@@ -374,6 +374,8 @@ public class WildlifeChecklist : MonoBehaviour
         panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0f, 1f);
         panel.anchoredPosition = new Vector2(36f, -360f);
         panel.sizeDelta = new Vector2(PanelWidth, HeaderHeight);
+        // Holiday: folds into a round button like the weather one (it overlapped the weather tab in Free).
+        HudIconTab.Create("ChecklistTab", "Checklist", UiStyle.Current.checklistTabPosition, panel);
 
         var header = Panel(panel, "Header", new Color(0f, 0f, 0f, 0f));
         header.anchorMin = new Vector2(0f, 1f);
@@ -462,20 +464,20 @@ public class WildlifeChecklist : MonoBehaviour
     {
         return new[]
         {
-            Item("sheep_eat", "Sheep eats grass", "BlueSheep",
+            Item("sheep_eat", StoryText.Get("WildlifeChecklist.sheep_eats_grass", "Sheep eats grass"), "BlueSheep",
                 a => a.CurrentAction == AnimalBrain.AnimalAction.EatingGrass && a.IsHeadDown),
-            Item("sheep_drink", "Sheep drinks water", "BlueSheep",
+            Item("sheep_drink", StoryText.Get("WildlifeChecklist.sheep_drinks_water", "Sheep drinks water"), "BlueSheep",
                 a => a.CurrentAction == AnimalBrain.AnimalAction.DrinkingWater && a.IsHeadDown),
-            Item("sheep_flee", "Sheep runs away from danger", "BlueSheep",
+            Item("sheep_flee", StoryText.Get("WildlifeChecklist.sheep_runs_away_from_danger", "Sheep runs away from danger"), "BlueSheep",
                 a => a.CurrentAction == AnimalBrain.AnimalAction.Fleeing),
-            Item("leopard_hunt", "Leopard hunts", "SnowLeopard",
+            Item("leopard_hunt", StoryText.Get("WildlifeChecklist.leopard_hunts", "Leopard hunts"), "SnowLeopard",
                 a => a.CurrentAction == AnimalBrain.AnimalAction.Hunting),
-            Item("leopard_drink", "Leopard drinks water", "SnowLeopard",
+            Item("leopard_drink", StoryText.Get("WildlifeChecklist.leopard_drinks_water", "Leopard drinks water"), "SnowLeopard",
                 a => a.CurrentAction == AnimalBrain.AnimalAction.DrinkingWater && a.IsHeadDown),
-            Item("mate", "Two animals mate", null,
+            Item("mate", StoryText.Get("WildlifeChecklist.two_animals_mate", "Two animals mate"), null,
                 a => a.IsMating),
-            Item("hungry", "A hungry animal", null, a => a.curr_hunger < 30f),
-            Item("thirsty", "A thirsty animal", null, a => a.curr_thirst < 30f),
+            Item("hungry", StoryText.Get("WildlifeChecklist.a_hungry_animal", "A hungry animal"), null, a => a.curr_hunger < 30f),
+            Item("thirsty", StoryText.Get("WildlifeChecklist.a_thirsty_animal", "A thirsty animal"), null, a => a.curr_thirst < 30f),
         };
     }
 

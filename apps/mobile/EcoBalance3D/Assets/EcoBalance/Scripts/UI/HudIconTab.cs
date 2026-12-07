@@ -45,7 +45,7 @@ public class HudIconTab : MonoBehaviour
         var icon = UiPrefab.Part<Image>(go, "Icon");
         if (icon != null)
         {
-            var sp = CollapsibleWeather.LoadIcon(iconName);
+            var sp = CollapsibleWeather.LoadIcon(iconName) ?? CollapsibleWeather.LoadIcon("Mission");   // no picture yet: the flag
             if (sp != null) icon.sprite = sp;
             ((RectTransform)icon.transform).sizeDelta = style.tabIconSize;
         }

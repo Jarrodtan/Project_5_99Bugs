@@ -192,7 +192,7 @@ public class DramaDirector : MonoBehaviour
         label.transform.SetParent(buttonGo.transform, false);
         var lrt = label.rectTransform;
         lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one; lrt.offsetMin = lrt.offsetMax = Vector2.zero;
-        label.text = "Watch";
+        label.text = StoryText.Get("DramaDirector.watch", "Watch");
         label.fontSize = 50f;
         label.color = new Color(0.2f, 0.12f, 0.02f, 1f);
         label.alignment = TextAlignmentOptions.Center;

@@ -420,7 +420,7 @@ public class PopulationGraph : MonoBehaviour
         LayOutLegend();
         int n = History?.Count ?? 0;
         emptyText.gameObject.SetActive(n == 0);
-        emptyText.text = History == null ? emptyMessage : "Waiting for the first day...";
+        emptyText.text = History == null ? emptyMessage : StoryText.Get("PopulationGraph.waiting_for_the_first_day", "Waiting for the first day...");
 
         float max = minAxisMax;
         for (int i = 0; i < n; i++)

@@ -257,8 +257,8 @@ public class CameraModeController : MonoBehaviour
         FamilySource = FamilyTransforms;
         if (modeLabels == null) return;
         bool guided = ScreenFlow.GuidedMode;
-        modeLabels[0].text = guided ? (snowy ? "Follow Snowy" : "Follow Miloy") : (snowy ? "Follow leopards" : "Follow sheep");
-        modeLabels[2].text = snowy ? "Watch sheep" : "Watch leopards";
+        modeLabels[0].text = guided ? (snowy ? StoryText.Get("CameraModeController.follow_snowy", "Follow Snowy") : StoryText.Get("CameraModeController.follow_miloy", "Follow Miloy")) : (snowy ? StoryText.Get("CameraModeController.follow_leopards", "Follow leopards") : StoryText.Get("CameraModeController.follow_sheep", "Follow sheep"));
+        modeLabels[2].text = snowy ? StoryText.Get("CameraModeController.watch_sheep", "Watch sheep") : StoryText.Get("CameraModeController.watch_leopards", "Watch leopards");
     }
 
     static IReadOnlyList<Transform> FamilyTransforms()
@@ -562,7 +562,7 @@ public class CameraModeController : MonoBehaviour
 
         modeButtons = new Image[3];
         modeLabels = new TextMeshProUGUI[3];
-        string[] labels = { "Follow family", "Overview", "Other animals" };
+        string[] labels = { StoryText.Get("CameraModeController.follow_family", "Follow family"), StoryText.Get("CameraModeController.overview", "Overview"), StoryText.Get("CameraModeController.other_animals", "Other animals") };
         CameraMode[] modes = { CameraMode.Family, CameraMode.Ecosystem, CameraMode.OtherSpecies };
         for (int i = 0; i < 3; i++)
         {

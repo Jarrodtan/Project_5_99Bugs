@@ -33,11 +33,25 @@ public partial class GuidedChallenge
         public string fallbackFor;
         public List<ChoiceDef> choices = new List<ChoiceDef>();
         public bool addNatureChoice = true;   // adds "Let nature take its course" as the last choice
+        /// <summary>Holiday 10/11: an investigation mission instead of choices. The card shows text + challenge + goals
+        /// ("Let's explore!"); the player finds each goal in the world; completion is shown at the end.</summary>
+        public string challenge, completion;
+        public List<GoalDef> goals = new List<GoalDef>();
+    }
+
+    /// <summary>One thing to find. target: focal, mother, sibling, offspring (a family baby), sheep, leopard,
+    /// otherSheep (not Miloy), youngSheep, grass, water, overview (open the Ecosystem Overview details).
+    /// doing (animals only, optional): EatingGrass, DrinkingWater, Hunting, Fleeing... (AnimalBrain.AnimalAction);
+    /// after GameTuning's mission skip time any animal of that kind counts, as the PDF allows.</summary>
+    [Serializable] class GoalDef
+    {
+        public string target, doing, label, feedback;
     }
 
     [Serializable] class ChoiceDef
     {
         public string label, feedback;
+        public bool plant;   // holiday 10: after the card the player plants grass (the BS02 planting) before the story goes on
         public List<EffectDef> effects = new List<EffectDef>();
     }
 
@@ -80,8 +94,14 @@ public partial class GuidedChallenge
             if (d.story != "any" && d.story != story) continue;
 
             var choices = new List<Choice>();
-            foreach (var c in d.choices) choices.Add(new Choice { label = c.label, feedback = c.feedback, apply = EffectsAction(d.id, c.effects) });
-            if (d.addNatureChoice)
+            foreach (var c in d.choices)
+            {
+                var fx = EffectsAction(d.id, c.effects);
+                string plantTitle = c.plant ? d.title : null;
+                choices.Add(new Choice { label = c.label, feedback = c.feedback, apply = plantTitle == null ? fx : () => { fx(); pendingPlant = plantTitle; } });
+            }
+            bool isMission = d.goals != null && d.goals.Count > 0;
+            if (d.addNatureChoice && !isMission)
                 choices.Add(new Choice { label = StoryText.Get("GuidedEventData.let_nature_take_its_course", "Let nature take its course"), feedback = StoryText.Get("GuidedEventData.you_let_nature_take_its", "You let nature take its course. Let's watch what happens!"), apply = () => { } });
 
             int from = Mathf.Clamp(d.fromDay, 1, ChallengeDays);
@@ -111,7 +131,8 @@ public partial class GuidedChallenge
                 conditionBased = slot == "conditional",   // conditional events go before the others (existing rule)
                 slot = slot == "conditional" ? 1 : slot == "flexible" ? 2 : 0,   // 3c: director priority
                 eligible = () => Day >= from && Day <= to && mainMissed() && trigger(),
-                choices = choices.ToArray() });
+                choices = choices.ToArray(),
+                mission = isMission ? MissionFromData(d) : null });
             added++;
         }
         Debug.Log($"[Guided] {added} event(s) loaded from Events.json for the {story} story.");
@@ -161,10 +182,101 @@ public partial class GuidedChallenge
             case "sheepAbove": return () => Sheep > v;
             case "leopardsBelow": return () => Leopards < v;
             case "leopardsAbove": return () => Leopards > v;
+            // Holiday 10/11 (PDF triggers):
+            case "sheepCaughtAbove": return () => TotalCatches() > v;                  // BS03: sheep caught so far
+            case "sheepBelowStartPct": return () => Sheep <= StartSheep() * v / 100f;     // SL05: herd at or below v% of Day 1
+            case "focalFullnessBelow": return () => FullnessOf(FamilyRole.Main) <= v;     // BS08
+            case "familyFullnessBelow": return () => LowestFamilyFullness() <= v;        // SL02
+            case "youngSheepAbove": return () => CountYoungSheep() > v;                   // BS11, SL11: lambs born
+            case "focalAlive": return () => FamilyManager.MainAnimal != null;
             default:
                 Debug.LogWarning($"[Guided] Events.json {eventId}: unknown trigger '{name}', treated as always true.");
                 return () => true;
         }
+    }
+
+    int TotalCatches() { int n = 0; foreach (var c in catchesByDay.Values) n += c; return n; }
+    int StartSheep() => dayStarts.TryGetValue(1, out var st) && st.sheep > 0 ? st.sheep : Mathf.Max(Sheep, 1);
+    static float FullnessOf(FamilyRole role) { var m = FamilyManager.Get(role); return m != null && m.IsAlive ? m.Brain.curr_hunger : 999f; }
+    static float LowestFamilyFullness() { float low = 999f; foreach (var m in FamilyManager.Members) if (m != null && m.IsAlive) low = Mathf.Min(low, m.Brain.curr_hunger); return low; }
+    static int CountYoungSheep() { int n = 0; foreach (var a in AnimalBrain.All) if (a != null && !a.IsCaught && !a.IsPredatorSpecies && a.IsYoung) n++; return n; }
+
+    // ---------- Holiday 10/11: investigation missions and planting from Events.json ----------
+
+    string pendingPlant;   // a "plant": true choice was picked: start the planting tracker once the card has closed
+
+    Action<GuidedEvent> MissionFromData(EventDef d) => e =>
+    {
+        objectives.Clear();
+        foreach (var g in d.goals) objectives.Add(GoalObjective(g));
+        missionCompletion = d.completion;
+        ShowMissionCard(e, d.challenge ?? "", false);
+    };
+
+    Objective GoalObjective(GoalDef g)
+    {
+        string target = (g.target ?? "").Trim();
+        var o = new Objective { label = g.label, feedback = g.feedback };
+        AnimalBrain.AnimalAction want = default;
+        bool needAction = !string.IsNullOrEmpty(g.doing) && Enum.TryParse(g.doing.Trim(), out want);
+        bool ActionOk(AnimalBrain a) => !needAction || a.CurrentAction == want || Time.unscaledTime - missionStartedAt > MissionSkipAfterSeconds;
+        switch (target)
+        {
+            case "focal": case "mother": case "sibling":
+            {
+                var m = FamilyManager.Get(target == "focal" ? FamilyRole.Main : target == "mother" ? FamilyRole.Mother : FamilyRole.Sibling);
+                if (m == null || !m.IsAlive) { o.done = true; o.feedback = StoryText.Get("GuidedMissions.this_family_member_is_no", "This family member is no longer with Snowy, but the family keeps going."); break; }
+                o.tryTap = (tap, cam) => m.IsAlive && ActionOk(m.Brain) && Near(cam, tap, m.Brain.transform.position) ? m.Brain.transform.position : (Vector3?)null;
+                break;
+            }
+            case "sheep": case "leopard": case "otherSheep": case "youngSheep": case "offspring":
+            {
+                bool pred = target == "leopard";
+                var main = FamilyManager.MainAnimal != null ? FamilyManager.MainAnimal.Brain : null;
+                Func<AnimalBrain, bool> ok = a => a != null && !a.IsCaught && a.gameObject.activeInHierarchy && a.IsPredatorSpecies == pred
+                    && (target != "otherSheep" || a != main) && (target != "youngSheep" || a.IsYoung)
+                    && (target != "offspring" || IsOffspring(a));
+                bool any = false;
+                foreach (var a in AnimalBrain.All) if (ok(a)) { any = true; break; }
+                if (!any) { o.done = true; break; }   // nothing like it alive: skip the goal (PDF: "skip this objective")
+                o.tryTap = (tap, cam) =>
+                {
+                    foreach (var a in AnimalBrain.All) if (ok(a) && ActionOk(a) && Near(cam, tap, a.transform.position)) return a.transform.position;
+                    return null;
+                };
+                break;
+            }
+            case "grass": case "water":
+                o.tryTap = (tap, cam) => NearestPatch(cam, tap, target == "water");
+                break;
+            case "overview":
+                o.poll = () => SimHud.OverviewDetailsOpen;
+                o.tryTap = (tap, cam) => null;
+                break;
+            default:
+                Debug.LogWarning($"[Guided] Events.json goal target '{target}' unknown, goal skipped.");
+                o.done = true;
+                break;
+        }
+        return o;
+    }
+
+    static bool IsOffspring(AnimalBrain a)
+    {
+        foreach (var m in FamilyManager.Members) if (m != null && m.Role == FamilyRole.Offspring && m.Brain == a) return true;
+        return false;
+    }
+
+    void StartPendingPlanting()
+    {
+        mission = new GuidedEvent { id = "PLANT-" + Day, title = pendingPlant };
+        pendingPlant = null;
+        objectives.Clear();
+        missionPlanted = 0;
+        missionCompletion = null;
+        if (speed != null) speed.Play();   // planting happens in the running world, like BS02
+        ChooseGrowGrass();
+        trackerBack.SetActive(false);   // nothing to go back to: the choice is made
     }
 
     static Action EffectsAction(string eventId, List<EffectDef> effects)

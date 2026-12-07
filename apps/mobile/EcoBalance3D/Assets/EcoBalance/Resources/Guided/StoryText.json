@@ -1747,6 +1747,702 @@
     {
       "key": "SeasonWeather.dry_and_freezing_little_ice",
       "text": "Dry and freezing! Little ice melts, so the river is running low."
+    },
+    {
+      "key": "GuidedEffects.day_left",
+      "text": "{0}: 1 day left"
+    },
+    {
+      "key": "GuidedEffects.days_left",
+      "text": "{0}: {1} days left"
+    },
+    {
+      "key": "GuidedEffects.thirsty_faster",
+      "text": "Gets thirsty faster"
+    },
+    {
+      "key": "GuidedEffects.thirsty_slower",
+      "text": "Gets thirsty slower"
+    },
+    {
+      "key": "GuidedEffects.hungry_faster",
+      "text": "Gets hungry faster"
+    },
+    {
+      "key": "GuidedEffects.hungry_slower",
+      "text": "Gets hungry slower"
+    },
+    {
+      "key": "GuidedEffects.spots_further",
+      "text": "Spots others from further"
+    },
+    {
+      "key": "GuidedEffects.spots_close",
+      "text": "Spots others only up close"
+    },
+    {
+      "key": "GuidedEffects.herd_close",
+      "text": "Herd stays close"
+    },
+    {
+      "key": "GuidedEffects.herd_spreads",
+      "text": "Herd spreads out"
+    },
+    {
+      "key": "GuidedEffects.grass_faster",
+      "text": "Grass grows faster"
+    },
+    {
+      "key": "GuidedEffects.grass_slower",
+      "text": "Grass grows slower"
+    },
+    {
+      "key": "GuidedEffects.hunting_easier",
+      "text": "Hunting is easier"
+    },
+    {
+      "key": "GuidedEffects.hunting_harder",
+      "text": "Hunting is harder"
+    },
+    {
+      "key": "CameraModeController.follow_snowy",
+      "text": "Follow Snowy"
+    },
+    {
+      "key": "CameraModeController.follow_miloy",
+      "text": "Follow Miloy"
+    },
+    {
+      "key": "CameraModeController.follow_leopards",
+      "text": "Follow leopards"
+    },
+    {
+      "key": "CameraModeController.follow_sheep",
+      "text": "Follow sheep"
+    },
+    {
+      "key": "CameraModeController.watch_sheep",
+      "text": "Watch sheep"
+    },
+    {
+      "key": "CameraModeController.watch_leopards",
+      "text": "Watch leopards"
+    },
+    {
+      "key": "CameraModeController.follow_family",
+      "text": "Follow family"
+    },
+    {
+      "key": "CameraModeController.overview",
+      "text": "Overview"
+    },
+    {
+      "key": "CameraModeController.other_animals",
+      "text": "Other animals"
+    },
+    {
+      "key": "CreaturesSpawner.baby_born",
+      "text": "A baby {0} is born! Watch it follow its mum."
+    },
+    {
+      "key": "AnimalBrain.stalking",
+      "text": "A {0} is stalking a {1}!"
+    },
+    {
+      "key": "AnimalBrain.got_away",
+      "text": "The {0} got away! The {1} is out of breath."
+    },
+    {
+      "key": "AnimalInfoUI.looking_around",
+      "text": "Looking around"
+    },
+    {
+      "key": "AnimalInfoUI.roaming",
+      "text": "Roaming"
+    },
+    {
+      "key": "AnimalThought.scared",
+      "text": "I'm scared and running away!"
+    },
+    {
+      "key": "AnimalThought.thirsty",
+      "text": "I'm thirsty, heading to water."
+    },
+    {
+      "key": "AnimalThought.drinking",
+      "text": "I'm drinking water now."
+    },
+    {
+      "key": "AnimalThought.hungrygrass",
+      "text": "I'm hungry, looking for grass."
+    },
+    {
+      "key": "AnimalThought.eating",
+      "text": "I'm eating grass."
+    },
+    {
+      "key": "AnimalThought.hungrymeat",
+      "text": "I'm hungry, hunting for meat."
+    },
+    {
+      "key": "AnimalThought.family",
+      "text": "I want to start a family."
+    },
+    {
+      "key": "AnimalThought.roam",
+      "text": "I'm just walking around."
+    },
+    {
+      "key": "DramaDirector.watch",
+      "text": "Watch"
+    },
+    {
+      "key": "ResourceRingManager.hint",
+      "text": "Green rings show grass the animals can eat."
+    },
+    {
+      "key": "EndingCelebration.new_ending",
+      "text": "NEW ENDING!"
+    },
+    {
+      "key": "EndingCelebration.badges",
+      "text": "Badges"
+    },
+    {
+      "key": "GuidedChallenge.ending_locked",
+      "text": "<b>???</b>\n<size=80%>Not discovered yet. Try different choices!</size>\n\n"
+    },
+    {
+      "key": "GuidedChallenge.got_it",
+      "text": "Got It"
+    },
+    {
+      "key": "GuidedChallenge.lets_explore",
+      "text": "Let's explore!"
+    },
+    {
+      "key": "GuidedChallenge.confirm_choice",
+      "text": "Confirm Choice"
+    },
+    {
+      "key": "GuidedChallenge.watch_line",
+      "text": "Watch the animals and the grass over the next few days. What changes?"
+    },
+    {
+      "key": "GuidedChallenge.todays_effect",
+      "text": "Today's effect"
+    },
+    {
+      "key": "GuidedChallenge.day_pill",
+      "text": "Guided challenge · Day {0}"
+    },
+    {
+      "key": "GuidedChapters.continue",
+      "text": "Continue"
+    },
+    {
+      "key": "GuidedDailyMissions.day2_none_caught",
+      "text": "On Day 2 no Blue Sheep were caught.\n"
+    },
+    {
+      "key": "GuidedDailyMissions.day2_one_caught",
+      "text": "On Day 2 the Snow Leopards caught 1 Blue Sheep.\n"
+    },
+    {
+      "key": "GuidedDailyMissions.unlock_learning",
+      "text": "<b>{0}</b>\n<size=80%>Learning: {1}"
+    },
+    {
+      "key": "GuidedDailyMissions.you_already_have_this_badge",
+      "text": " · You already have this badge. Great work again!"
+    },
+    {
+      "key": "GuidedDailyMissions.yay_continue",
+      "text": "Yay! Continue"
+    },
+    {
+      "key": "GuidedMissions.this_family_member_is_no",
+      "text": "This family member is no longer with Snowy, but the family keeps going."
+    },
+    {
+      "key": "GuidedMissions.planted_one",
+      "text": "You planted 1 patch of grass, and now nature can do the rest. Let's watch how the grass grows!"
+    },
+    {
+      "key": "GuidedMissions.planted_many",
+      "text": "You planted {0} patches of grass, and now nature can do the rest. Let's watch how the grass grows!"
+    },
+    {
+      "key": "GuidedMissions.title_complete",
+      "text": "{0}: complete!"
+    },
+    {
+      "key": "GuidedMissions.mission_complete",
+      "text": "Mission complete!"
+    },
+    {
+      "key": "GuidedMissions.back_to_choices",
+      "text": "Back to choices"
+    },
+    {
+      "key": "GuidedMissions.skip",
+      "text": "Skip"
+    },
+    {
+      "key": "GuidedMissions.continue",
+      "text": "Continue"
+    },
+    {
+      "key": "GuidedScreens.not_discovered_yet_keep_exploring",
+      "text": "Not discovered yet. Keep exploring!"
+    },
+    {
+      "key": "FamilyPicker.back",
+      "text": "Back"
+    },
+    {
+      "key": "FamilyPicker.starts_with_one",
+      "text": "Starts with {0} Blue Sheep and 1 Snow Leopard"
+    },
+    {
+      "key": "FamilyPicker.starts_with",
+      "text": "Starts with {0} Blue Sheep and {1} Snow Leopards"
+    },
+    {
+      "key": "AchievementsCSV.ecobalance_adventure",
+      "text": "EcoBalance Adventure"
+    },
+    {
+      "key": "AchievementsCSV.summary",
+      "text": "• Days Explored: <b>{0}</b>\n• Peak Blue Sheep Herd: <b>{1}</b> 🐑\n• Peak Snow Leopards: <b>{2}</b> 🐆\n\n"
+    },
+    {
+      "key": "AchievementsCSV.great_job_on_exploring_the",
+      "text": "<i>Great job on exploring the mountains! Check your Field Journal to see what cases you unlocked!</i>"
+    },
+    {
+      "key": "ContextualQuestions.the_grass_is_still_scarce",
+      "text": "The grass is still scarce, but some Blue Sheep are surviving. What do you think might happen next?"
+    },
+    {
+      "key": "ContextualQuestions.the_snow_leopards_are_still",
+      "text": "The Snow Leopards are still surviving even though there are fewer Blue Sheep. What do you think might happen next?"
+    },
+    {
+      "key": "ContextualQuestions.a_snow_leopard_is_becoming",
+      "text": "A Snow Leopard is becoming very hungry because there are no Blue Sheep left to hunt. What do you think might happen next?"
+    },
+    {
+      "key": "ContextualQuestions.the_snow_leopards_have_survived",
+      "text": "The Snow Leopards have survived without Blue Sheep for now. Do you think they can continue surviving without food?"
+    },
+    {
+      "key": "ContextualQuestions.lets_predict",
+      "text": "Let's Predict!"
+    },
+    {
+      "key": "ContextualQuestions.pick_what_you_think_will",
+      "text": "Pick what you think will happen, then press Confirm."
+    },
+    {
+      "key": "ContextualQuestions.your_prediction",
+      "text": "Your Prediction"
+    },
+    {
+      "key": "ContextualQuestions.you_chose",
+      "text": "You chose:"
+    },
+    {
+      "key": "ContextualQuestions.keep_watching_the_highlands_well",
+      "text": "Keep watching the highlands. We'll tell you what happens!"
+    },
+    {
+      "key": "ContextualQuestions.something_happened",
+      "text": "Something Happened!"
+    },
+    {
+      "key": "ContextualQuestions.you_predicted",
+      "text": "You predicted:"
+    },
+    {
+      "key": "ContextualQuestions.theres_no_right_or_wrong",
+      "text": "There's no right or wrong answer: scientists learn by predicting and watching!"
+    },
+    {
+      "key": "Mascot.look",
+      "text": "Look"
+    },
+    {
+      "key": "Mascot.watch",
+      "text": "Watch"
+    },
+    {
+      "key": "Mascot.dismiss",
+      "text": "Dismiss"
+    },
+    {
+      "key": "Mascot.got_it",
+      "text": "Got It"
+    },
+    {
+      "key": "Mascot.next",
+      "text": "Next"
+    },
+    {
+      "key": "Mascot.skip",
+      "text": "Skip"
+    },
+    {
+      "key": "Mascot.help",
+      "text": "Help"
+    },
+    {
+      "key": "SimHud.himalayan_highlands",
+      "text": "Himalayan Highlands"
+    },
+    {
+      "key": "SimHud.the_grass_is_running_low",
+      "text": "The grass is running low! Blue Sheep may go hungry."
+    },
+    {
+      "key": "SimHud.some_grass_has_been_eaten",
+      "text": "Some grass has been eaten. It grows back over time."
+    },
+    {
+      "key": "SimHud.melting_glaciers_keep_the_streams",
+      "text": "Melting glaciers keep the streams full."
+    },
+    {
+      "key": "SimHud.the_streams_are_running_low",
+      "text": "The streams are running low. Animals may get thirsty."
+    },
+    {
+      "key": "SimHud.blue_sheep",
+      "text": "Blue Sheep"
+    },
+    {
+      "key": "SimHud.no_blue_sheep_left_snow",
+      "text": "No Blue Sheep left. Snow Leopards will run out of food."
+    },
+    {
+      "key": "SimHud.blue_sheep_graze_the_meadows",
+      "text": "Blue Sheep graze the meadows. Fewer sheep mean less food for Snow Leopards."
+    },
+    {
+      "key": "SimHud.snow_leopard",
+      "text": "Snow Leopard"
+    },
+    {
+      "key": "SimHud.no_snow_leopards_nothing_hunts",
+      "text": "No Snow Leopards. Nothing hunts the Blue Sheep now."
+    },
+    {
+      "key": "SimHud.snow_leopards_hunt_blue_sheep",
+      "text": "Snow Leopards hunt Blue Sheep. More leopards mean more hunting."
+    },
+    {
+      "key": "SimHud.enough",
+      "text": "Enough"
+    },
+    {
+      "key": "SimHud.low",
+      "text": "Low"
+    },
+    {
+      "key": "SimHud.very_low",
+      "text": "Very low!"
+    },
+    {
+      "key": "SimHud.baby",
+      "text": "Baby "
+    },
+    {
+      "key": "SimHud.weak",
+      "text": "Weak"
+    },
+    {
+      "key": "SimHud.swimming_away",
+      "text": "Swimming away!"
+    },
+    {
+      "key": "SimHud.swimming",
+      "text": "Swimming"
+    },
+    {
+      "key": "WildlifeChecklist.sheep_eats_grass",
+      "text": "Sheep eats grass"
+    },
+    {
+      "key": "WildlifeChecklist.sheep_drinks_water",
+      "text": "Sheep drinks water"
+    },
+    {
+      "key": "WildlifeChecklist.sheep_runs_away_from_danger",
+      "text": "Sheep runs away from danger"
+    },
+    {
+      "key": "WildlifeChecklist.leopard_hunts",
+      "text": "Leopard hunts"
+    },
+    {
+      "key": "WildlifeChecklist.leopard_drinks_water",
+      "text": "Leopard drinks water"
+    },
+    {
+      "key": "WildlifeChecklist.two_animals_mate",
+      "text": "Two animals mate"
+    },
+    {
+      "key": "WildlifeChecklist.a_hungry_animal",
+      "text": "A hungry animal"
+    },
+    {
+      "key": "WildlifeChecklist.a_thirsty_animal",
+      "text": "A thirsty animal"
+    },
+    {
+      "key": "ScreenFlow.stay",
+      "text": "Stay"
+    },
+    {
+      "key": "ScreenFlow.leave",
+      "text": "Leave"
+    },
+    {
+      "key": "ScreenFlow.back",
+      "text": "Back"
+    },
+    {
+      "key": "ScreenFlow.done",
+      "text": "Done"
+    },
+    {
+      "key": "ScreenFlow.continue_story",
+      "text": "Continue {0}'s story?\n<size=70%>You saved on Day {1}.</size>"
+    },
+    {
+      "key": "ScreenFlow.continue",
+      "text": "Continue"
+    },
+    {
+      "key": "ScreenFlow.new_story",
+      "text": "New Story"
+    },
+    {
+      "key": "FieldJournalScreen.observations",
+      "text": "Observations"
+    },
+    {
+      "key": "FieldJournalScreen.investigations",
+      "text": "Investigations"
+    },
+    {
+      "key": "FieldJournalScreen.no_investigations_yet",
+      "text": "No investigations yet."
+    },
+    {
+      "key": "FieldJournalScreen.new",
+      "text": "NEW"
+    },
+    {
+      "key": "FieldJournalScreen.solved",
+      "text": "SOLVED"
+    },
+    {
+      "key": "FieldJournalScreen.locked",
+      "text": "LOCKED"
+    },
+    {
+      "key": "FieldJournalScreen.new_bang",
+      "text": "NEW!"
+    },
+    {
+      "key": "FieldJournalScreen.keep_the_simulation_running_and",
+      "text": "Keep the simulation running and watch what happens to the animals. This case unlocks when it happens."
+    },
+    {
+      "key": "FieldJournalScreen.play_free_exploration_and_watch",
+      "text": "Play Free Exploration and watch what happens to the animals. This case unlocks when it happens."
+    },
+    {
+      "key": "FieldJournalScreen.famine_level",
+      "text": "Famine level"
+    },
+    {
+      "key": "FieldJournalScreen.well_fed",
+      "text": "Well fed"
+    },
+    {
+      "key": "FieldJournalScreen.starving",
+      "text": "Starving"
+    },
+    {
+      "key": "FieldJournalScreen.patches_eaten",
+      "text": "{0} full patches eaten so far"
+    },
+    {
+      "key": "FieldJournalScreen.pools_drunk",
+      "text": "{0} full pools {1} so far"
+    },
+    {
+      "key": "FieldJournalScreen.since",
+      "text": "since {0}"
+    },
+    {
+      "key": "FieldJournalScreen.since_the_start",
+      "text": "since the start"
+    },
+    {
+      "key": "FieldJournalScreen.clue_to_watch",
+      "text": "\n<b>Clue to watch for</b>\n"
+    },
+    {
+      "key": "FieldJournalScreen.my_runs",
+      "text": "My Runs"
+    },
+    {
+      "key": "FieldJournalScreen.how_to_earn_stars",
+      "text": "<b>How to earn stars</b>\n"
+    },
+    {
+      "key": "FieldJournalScreen.best",
+      "text": "BEST"
+    },
+    {
+      "key": "FieldJournalScreen.stars",
+      "text": "{0} / 3 stars"
+    },
+    {
+      "key": "FieldJournalScreen.cases_found",
+      "text": "\nCases found: "
+    },
+    {
+      "key": "FieldJournalScreen.this_was_your_first_saved",
+      "text": "This was your first saved run. Come back and beat it!"
+    },
+    {
+      "key": "FieldJournalScreen.animal_is",
+      "text": " animal is"
+    },
+    {
+      "key": "FieldJournalScreen.animals_are",
+      "text": " animals are"
+    },
+    {
+      "key": "FieldJournalScreen.starving_now",
+      "text": " starving right now!</b></color>\n"
+    },
+    {
+      "key": "FieldJournalScreen.out_of_water",
+      "text": " out of water and getting weak!</b></color>\n"
+    },
+    {
+      "key": "PopulationGraph.waiting_for_the_first_day",
+      "text": "Waiting for the first day..."
+    },
+    {
+      "key": "ContextualQuestions.the_blue_sheep_population_same",
+      "text": "The Blue Sheep population has stayed the same so far. What might happen if we observe it for longer?"
+    },
+    {
+      "key": "TerrainEditTool.painting",
+      "text": "{0}: painting"
+    },
+    {
+      "key": "TerrainEditTool.not_over_terrain",
+      "text": "{0}: pointer is not over the terrain"
+    },
+    {
+      "key": "TerrainEditTool.drag_to_paint",
+      "text": "{0}: drag on the ground to paint"
+    },
+    {
+      "key": "TerrainEditTool.drawing_stream",
+      "text": "Drawing a stream: {0:0} m. Lift your finger to fill it with water."
+    },
+    {
+      "key": "TerrainEditTool.longer_line",
+      "text": "Drag a longer line to draw a stream."
+    },
+    {
+      "key": "TerrainEditTool.stream_added",
+      "text": "Stream added: animals drink from it and swim across."
+    },
+    {
+      "key": "TerrainEditTool.removed_streams",
+      "text": "Removed {0} stream(s). The main river always stays."
+    },
+    {
+      "key": "TerrainEditTool.updating_navmesh",
+      "text": "Updating where animals can walk..."
+    },
+    {
+      "key": "TerrainEditTool.edit_terrain",
+      "text": "Edit Terrain"
+    },
+    {
+      "key": "TerrainEditTool.brushes",
+      "text": "Brushes"
+    },
+    {
+      "key": "TerrainEditTool.look_move_camera",
+      "text": "Look (move camera)"
+    },
+    {
+      "key": "TerrainEditTool.raise",
+      "text": "Raise"
+    },
+    {
+      "key": "TerrainEditTool.lower",
+      "text": "Lower"
+    },
+    {
+      "key": "TerrainEditTool.smooth",
+      "text": "Smooth"
+    },
+    {
+      "key": "TerrainEditTool.flatten",
+      "text": "Flatten"
+    },
+    {
+      "key": "TerrainEditTool.add_grass",
+      "text": "Add Grass"
+    },
+    {
+      "key": "TerrainEditTool.remove_grass",
+      "text": "Remove Grass"
+    },
+    {
+      "key": "TerrainEditTool.draw_stream",
+      "text": "Draw Stream"
+    },
+    {
+      "key": "TerrainEditTool.remove_stream",
+      "text": "Remove Stream"
+    },
+    {
+      "key": "TerrainEditTool.brush_size",
+      "text": "Brush Size"
+    },
+    {
+      "key": "TerrainEditTool.strength",
+      "text": "Strength"
+    },
+    {
+      "key": "TerrainEditTool.whole_map",
+      "text": "Whole map"
+    },
+    {
+      "key": "TerrainEditTool.hill_height",
+      "text": "Hill Height"
+    },
+    {
+      "key": "TerrainEditTool.paint_with_left_drag",
+      "text": "Paint with left-drag / one finger.\nRight-drag, pinch & wheel still move the camera."
+    },
+    {
+      "key": "TerrainEditTool.close_editor",
+      "text": "Close Editor"
     }
   ]
 }

@@ -1,130 +1,868 @@
 {
   "events": [
     {
-      "id": "TEST-S",
-      "story": "any",
-      "slot": "scheduled",
-      "fromDay": 4,
-      "title": "Test (scheduled): Day 4",
-      "text": "(Test, scheduled slot) This card is set to appear on Day 4. How should we help?",
+      "id": "BS03",
+      "story": "BlueSheep",
+      "slot": "conditional",
+      "fromDay": 18,
+      "toDay": 21,
+      "title": "A Hunter Nearby",
+      "text": "As Summer progresses, Miloy's herd faces a growing challenge. Snow Leopards have been hunting Blue Sheep to survive. Miloy and his herd must remain alert, but the Snow Leopards also depend on prey for food. Should we help protect the herd, support the hunters or allow nature to take its course?",
       "choices": [
         {
-          "label": "Help the sheep stay alert",
-          "feedback": "Blue Sheep notice Snow Leopards from 30% further away for 3 days.",
+          "label": "Warn the Herd",
+          "feedback": "You've helped the herd stay alert! But will the Snow Leopards find enough food?",
           "effects": [
             {
               "kind": "SheepDetection",
-              "value": 1.3,
-              "days": 3
+              "days": 3,
+              "value": 1.3
             }
           ]
         },
         {
-          "label": "Keep the herd together",
-          "feedback": "Blue Sheep stay closer together for 3 days.",
+          "label": "Help the Hunter",
+          "feedback": "You've helped the Snow Leopard search for food! What might happen to Miloy's herd?",
+          "effects": [
+            {
+              "kind": "LeopardDetection",
+              "days": 3,
+              "value": 1.3
+            }
+          ]
+        },
+        {
+          "label": "Let Nature Decide",
+          "feedback": "Let's see how both animals survive without our help!",
+          "effects": []
+        }
+      ],
+      "addNatureChoice": false,
+      "trigger": "sheepCaughtAbove",
+      "triggerValue": 1
+    },
+    {
+      "id": "BS04",
+      "story": "BlueSheep",
+      "slot": "scheduled",
+      "fromDay": 26,
+      "toDay": 27,
+      "title": "Preparing for Autumn",
+      "text": "Autumn has arrived in the highlands! As the colder months approach, Blue Sheep need to make the most of available food. Let's discover how Miloy and his herd are feeding and preparing for the changing seasons.",
+      "choices": [],
+      "addNatureChoice": false,
+      "challenge": "Can you discover how Blue Sheep prepare for colder seasons?",
+      "goals": [
+        {
+          "target": "focal",
+          "label": "Check Miloy's Condition: find and tap Miloy",
+          "feedback": "Let's see how Miloy is doing as Autumn begins!"
+        },
+        {
+          "target": "sheep",
+          "label": "Discover Feeding Behaviour: tap a Blue Sheep that is grazing",
+          "feedback": "You found a grazing Blue Sheep! Eating enough food helps sheep prepare for colder months.",
+          "doing": "EatingGrass"
+        }
+      ],
+      "completion": "Blue Sheep need enough food to prepare for colder seasons. Let's keep watching how Miloy and his herd adapt as Winter approaches!"
+    },
+    {
+      "id": "BS05",
+      "story": "BlueSheep",
+      "slot": "conditional",
+      "fromDay": 33,
+      "toDay": 36,
+      "title": "A Thinning Meadow",
+      "text": "The meadow has less grass than it did at the beginning of Summer. Miloy and his herd still need to find food, but the grass may not be growing back fast enough. Should you provide more food for the herd or see whether the meadow can recover on its own?",
+      "choices": [
+        {
+          "label": "Restore the Meadow",
+          "feedback": "There's more food in the meadow now, but will the herd find it before it runs low again?",
+          "effects": [],
+          "plant": true
+        },
+        {
+          "label": "Let Nature Recover",
+          "feedback": "Let's see whether the grass can grow back faster than the herd eats it.",
+          "effects": []
+        }
+      ],
+      "addNatureChoice": false,
+      "trigger": "grassBelow",
+      "triggerValue": 60
+    },
+    {
+      "id": "BS05-F",
+      "story": "BlueSheep",
+      "fromDay": 37,
+      "toDay": 37,
+      "title": "A Meadow to Watch",
+      "text": "Autumn is underway. The meadow continues to change as grass grows and animals feed. Let's investigate how much vegetation remains.",
+      "choices": [],
+      "addNatureChoice": false,
+      "fallbackFor": "BS05",
+      "challenge": "Can you discover how the meadow is doing?",
+      "goals": [
+        {
+          "target": "overview",
+          "label": "Investigate the Meadow: open the Ecosystem Overview (View Details)",
+          "feedback": "Grass grows while animals feed on it. Both processes affect how much vegetation remains."
+        }
+      ],
+      "completion": "Let's keep watching the meadow as Winter approaches. Will the grass continue to support the herd?"
+    },
+    {
+      "id": "BS06",
+      "story": "BlueSheep",
+      "slot": "scheduled",
+      "fromDay": 42,
+      "toDay": 45,
+      "title": "Room to Graze",
+      "text": "Winter is getting closer. Miloy's herd needs enough food to survive, but when many sheep graze in the same area, they may compete for the available grass. Staying together can help the sheep remain close to one another, while spreading out may allow them to find food in different areas. Should Miloy's herd stay together or spread out to find food before Winter?",
+      "choices": [
+        {
+          "label": "Keep the Herd Together",
+          "feedback": "The sheep can stay closer together, but they may have to share the grass around them.",
           "effects": [
             {
               "kind": "HerdCohesion",
-              "value": 2.0,
-              "days": 3
+              "days": 3,
+              "value": 2.0
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "TEST-C",
-      "story": "any",
-      "slot": "conditional",
-      "fromDay": 5,
-      "toDay": 20,
-      "trigger": "sheepAbove",
-      "triggerValue": 10,
-      "title": "Test (conditional): a big herd",
-      "text": "(Test, conditional slot) There are more than 10 Blue Sheep, so this card can appear any day from 5 to 20.",
-      "choices": [
+        },
         {
-          "label": "Help Mum stay strong",
-          "feedback": "Mum gets hungry 25% more slowly for 3 days.",
+          "label": "Give the Herd Room to Graze",
+          "feedback": "Giving the sheep more room may help them find grass in different places.",
           "effects": [
             {
-              "kind": "SheepHunger",
-              "value": 0.75,
+              "kind": "HerdCohesion",
               "days": 3,
+              "value": 0.5
+            }
+          ]
+        },
+        {
+          "label": "Let the Herd Decide",
+          "feedback": "Let's see how the herd finds food on its own.",
+          "effects": []
+        }
+      ],
+      "addNatureChoice": false
+    },
+    {
+      "id": "BS07",
+      "story": "BlueSheep",
+      "slot": "scheduled",
+      "fromDay": 50,
+      "toDay": 51,
+      "title": "Miloy's First Winter",
+      "text": "Winter has arrived. Miloy still needs to find enough food to survive, but the meadow may have changed since Autumn. Let's investigate how Miloy is coping with Winter.",
+      "choices": [],
+      "addNatureChoice": false,
+      "challenge": "Can you discover how Miloy is doing and whether he is finding food?",
+      "goals": [
+        {
+          "target": "focal",
+          "label": "Check Miloy's Condition: tap Miloy",
+          "feedback": "Fullness tells us how full Miloy is, while Health tells us how his body is doing."
+        },
+        {
+          "target": "focal",
+          "label": "Observe Miloy's Behaviour: tap Miloy while he is grazing",
+          "feedback": "Miloy needs to find and eat grass to keep his Fullness up.",
+          "doing": "EatingGrass"
+        }
+      ],
+      "completion": "Finding grass is only the first step. Miloy needs to eat enough food to stay healthy as Winter continues."
+    },
+    {
+      "id": "BS08",
+      "story": "BlueSheep",
+      "slot": "conditional",
+      "fromDay": 57,
+      "toDay": 60,
+      "title": "Food for the Cold",
+      "text": "Miloy is running low on food. You can grow fresh grass to give him another feeding opportunity, but he still needs to find and eat it before other animals do. Can you help Miloy find his next meal?",
+      "choices": [
+        {
+          "label": "Plant Fresh Grass",
+          "feedback": "There's fresh grass in the meadow. Let's see who finds it first!",
+          "effects": [],
+          "plant": true
+        },
+        {
+          "label": "Observe the Search",
+          "feedback": "Let's see whether Miloy can find enough food in the meadow.",
+          "effects": []
+        }
+      ],
+      "addNatureChoice": false,
+      "trigger": "focalFullnessBelow",
+      "triggerValue": 40
+    },
+    {
+      "id": "BS08-F",
+      "story": "BlueSheep",
+      "fromDay": 61,
+      "toDay": 61,
+      "title": "Tracking Winter Food",
+      "text": "Every sheep needs food, but not every sheep finds its next meal at the same time. Let's see how Miloy and the other sheep are doing this Winter.",
+      "choices": [],
+      "addNatureChoice": false,
+      "fallbackFor": "BS08",
+      "challenge": "Are the sheep in Miloy's herd equally full?",
+      "goals": [
+        {
+          "target": "focal",
+          "label": "Check Miloy's Fullness: tap Miloy",
+          "feedback": "Let's see how full Miloy is today."
+        },
+        {
+          "target": "otherSheep",
+          "label": "Check Another Sheep: tap another Blue Sheep",
+          "feedback": "Sheep living in the same meadow may have different levels of Fullness."
+        }
+      ],
+      "completion": "Even when sheep live in the same meadow, they may not find and eat the same amount of food."
+    },
+    {
+      "id": "BS09",
+      "story": "BlueSheep",
+      "slot": "scheduled",
+      "fromDay": 66,
+      "toDay": 69,
+      "title": "Who Made It Through?",
+      "text": "Winter is coming to an end. Miloy and his herd have experienced many changes since the colder season began. Let's see how the herd is doing and check on Miloy before Spring arrives.",
+      "choices": [],
+      "addNatureChoice": false,
+      "challenge": "How has Miloy's herd changed during Winter?",
+      "goals": [
+        {
+          "target": "overview",
+          "label": "Investigate the Herd: open the Ecosystem Overview (View Details)",
+          "feedback": "The herd can change as animals survive, reproduce or die."
+        },
+        {
+          "target": "focal",
+          "label": "Check Miloy: tap Miloy",
+          "feedback": "Miloy is still here. Let's see how he is doing as Winter comes to an end."
+        }
+      ],
+      "completion": "Every animal has its own story. The herd may change as the seasons pass, but the animals that remain still need food, water and a suitable habitat. Let's see what Spring brings."
+    },
+    {
+      "id": "BS10",
+      "story": "BlueSheep",
+      "slot": "scheduled",
+      "fromDay": 74,
+      "toDay": 75,
+      "title": "The Meadow Wakes",
+      "text": "Spring has arrived. Grass may begin to grow back, but Miloy and the herd still need food every day. Allowing some areas of grass to recover without being eaten may help the meadow grow, but it also means less food is available to the sheep right now. Should you protect some grass or allow the herd to keep grazing freely?",
+      "choices": [
+        {
+          "label": "Protect the Meadow",
+          "feedback": "This grass has some time to grow without being eaten. The sheep will need to find food in other areas for now.",
+          "effects": [
+            {
+              "kind": "ProtectGrass",
+              "days": 5
+            }
+          ]
+        },
+        {
+          "label": "Let Nature Recover",
+          "feedback": "The sheep can continue grazing freely. Let's see whether the grass grows back fast enough.",
+          "effects": []
+        }
+      ],
+      "addNatureChoice": false
+    },
+    {
+      "id": "BS11",
+      "story": "BlueSheep",
+      "slot": "conditional",
+      "fromDay": 81,
+      "toDay": 84,
+      "title": "New Hooves in the Herd",
+      "text": "New life has arrived in the highlands this Spring! A Blue Sheep has been born. Like Miloy, it needs enough food, water and a suitable habitat to survive.",
+      "choices": [],
+      "addNatureChoice": false,
+      "trigger": "youngSheepAbove",
+      "triggerValue": 0,
+      "challenge": "Can you find a sheep born this Spring and discover how it is doing?",
+      "goals": [
+        {
+          "target": "youngSheep",
+          "label": "Meet the Spring-born Sheep: tap a young Blue Sheep",
+          "feedback": "You found a sheep born this Spring! Just like Miloy, this sheep needs enough food and a suitable habitat to survive."
+        },
+        {
+          "target": "overview",
+          "label": "Investigate the Herd: open the Ecosystem Overview (View Details)",
+          "feedback": "New lambs add to the herd, but every sheep still needs enough resources to survive."
+        }
+      ],
+      "completion": "Every newborn sheep is part of the next generation. But being born is only the beginning. Each sheep will still need enough food, water and a suitable habitat to survive."
+    },
+    {
+      "id": "BS11-F",
+      "story": "BlueSheep",
+      "fromDay": 85,
+      "toDay": 85,
+      "title": "Signs of Recovery",
+      "text": "Spring is underway, and Miloy's herd has experienced many changes throughout the year. New lambs are one way a herd can grow, but the survival of existing sheep is important too. Let's see how Miloy and the herd are doing.",
+      "choices": [],
+      "addNatureChoice": false,
+      "fallbackFor": "BS11",
+      "challenge": "How is Miloy's herd doing as Spring continues?",
+      "goals": [
+        {
+          "target": "overview",
+          "label": "Investigate the Herd: open the Ecosystem Overview (View Details)",
+          "feedback": "A herd changes as animals are born, survive or die."
+        },
+        {
+          "target": "focal",
+          "label": "Check Miloy's Condition: tap Miloy",
+          "feedback": "Every sheep that survives is still part of the herd's story."
+        }
+      ],
+      "completion": "A herd's future depends on both new life and the survival of the sheep already living here. Every sheep still needs enough food, water and a suitable habitat."
+    },
+    {
+      "id": "BS12",
+      "story": "BlueSheep",
+      "slot": "scheduled",
+      "fromDay": 90,
+      "toDay": 93,
+      "title": "Miloy's First Year",
+      "text": "Miloy has reached the final days of Spring. Throughout the year, he has experienced changing seasons, searched for food and water, and lived alongside other animals in the highlands. Let's take one more look at Miloy and the ecosystem he depends on.",
+      "choices": [],
+      "addNatureChoice": false,
+      "trigger": "focalAlive",
+      "triggerValue": 0,
+      "challenge": "How have Miloy and the highlands changed throughout his first year?",
+      "goals": [
+        {
+          "target": "focal",
+          "label": "Revisit Miloy: tap Miloy",
+          "feedback": "Think back to when you first met Miloy. He still needs food, water and a suitable habitat to survive."
+        },
+        {
+          "target": "overview",
+          "label": "Investigate the Populations and the Meadow: open the Ecosystem Overview (View Details)",
+          "feedback": "The sheep depend on grass for food, while Snow Leopards depend on prey. Changes in one part of the ecosystem can affect another."
+        }
+      ],
+      "completion": "From Summer to Spring, you've followed Miloy through a changing world. You've seen how animals depend on food, water, their habitat and one another. Every part of the highlands is connected."
+    },
+    {
+      "id": "SL02",
+      "story": "SnowLeopard",
+      "slot": "conditional",
+      "fromDay": 11,
+      "toDay": 13,
+      "title": "A Hungry Family",
+      "text": "Finding enough food in the highlands is not always easy. Snowy's family is growing hungry, and the cubs depend on their mother to find food. Should we help Mother search for prey or help the cubs' Fullness drop more slowly while they wait for their next meal?",
+      "choices": [
+        {
+          "label": "Help Mother Find Food",
+          "feedback": "Mother may notice Blue Sheep more easily now. Let's see if she can find food for her family.",
+          "effects": [
+            {
+              "kind": "LeopardDetection",
+              "days": 3,
+              "value": 1.3,
               "target": "mother"
             }
           ]
         },
         {
-          "label": "Help the whole herd",
-          "feedback": "Blue Sheep get hungry 25% more slowly for 3 days.",
+          "label": "Slow Fullness Loss",
+          "feedback": "Snowy and her sibling will become hungry more slowly while waiting for their next meal.",
           "effects": [
             {
-              "kind": "SheepHunger",
+              "kind": "LeopardHunger",
+              "days": 3,
               "value": 0.75,
-              "days": 3
+              "target": "cubs"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "TEST-F",
-      "story": "any",
-      "slot": "flexible",
-      "fromDay": 8,
-      "toDay": 22,
-      "title": "Test (flexible): a free day",
-      "text": "(Test, flexible slot) This card fills a free day between Day 8 and Day 22.",
-      "choices": [
+        },
         {
-          "label": "Protect a meadow",
-          "feedback": "This grass has some time to grow without being eaten. The sheep will need to find food in other areas for now.",
-          "effects": [
-            {
-              "kind": "ProtectGrass",
-              "days": 3
-            }
-          ]
+          "label": "Let Nature Decide",
+          "feedback": "The family will continue its natural routine. Let's see how they manage their hunger.",
+          "effects": []
         }
-      ]
+      ],
+      "addNatureChoice": false,
+      "trigger": "familyFullnessBelow",
+      "triggerValue": 40
     },
     {
-      "id": "TEST-C2",
-      "story": "any",
+      "id": "SL02-F",
+      "story": "SnowLeopard",
+      "fromDay": 14,
+      "toDay": 14,
+      "title": "Waiting for Food",
+      "text": "Snowy's family continues its daily routine in the highlands. Each family member needs enough food to remain healthy. Let's check how Snowy and her family are doing.",
+      "choices": [],
+      "addNatureChoice": false,
+      "fallbackFor": "SL02",
+      "challenge": "Can you discover how Snowy's family is managing their hunger?",
+      "goals": [
+        {
+          "target": "focal",
+          "label": "Check Snowy's Condition: tap Snowy",
+          "feedback": "Snowy needs enough food to stay healthy as she grows."
+        },
+        {
+          "target": "mother",
+          "label": "Check the Family: tap Snowy's mother",
+          "feedback": "Each member of Snowy's family has their own feeding needs."
+        },
+        {
+          "target": "sibling",
+          "label": "Check the Family: tap Snowy's sibling",
+          "feedback": "Each member of Snowy's family has their own feeding needs."
+        }
+      ],
+      "completion": "Every member of Snowy's family needs enough food to survive. Their hunger can change throughout the day, so keep watching how they find food."
+    },
+    {
+      "id": "SL03",
+      "story": "SnowLeopard",
       "slot": "conditional",
-      "fromDay": 9,
-      "toDay": 12,
-      "trigger": "leopardsAbove",
-      "triggerValue": 50,
-      "title": "Test (conditional, never true)",
-      "text": "(Test) You should NOT see this card: its trigger (more than 50 leopards) never happens.",
-      "choices": [
+      "fromDay": 19,
+      "toDay": 21,
+      "title": "The First Hunt",
+      "text": "Snowy is beginning to discover how her mother finds food in the highlands. Hunting Blue Sheep requires Mother to locate and catch her prey, but not every hunt is successful. Let's observe how Mother searches for food.",
+      "choices": [],
+      "addNatureChoice": false,
+      "trigger": "sheepAbove",
+      "triggerValue": 0,
+      "challenge": "Can you discover how Snowy's mother hunts for food?",
+      "goals": [
         {
-          "label": "OK",
-          "feedback": "OK"
+          "target": "mother",
+          "label": "Find Mother: tap Snowy's mother",
+          "feedback": "Mother needs to find enough food for herself and her growing cubs."
+        },
+        {
+          "target": "mother",
+          "label": "Observe a Hunt: tap Mother while she is hunting",
+          "feedback": "Mother has found potential prey! But finding prey does not guarantee a successful hunt.",
+          "doing": "Hunting"
+        },
+        {
+          "target": "overview",
+          "label": "Investigate the Herd: open the Ecosystem Overview (View Details)",
+          "feedback": "Snow Leopards depend on Blue Sheep for food. Every successful hunt also affects the herd."
         }
-      ]
+      ],
+      "completion": "Finding prey is only the beginning of a hunt. Snow Leopards need to catch enough food to survive, but not every hunt is successful. Both predators and prey play important roles in the highlands."
     },
     {
-      "id": "TEST-C2-F",
-      "story": "any",
-      "fallbackFor": "TEST-C2",
-      "title": "Test (fallback for TEST-C2)",
-      "text": "(Test, fallback) TEST-C2 never triggered by Day 12, so this stand-in appears from Day 13 instead.",
+      "id": "SL03-F",
+      "story": "SnowLeopard",
+      "fromDay": 22,
+      "toDay": 22,
+      "title": "Searching for Food",
+      "text": "Finding food in the highlands depends on the animals living there and their daily activities. Snow Leopards need prey to survive, but hunting opportunities may change over time. Let's investigate the animals in Snowy's surroundings.",
+      "choices": [],
+      "addNatureChoice": false,
+      "fallbackFor": "SL03",
+      "challenge": "Can you discover what food sources are available to Snowy and her family?",
+      "goals": [
+        {
+          "target": "overview",
+          "label": "Investigate Prey Availability: open the Ecosystem Overview (View Details)",
+          "feedback": "The number of Blue Sheep influences the feeding opportunities available to Snow Leopards."
+        },
+        {
+          "target": "sheep",
+          "label": "Discover Snow Leopard Prey: tap a Blue Sheep",
+          "feedback": "Blue Sheep are an important food source for Snow Leopards in the highlands."
+        }
+      ],
+      "completion": "Snow Leopards depend on Blue Sheep for food. However, having prey nearby does not always mean that a hunt will be successful."
+    },
+    {
+      "id": "SL04",
+      "story": "SnowLeopard",
+      "slot": "scheduled",
+      "fromDay": 28,
+      "toDay": 30,
+      "title": "Growing Stronger",
+      "text": "Snowy has grown since Summer. Let's see what has changed and what she still relies on her family for.",
+      "choices": [],
+      "addNatureChoice": false,
+      "trigger": "focalAlive",
+      "triggerValue": 0,
+      "challenge": "What can Snowy do as she grows?",
+      "goals": [
+        {
+          "target": "focal",
+          "label": "Compare Snowy's Growth: tap Snowy and look at her age",
+          "feedback": "Age and life stage describe different parts of growing up."
+        },
+        {
+          "target": "mother",
+          "label": "Discover Her Dependence: tap Snowy's mother",
+          "feedback": "The way Snowy gets food depends on her development and family situation."
+        }
+      ],
+      "completion": "Growing takes time. Snowy's age has changed, and her feeding needs still depend on what she can do at this stage."
+    },
+    {
+      "id": "SL05",
+      "story": "SnowLeopard",
+      "slot": "conditional",
+      "fromDay": 35,
+      "toDay": 37,
+      "title": "Fewer Sheep Nearby",
+      "text": "Fewer Blue Sheep remain in the highlands. Helping Mother find prey could give Snowy's family another chance to feed, while giving the herd a break could ease pressure on the remaining sheep. How can Snowy's family find food when prey is scarce?",
       "choices": [
         {
-          "label": "Help the grass grow",
-          "feedback": "Grass grows back 50% faster for 3 days.",
+          "label": "Help Mother Find Prey",
+          "feedback": "Mother may find prey more easily, giving Snowy's family another chance to feed.",
           "effects": [
             {
-              "kind": "PlantRegen",
-              "value": 1.5,
-              "days": 3
+              "kind": "LeopardDetection",
+              "days": 3,
+              "value": 1.3,
+              "target": "mother"
             }
           ]
+        },
+        {
+          "label": "Give the Herd a Break",
+          "feedback": "The herd gets a short break. Snowy's family may have to wait longer for its next meal.",
+          "effects": [
+            {
+              "kind": "HuntSuccess",
+              "days": 2,
+              "value": -0.3,
+              "target": "mother"
+            }
+          ]
+        },
+        {
+          "label": "Let Nature Decide",
+          "feedback": "We'll see how the family and herd fare under their usual routines.",
+          "effects": []
         }
-      ]
+      ],
+      "addNatureChoice": false,
+      "trigger": "sheepBelowStartPct",
+      "triggerValue": 75
+    },
+    {
+      "id": "SL05-F",
+      "story": "SnowLeopard",
+      "fromDay": 38,
+      "toDay": 38,
+      "title": "Watching the Herd",
+      "text": "Autumn changes the herd that Snowy's family relies on. Compare sheep counts to see what they can tell us about Mother's chances of finding prey.",
+      "choices": [],
+      "addNatureChoice": false,
+      "fallbackFor": "SL05",
+      "challenge": "What can the herd count tell you about Mother's chances of finding prey?",
+      "goals": [
+        {
+          "target": "overview",
+          "label": "Compare the Counts: open the Ecosystem Overview (View Details)",
+          "feedback": "A headcount shows the net change since Autumn began. Births and deaths can both occur even when the total stays the same."
+        }
+      ],
+      "completion": "The herd count tells us how many potential prey remain. It can help explain Mother's feeding opportunities, while each hunt still depends on what happens in the highlands."
+    },
+    {
+      "id": "SL06-F",
+      "story": "SnowLeopard",
+      "slot": "scheduled",
+      "fromDay": 46,
+      "toDay": 46,
+      "title": "Following the Food Chain",
+      "text": "Snowy's family is part of a food chain that begins with the plants in the highlands.",
+      "choices": [],
+      "addNatureChoice": false,
+      "challenge": "How does food reach Snowy?",
+      "goals": [
+        {
+          "target": "grass",
+          "label": "Follow the Food Chain 1: tap a patch of grass",
+          "feedback": "Blue Sheep feed on vegetation."
+        },
+        {
+          "target": "sheep",
+          "label": "Follow the Food Chain 2: tap a Blue Sheep",
+          "feedback": "Snow Leopards feed on Blue Sheep."
+        },
+        {
+          "target": "focal",
+          "label": "Follow the Food Chain 3: tap Snowy",
+          "feedback": "Dependent cubs receive food through their mother."
+        }
+      ],
+      "completion": "Changes in one part of the chain can affect the animals further along it."
+    },
+    {
+      "id": "SL07",
+      "story": "SnowLeopard",
+      "slot": "scheduled",
+      "fromDay": 52,
+      "toDay": 54,
+      "title": "Snowy's First Winter",
+      "text": "Winter changes the highlands. Let's look at what Snowy can find around her before the colder days ahead.",
+      "choices": [],
+      "addNatureChoice": false,
+      "trigger": "focalAlive",
+      "triggerValue": 0,
+      "challenge": "How is Snowy doing as Winter begins?",
+      "goals": [
+        {
+          "target": "focal",
+          "label": "Check Snowy's Condition: tap Snowy",
+          "feedback": "Fullness and Health show how Snowy is doing right now."
+        }
+      ],
+      "completion": "Snowy moves through a landscape with both covered and exposed areas. Let's see what she encounters this Winter."
+    },
+    {
+      "id": "SL08",
+      "story": "SnowLeopard",
+      "slot": "conditional",
+      "fromDay": 59,
+      "toDay": 61,
+      "title": "A Difficult Winter",
+      "text": "Winter can make survival difficult for Snowy's family. Snowy needs food to stay healthy, and the Blue Sheep her family depends on need vegetation. Should we help Snowy manage her hunger or support the food chain?",
+      "choices": [
+        {
+          "label": "Help Snowy Endure Winter",
+          "feedback": "Snowy's Fullness will fall more slowly while the effect lasts.",
+          "effects": [
+            {
+              "kind": "LeopardHunger",
+              "days": 5,
+              "value": 0.75,
+              "target": "focal"
+            }
+          ]
+        },
+        {
+          "label": "Support the Food Chain",
+          "feedback": "The herd has another food source. Watch whether the sheep use it.",
+          "effects": [],
+          "plant": true
+        },
+        {
+          "label": "Let Nature Decide",
+          "feedback": "We'll watch how Snowy and the herd manage through Winter.",
+          "effects": []
+        }
+      ],
+      "addNatureChoice": false,
+      "trigger": "focalAlive",
+      "triggerValue": 0
+    },
+    {
+      "id": "SL08-F",
+      "story": "SnowLeopard",
+      "fromDay": 62,
+      "toDay": 62,
+      "title": "Reading Winter Signs",
+      "text": "Snowy's condition tells us how she is doing today. Each value gives a different clue.",
+      "choices": [],
+      "addNatureChoice": false,
+      "fallbackFor": "SL08",
+      "challenge": "Can you tell the difference between hunger and health?",
+      "goals": [
+        {
+          "target": "focal",
+          "label": "Inspect Snowy: tap Snowy and read her Fullness and Health",
+          "feedback": "Fullness shows how fed Snowy is. Health is shaped by several pressures."
+        }
+      ],
+      "completion": "A single value cannot tell the whole story. Reading Fullness and Health together helps you understand Snowy's condition."
+    },
+    {
+      "id": "SL09",
+      "story": "SnowLeopard",
+      "slot": "conditional",
+      "fromDay": 67,
+      "toDay": 69,
+      "title": "One More Hunt",
+      "text": "When prey stays out of reach, Mother can keep chasing or stop sooner and return to her usual routine. How long should Mother keep trying when prey is hard to catch?",
+      "choices": [
+        {
+          "label": "Stay With the Chase",
+          "feedback": "Mother has longer to catch the sheep on her next hunt.",
+          "effects": [
+            {
+              "kind": "HuntSuccess",
+              "days": 2,
+              "value": 0.1,
+              "target": "mother"
+            }
+          ]
+        },
+        {
+          "label": "End the Chase",
+          "feedback": "Mother can return to her usual routine sooner.",
+          "effects": [
+            {
+              "kind": "LeopardHunger",
+              "days": 2,
+              "value": 0.85,
+              "target": "mother"
+            }
+          ]
+        },
+        {
+          "label": "Use the Usual Limit",
+          "feedback": "Mother will decide how long to chase, as usual.",
+          "effects": []
+        }
+      ],
+      "addNatureChoice": false,
+      "trigger": "sheepAbove",
+      "triggerValue": 0
+    },
+    {
+      "id": "SL09-F",
+      "story": "SnowLeopard",
+      "fromDay": 70,
+      "toDay": 70,
+      "title": "When a Hunt Has to Wait",
+      "text": "A hunt needs more than a hungry predator. Let's see which conditions make a pursuit possible.",
+      "choices": [],
+      "addNatureChoice": false,
+      "fallbackFor": "SL09",
+      "challenge": "What needs to be in place before a hunt can begin?",
+      "goals": [
+        {
+          "target": "mother",
+          "label": "Check the Hunter: tap Snowy's mother",
+          "feedback": "A hunter needs the energy to chase."
+        },
+        {
+          "target": "sheep",
+          "label": "Check the Prey: tap a Blue Sheep",
+          "feedback": "A hunt can only begin when prey is nearby."
+        }
+      ],
+      "completion": "Waiting can be part of survival. The animals' condition and the availability of prey affect when hunting is possible."
+    },
+    {
+      "id": "SL10",
+      "story": "SnowLeopard",
+      "slot": "scheduled",
+      "fromDay": 76,
+      "toDay": 78,
+      "title": "Spring in the Highlands",
+      "text": "Spring has arrived in the highlands. Snowy's family still needs enough food to survive, while the Blue Sheep population may need time to recover after Winter. Helping Mother catch prey could support the family, but successful hunts may also place additional pressure on the herd.",
+      "choices": [
+        {
+          "label": "Improve Hunting Success",
+          "feedback": "Mother may have a better chance of catching prey. Let's see whether she can find enough food for her family.",
+          "effects": [
+            {
+              "kind": "HuntSuccess",
+              "days": 3,
+              "value": 0.15,
+              "target": "mother"
+            }
+          ]
+        },
+        {
+          "label": "Let Nature Recover",
+          "feedback": "The animals will continue their natural routines. Let's see how Snowy's family and the herd recover.",
+          "effects": []
+        }
+      ],
+      "addNatureChoice": false
+    },
+    {
+      "id": "SL11",
+      "story": "SnowLeopard",
+      "slot": "conditional",
+      "fromDay": 83,
+      "toDay": 85,
+      "title": "A Changing Herd",
+      "text": "New Blue Sheep may give Snowy's family more chances to find food later in Spring. Let's see how the herd has changed and how Snowy is doing today.",
+      "choices": [],
+      "addNatureChoice": false,
+      "trigger": "youngSheepAbove",
+      "triggerValue": 0,
+      "challenge": "How might changes in the herd affect Snowy's future feeding opportunities?",
+      "goals": [
+        {
+          "target": "overview",
+          "label": "Investigate Prey: open the Ecosystem Overview (View Details)",
+          "feedback": "The herd can still change as animals are born and lost."
+        },
+        {
+          "target": "focal",
+          "label": "Check Snowy: tap Snowy",
+          "feedback": "Snowy's condition still depends on successful hunting and feeding."
+        }
+      ],
+      "completion": "New Blue Sheep can give Snowy's family more chances to find food in the future. Even when prey is available, Snowy's condition still depends on successful hunting and feeding."
+    },
+    {
+      "id": "SL11-F",
+      "story": "SnowLeopard",
+      "fromDay": 86,
+      "toDay": 86,
+      "title": "What Recovery Looks Like",
+      "text": "Recovery can be gradual. Let's look for signs that the meadow and herd are changing this Spring.",
+      "choices": [],
+      "addNatureChoice": false,
+      "fallbackFor": "SL11",
+      "challenge": "What would count as a sign of recovery?",
+      "goals": [
+        {
+          "target": "overview",
+          "label": "Compare Meadow and Herd: open the Ecosystem Overview (View Details)",
+          "feedback": "Vegetation can recover at a different rate from the herd."
+        },
+        {
+          "target": "grass",
+          "label": "Check the Meadow: tap a patch of grass",
+          "feedback": "Fresh grass feeds the sheep that Snowy's family depends on."
+        }
+      ],
+      "completion": "The meadow, the herd and Snowy can recover at different rates. Keep watching the habitat, the prey and how Snowy is doing."
+    },
+    {
+      "id": "SL12",
+      "story": "SnowLeopard",
+      "slot": "scheduled",
+      "fromDay": 91,
+      "toDay": 93,
+      "title": "Snowy's Year in the Highlands",
+      "text": "Snowy has travelled through four seasons. Let's look back at what changed for her family and the highlands.",
+      "choices": [],
+      "addNatureChoice": false,
+      "trigger": "focalAlive",
+      "triggerValue": 0,
+      "challenge": "What helped shape Snowy's year?",
+      "goals": [
+        {
+          "target": "focal",
+          "label": "Revisit Snowy: tap Snowy",
+          "feedback": "Snowy has grown through four seasons."
+        },
+        {
+          "target": "overview",
+          "label": "Look at the Highlands: open the Ecosystem Overview (View Details)",
+          "feedback": "Prey, family and the meadow all shaped Snowy's year."
+        }
+      ],
+      "completion": "You've seen how growth, family and prey shaped Snowy's journey. A few days remain for the highlands to keep changing."
     }
   ]
 }

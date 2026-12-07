@@ -158,9 +158,9 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
         bool canSave = GuidedMode;
         if (canSave) ((RectTransform)card.transform).sizeDelta = new Vector2(1160f, 420f);
         float x = canSave ? 370f : 200f;
-        Btn(card.transform, "Stay", new Vector2(-x, -110f), new Color(0.3f, 0.62f, 0.38f), () => { confirm.SetActive(false); if (wasRunning && speed != null) speed.Play(); });
+        Btn(card.transform, StoryText.Get("ScreenFlow.stay", "Stay"), new Vector2(-x, -110f), new Color(0.3f, 0.62f, 0.38f), () => { confirm.SetActive(false); if (wasRunning && speed != null) speed.Play(); });
         if (canSave) Btn(card.transform, StoryText.Get("ScreenFlow.save_exit", "Save & Exit"), new Vector2(0f, -110f), new Color(0.28f, 0.5f, 0.75f), () => { GuidedChallenge.SaveNow(); Load(Modes); });
-        Btn(card.transform, "Leave", new Vector2(x, -110f), new Color(0.55f, 0.55f, 0.55f), () => Load(Modes));
+        Btn(card.transform, StoryText.Get("ScreenFlow.leave", "Leave"), new Vector2(x, -110f), new Color(0.55f, 0.55f, 0.55f), () => Load(Modes));
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): doc, Reset & Replay Rules, "Restart Story": the same story from
         // Day 1 (starting animals, grass, needs, time and season); endings and badges already found are kept.
         if (canSave)
@@ -186,7 +186,7 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
         };
         if (!ownButton) return;   // Shumin's HUD has its own BackBtn, which calls ShowLeaveConfirm
 
-        var back = Btn(canvasGo.transform, "Back", Vector2.zero, new Color(0.08f, 0.1f, 0.14f, 0.8f), () =>
+        var back = Btn(canvasGo.transform, StoryText.Get("ScreenFlow.back", "Back"), Vector2.zero, new Color(0.08f, 0.1f, 0.14f, 0.8f), () =>
         {
             Mascot.Hide();
             wasRunning = speed != null && speed.IsRunning;
@@ -302,7 +302,7 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
         VolumeRow(card.transform, "Voice", 10f, AudioPrefs.Voice, v => AudioPrefs.Voice = v);
         VolumeRow(card.transform, StoryText.Get("ScreenFlow.sound_effects", "Sound Effects"), -100f, AudioPrefs.Sounds, v => AudioPrefs.Sounds = v);
 
-        Btn(card.transform, "Done", new Vector2(0f, -230f), new Color(0.3f, 0.62f, 0.38f), () => { PlayerPrefs.Save(); Object.Destroy(canvasGo); });
+        Btn(card.transform, StoryText.Get("ScreenFlow.done", "Done"), new Vector2(0f, -230f), new Color(0.3f, 0.62f, 0.38f), () => { PlayerPrefs.Save(); Object.Destroy(canvasGo); });
         StyleLikeShumin(card, null);
         foreach (var t in card.GetComponentsInChildren<Slider>(true)) StyleSlider(t);   // after the card style, so the knob keeps its look
     }
@@ -461,8 +461,8 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
 
         var dim = Rect(canvasGo.transform, "Resume", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.55f));
         var card = Rect(dim.transform, "Card", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1160f, 420f), new Color(0.97f, 0.97f, 0.95f, 1f));
-        Text(card.transform, $"Continue {(GuidedChallenge.SavedStory == FamilyStory.SnowLeopard ? "Snowy" : "Miloy")}'s story?\n<size=70%>You saved on Day {GuidedChallenge.SavedDay}.</size>", 48f, new Color(0.12f, 0.16f, 0.2f), new Vector2(0f, 60f), new Vector2(1080f, 200f));
-        Btn(card.transform, "Continue", new Vector2(-370f, -110f), new Color(0.3f, 0.62f, 0.38f), () =>
+        Text(card.transform, StoryText.Format("ScreenFlow.continue_story", "Continue {0}'s story?\n<size=70%>You saved on Day {1}.</size>", GuidedChallenge.SavedStory == FamilyStory.SnowLeopard ? "Snowy" : "Miloy", GuidedChallenge.SavedDay), 48f, new Color(0.12f, 0.16f, 0.2f), new Vector2(0f, 60f), new Vector2(1080f, 200f));
+        Btn(card.transform, StoryText.Get("ScreenFlow.continue", "Continue"), new Vector2(-370f, -110f), new Color(0.3f, 0.62f, 0.38f), () =>
         {
             if (!GuidedChallenge.PrepareResume(out int sheep, out int leopards)) { StartSimulation(true); return; }
             GuidedMode = true;
@@ -472,8 +472,8 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
             if (AudioManager.Instance != null) AudioManager.Instance.SwitchToSimu();
             Load(Simulation);
         });
-        Btn(card.transform, "New Story", new Vector2(0f, -110f), new Color(0.28f, 0.5f, 0.75f), () => { GuidedChallenge.DeleteSave(); Object.Destroy(canvasGo); ShowFamilyPicker(); });
-        Btn(card.transform, "Back", new Vector2(370f, -110f), new Color(0.55f, 0.55f, 0.55f), () => Object.Destroy(canvasGo));
+        Btn(card.transform, StoryText.Get("ScreenFlow.new_story", "New Story"), new Vector2(0f, -110f), new Color(0.28f, 0.5f, 0.75f), () => { GuidedChallenge.DeleteSave(); Object.Destroy(canvasGo); ShowFamilyPicker(); });
+        Btn(card.transform, StoryText.Get("ScreenFlow.back", "Back"), new Vector2(370f, -110f), new Color(0.55f, 0.55f, 0.55f), () => Object.Destroy(canvasGo));
         StyleLikeShumin(card, "Back");
     }
     // [AI-GENERATED END]

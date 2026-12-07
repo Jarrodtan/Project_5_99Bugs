@@ -65,6 +65,8 @@ public class SimHud : MonoBehaviour
     // [AI-GENERATED] Claude Code (Claude Opus 5.5): the right-hand cards (animal inspection, prediction question) are open;
     // Edit Terrain steps aside until they close.
     static SimHud current;
+    /// <summary>Holiday: the Ecosystem Overview details (View Details) are open; a mission goal can wait for this.</summary>
+    public static bool OverviewDetailsOpen => current != null && current.expanded != null && current.expanded.activeInHierarchy;
     public static bool RightPanelOpen =>
         ContextualQuestions.Showing || (current != null && current.inspection != null && current.inspection.activeInHierarchy);
 
@@ -155,7 +157,7 @@ public class SimHud : MonoBehaviour
 
         ScreenFlow.AddLeaveButton(ownButton: false);   // the confirm box, opened by BackBtn
         HideOldHud(true);
-        SetText("EcosystemTxt", "Himalayan Highlands");
+        SetText("EcosystemTxt", StoryText.Get("SimHud.himalayan_highlands", "Himalayan Highlands"));
         foreach (var n in new[] { "EcosystemTxt", "EcosystemTxt (1)" })   // [AI-GENERATED] Claude Code (Claude Opus 5.5): "Free Exploration" wrapped onto two lines
         {
             var t = Txt(n);
@@ -335,8 +337,38 @@ public class SimHud : MonoBehaviour
 
     // ---------- Live data ----------
 
+    // Holiday: Ecosystem Overview, the Pause / speed / Reset bar and Help stay hidden before the run starts (Free setup
+    // menu, Guided intro card) and while the Back (leave) screen is open. CanvasGroup, not SetActive: other code
+    // toggles these objects and we must not fight it.
+    List<CanvasGroup> startHidden;
+    void HideBeforeStart()
+    {
+        if (startHidden == null)
+        {
+            startHidden = new List<CanvasGroup>();
+            var speedBtn = Find("SpeedBtn");
+            var bar = speedBtn != null && speedBtn.parent != null && speedBtn.parent != transform && speedBtn.parent.GetComponentInChildren<SimHud>(true) == null
+                && Find("DayPanel", speedBtn.parent) == null && Find("EcosystemOverviewPanel", speedBtn.parent) == null && Find("BackBtn", speedBtn.parent) == null ? speedBtn.parent : null;   // only its own little bar
+            var eco = Find("EcosystemTxt");
+            var titleBox = eco != null && eco.parent != null && Find("BackBtn", eco.parent) == null && Find("SettingBtn", eco.parent) == null ? eco.parent : eco;   // the "Himalayan Highlands | Free Exploration" box
+            // Top bar too (day pill, title box, Field Journal); Back and Settings stay so the player can leave / change volume.
+            foreach (var t in new[] { overview != null ? overview.transform : null, expanded != null ? expanded.transform : null, Find("HelpBtn"), bar,
+                                      Find("DayPanel"), titleBox, Find("FieldJournalBtn") })
+                if (t != null) startHidden.Add(UiPrefab.GetOrAdd<CanvasGroup>(t.gameObject));
+            if (bar == null) foreach (var n in new[] { "SpeedBtn", "ResetBtn", "PlayBtn", "PauseBtn", "PlayPauseBtn" }) { var t = Find(n); if (t != null) startHidden.Add(UiPrefab.GetOrAdd<CanvasGroup>(t.gameObject)); }
+        }
+        bool hide = ConfigurationScreen.Open || GuidedChallenge.IntroPending || ScreenFlow.LeaveOpen;
+        foreach (var g in startHidden)
+        {
+            if (g == null) continue;
+            float a = hide ? 0f : 1f;
+            if (g.alpha != a) { g.alpha = a; g.blocksRaycasts = !hide; g.interactable = !hide; }
+        }
+    }
+
     void Update()
     {
+        HideBeforeStart();
         if (expanded != null && expanded.activeSelf && Time.unscaledTime > expandedCloseAt) ShowExpanded(false);
         // The old grey card stays hidden; its selection drives Shumin's inspection panel.
         var info = AnimalInfoUI.Instance;
@@ -395,26 +427,26 @@ public class SimHud : MonoBehaviour
             SetText("ValueTxt", Trend("veg", veg, 2f), vp);
             StatusPill(Find("Status", vp), veg >= 50f ? 2 : veg >= 30f ? 1 : 0);   // was writing into the icon, so the mock-up's "Low!" stayed
             SetBar(Find("Bar_Fill", vp), veg / 100f, Find("Bar_BG", vp));
-            SetText("VegetationTxt", veg < 30f ? "The grass is running low! Blue Sheep may go hungry." : veg < 60f ? "Some grass has been eaten. It grows back over time." : "Plenty of grass for the Blue Sheep to eat.", vp);
+            SetText("VegetationTxt", veg < 30f ? StoryText.Get("SimHud.the_grass_is_running_low", "The grass is running low! Blue Sheep may go hungry.") : veg < 60f ? StoryText.Get("SimHud.some_grass_has_been_eaten", "Some grass has been eaten. It grows back over time.") : "Plenty of grass for the Blue Sheep to eat.", vp);
 
             var wp = Find("WaterPanel", p);
             SetText("ValueNoTxt", $"{water:0}%", wp);
             SetText("ValueTxt", Trend("water", water, 2f), wp);
             StatusPill(Find("Status", wp), water >= 50f ? 2 : water >= 20f ? 1 : 0);
             SetBar(Find("Bar_Fill", wp), water / 100f, Find("Bar_BG", wp));
-            SetText("VegetationTxt", water >= 50f ? "Melting glaciers keep the streams full." : "The streams are running low. Animals may get thirsty.", wp);
+            SetText("VegetationTxt", water >= 50f ? StoryText.Get("SimHud.melting_glaciers_keep_the_streams", "Melting glaciers keep the streams full.") : StoryText.Get("SimHud.the_streams_are_running_low", "The streams are running low. Animals may get thirsty."), wp);
 
             var sp = Find("AnimalPanel_01", p);
-            SetText("HeaderTxt", "Blue Sheep", sp);
+            SetText("HeaderTxt", StoryText.Get("SimHud.blue_sheep", "Blue Sheep"), sp);
             SetText("ValueNoTxt", sheep.ToString(), sp);
             SetText("ValueTxt", Trend("sheep", sheep, 0.5f), sp);
-            SetText("AnimalTxt", sheep == 0 ? "No Blue Sheep left. Snow Leopards will run out of food." : "Blue Sheep graze the meadows. Fewer sheep mean less food for Snow Leopards.", sp);
+            SetText("AnimalTxt", sheep == 0 ? StoryText.Get("SimHud.no_blue_sheep_left_snow", "No Blue Sheep left. Snow Leopards will run out of food.") : StoryText.Get("SimHud.blue_sheep_graze_the_meadows", "Blue Sheep graze the meadows. Fewer sheep mean less food for Snow Leopards."), sp);
 
             var lp = Find("AnimalPanel_02", p);
-            SetText("HeaderTxt", "Snow Leopard", lp);
+            SetText("HeaderTxt", StoryText.Get("SimHud.snow_leopard", "Snow Leopard"), lp);
             SetText("ValueNoTxt", leopards.ToString(), lp);
             SetText("ValueTxt", Trend("leopards", leopards, 0.5f), lp);
-            SetText("AnimalTxt", leopards == 0 ? "No Snow Leopards. Nothing hunts the Blue Sheep now." : "Snow Leopards hunt Blue Sheep. More leopards mean more hunting.", lp);
+            SetText("AnimalTxt", leopards == 0 ? StoryText.Get("SimHud.no_snow_leopards_nothing_hunts", "No Snow Leopards. Nothing hunts the Blue Sheep now.") : StoryText.Get("SimHud.snow_leopards_hunt_blue_sheep", "Snow Leopards hunt Blue Sheep. More leopards mean more hunting."), lp);
         }
     }
 
@@ -453,7 +485,7 @@ public class SimHud : MonoBehaviour
     void StatusPill(Transform pill, int level)
     {
         if (pill == null) return;
-        SetText("Text (TMP)", level == 2 ? "Enough" : level == 1 ? "Low" : "Very low!", pill);
+        SetText("Text (TMP)", level == 2 ? StoryText.Get("SimHud.enough", "Enough") : level == 1 ? StoryText.Get("SimHud.low", "Low") : StoryText.Get("SimHud.very_low", "Very low!"), pill);
         var label = Txt("Text (TMP)", pill);   // the mock-up's "Low!" text is red: colour it to match the pill
         if (label != null) { label.textWrappingMode = TextWrappingModes.NoWrap; label.enableAutoSizing = true; label.fontSizeMin = 18f; }   // "Enough" wrapped onto 2 lines in Guided's narrower pill
         if (label != null) label.color = level == 2 ? new Color(0.24f, 0.5f, 0.3f) : level == 1 ? new Color(0.7f, 0.42f, 0.1f) : new Color(0.75f, 0.2f, 0.2f);
@@ -482,7 +514,7 @@ public class SimHud : MonoBehaviour
         string name = a.species_data != null
             ? System.Text.RegularExpressions.Regex.Replace(a.species_data.speciesName, "(?<=[a-z])(?=[A-Z])", " ") : a.name;
         string sex = a.AnimalSex == AnimalBrain.Sex.Male ? "<color=#3A7BD5>Male</color>" : "<color=#D5487A>Female</color>";
-        SetText("AnimalTxt", (a.IsYoung ? "Baby " : "") + name + "  <size=60%>" + sex + "</size>", p);
+        SetText("AnimalTxt", (a.IsYoung ? StoryText.Get("SimHud.baby", "Baby ") : "") + name + "  <size=60%>" + sex + "</size>", p);
 
         var cond = Find("ConditionPanel", p);
         float hydration = a.HasThirst ? a.curr_thirst : 100f;
@@ -492,7 +524,7 @@ public class SimHud : MonoBehaviour
         Meter(Find("HealthTxt", cond), "HealthBar", health);
         string need = a.curr_hunger <= 0f ? "Starving" : a.HasThirst && a.curr_thirst <= 0f ? StoryText.Get("SimHud.very_thirsty", "Very thirsty")
                     : a.curr_hunger <= 50f || (a.HasThirst && a.curr_thirst <= 50f) ? StoryText.Get("SimHud.hungry_or_thirsty", "Hungry or thirsty") : "Healthy";
-        SetText("CurrentConditionTxt", health < 40f ? "Weak" : need, cond);
+        SetText("CurrentConditionTxt", health < 40f ? StoryText.Get("SimHud.weak", "Weak") : need, cond);
 
         SetText("ActionTxt", ActionWords(a), p);
         SetText("DescriptionTxt", Describe(a) + LifeLine(a), p);
@@ -504,7 +536,7 @@ public class SimHud : MonoBehaviour
     static bool Swimming(AnimalBrain a) => HimalayaRiver.InWater(a.transform.position, AnimalMotionBridge.SwimWithin);
 
     internal static string ActionWords(AnimalBrain a) => Swimming(a)   // also read by GuidedStatsCard
-        ? (a.CurrentAction == AnimalBrain.AnimalAction.Fleeing ? "Swimming away!" : "Swimming")
+        ? (a.CurrentAction == AnimalBrain.AnimalAction.Fleeing ? StoryText.Get("SimHud.swimming_away", "Swimming away!") : StoryText.Get("SimHud.swimming", "Swimming"))
         : a.CurrentAction switch
     {
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): only "Grazing"/"Drinking" once it is at the grass or water

@@ -122,7 +122,7 @@ public class FieldJournalScreen : MonoBehaviour
     readonly Dictionary<Page, string> titles = new()
     {
         { Page.Ecosystem, "Ecosystem" }, { Page.Investigations, "Investigation" },
-        { Page.Observations, "Observations" }, { Page.Facts, StoryText.Get("FieldJournalScreen.did_you_know", "Did You Know?") },
+        { Page.Observations, StoryText.Get("FieldJournalScreen.observations", "Observations") }, { Page.Facts, StoryText.Get("FieldJournalScreen.did_you_know", "Did You Know?") },
     };
     Page current;
     TextMeshProUGUI previousCaption, nextCaption;
@@ -263,7 +263,7 @@ public class FieldJournalScreen : MonoBehaviour
     {
         investigationsPage = PageRoot("InvestigationsPage");
         var p = investigationsPage.transform;
-        Header(p, "Investigations");
+        Header(p, StoryText.Get("FieldJournalScreen.investigations", "Investigations"));
         invSub = Sub(p, "");
 
         // Left: scrolling list of cases.
@@ -308,7 +308,7 @@ public class FieldJournalScreen : MonoBehaviour
         if (listContent == null) return;
         int total = cases.Cases.Count, found = cases.UnlockedCount;
         string findMore = InFreeRun ? StoryText.Get("FieldJournalScreen.keep_watching_this_run_to", "Keep watching this run to find the rest.") : StoryText.Get("FieldJournalScreen.play_free_exploration_to_find", "Play Free Exploration to find the rest.");
-        invSub.text = total == 0 ? "No investigations yet."
+        invSub.text = total == 0 ? StoryText.Get("FieldJournalScreen.no_investigations_yet", "No investigations yet.")
             : found == total ? StoryText.Format("FieldJournalScreen.all_cases_solved", "All {0} cases solved. Great detective work!", total)
             : found == 0 ? StoryText.Format("FieldJournalScreen.cases_to_discover", "{0} cases to discover. Read a clue, then watch what happens to the animals.", total)
             : StoryText.Format("FieldJournalScreen.of_cases_discovered", "{0} of {1} cases discovered. {2}", found, total, findMore);
@@ -338,7 +338,7 @@ public class FieldJournalScreen : MonoBehaviour
         sub.rectTransform.pivot = new Vector2(0.5f, 0f);
         sub.rectTransform.offsetMin = new Vector2(40f, 16f); sub.rectTransform.offsetMax = new Vector2(-230f, 60f);
 
-        var (label, color) = isNew ? ("NEW", Orange) : open ? ("SOLVED", Green) : ("LOCKED", Grey);
+        var (label, color) = isNew ? (StoryText.Get("FieldJournalScreen.new", "NEW"), Orange) : open ? (StoryText.Get("FieldJournalScreen.solved", "SOLVED"), Green) : (StoryText.Get("FieldJournalScreen.locked", "LOCKED"), Grey);
         var pill = Box(row, "Pill", Vector2.zero, new Vector2(180f, 56f), color);
         pill.anchorMin = pill.anchorMax = pill.pivot = new Vector2(1f, 0.5f);
         pill.anchoredPosition = new Vector2(-32f, 0f);
@@ -367,7 +367,7 @@ public class FieldJournalScreen : MonoBehaviour
         bool wasNew = seen.IsNew(cases.Journal, c.Key);
         detailPillBg.gameObject.SetActive(true);
         detailPillBg.color = wasNew ? Orange : open ? Green : Grey;
-        detailPill.text = wasNew ? "NEW!" : open ? "SOLVED" : "LOCKED";
+        detailPill.text = wasNew ? StoryText.Get("FieldJournalScreen.new_bang", "NEW!") : open ? StoryText.Get("FieldJournalScreen.solved", "SOLVED") : StoryText.Get("FieldJournalScreen.locked", "LOCKED");
 
         if (open)
         {
@@ -385,8 +385,8 @@ public class FieldJournalScreen : MonoBehaviour
         {
             detailTitle.text = $"Case {selected + 1}: ???";
             string how = InFreeRun
-                ? "Keep the simulation running and watch what happens to the animals. This case unlocks when it happens."
-                : "Play Free Exploration and watch what happens to the animals. This case unlocks when it happens.";
+                ? StoryText.Get("FieldJournalScreen.keep_the_simulation_running_and", "Keep the simulation running and watch what happens to the animals. This case unlocks when it happens.")
+                : StoryText.Get("FieldJournalScreen.play_free_exploration_and_watch", "Play Free Exploration and watch what happens to the animals. This case unlocks when it happens.");
             detailBody.text = $"<b>Clue</b>\n{c.hint}\n\n<color=#73808A>{how}</color>";
         }
     }
@@ -397,7 +397,7 @@ public class FieldJournalScreen : MonoBehaviour
     {
         observationsPage = PageRoot("ObservationsPage");
         var p = observationsPage.transform;
-        Header(p, "Observations");
+        Header(p, StoryText.Get("FieldJournalScreen.observations", "Observations"));
         obsSub = Sub(p, "");
 
         var graphBox = Box(p, "GraphCard", new Vector2(-500f, -60f), new Vector2(1260f, 880f), Card);
@@ -501,7 +501,7 @@ public class FieldJournalScreen : MonoBehaviour
 
         Tile(root, "GrassTile", 36f, FoodWater.GrassColor, StoryText.Get("FieldJournalScreen.of_the_grass_eaten_today", "of the grass eaten today"), out grassTileValue, out grassTileFoot);
         Tile(root, "WaterTile", 402f, FoodWater.WaterColor, StoryText.Get("FieldJournalScreen.of_the_water_drunk_today", "of the water drunk today"), out waterTileValue, out waterTileFoot);
-        famineMeter = MeterRow(root, "FamineMeter", "Famine level", 214f, "Well fed", "Starving");
+        famineMeter = MeterRow(root, "FamineMeter", StoryText.Get("FieldJournalScreen.famine_level", "Famine level"), 214f, StoryText.Get("FieldJournalScreen.well_fed", "Well fed"), StoryText.Get("FieldJournalScreen.starving", "Starving"));
         thirstMeter = MeterRow(root, "ThirstMeter", StoryText.Get("FieldJournalScreen.thirst_level", "Thirst level"), 334f, StoryText.Get("FieldJournalScreen.not_thirsty", "Not thirsty"), StoryText.Get("FieldJournalScreen.very_thirsty", "Very thirsty"));
         foodWidgets.SetActive(false);
     }
@@ -589,7 +589,7 @@ public class FieldJournalScreen : MonoBehaviour
         if (s == null || !s.Has(perDayKey)) { value.text = "-"; foot.text = ""; return; }
         value.text = $"{s.Get(perDayKey):0}%";
         float total = s.Get(totalKey);
-        foot.text = $"{FoodWater.Amount(total)} full {(verb == "eaten" ? "patches" : "pools")} {verb} so far";
+        foot.text = (verb == "eaten" ? StoryText.Format("FieldJournalScreen.patches_eaten", "{0} full patches eaten so far", FoodWater.Amount(total)) : StoryText.Format("FieldJournalScreen.pools_drunk", "{0} full pools {1} so far", FoodWater.Amount(total), verb));
     }
 
     void RefreshFoodWidgets(PopulationHistory.Sample latest)
@@ -677,7 +677,7 @@ public class FieldJournalScreen : MonoBehaviour
 
         // Right now: one line per animal (and per resource line that is switched on).
         // A long or fast run fills the history and its oldest days are dropped: compare with the first day still kept.
-        string since = h.Count >= h.Capacity ? $"since {graph.TimeLabel(first.Tick)}" : "since the start";
+        string since = h.Count >= h.Capacity ? StoryText.Format("FieldJournalScreen.since", "since {0}", graph.TimeLabel(first.Tick)) : StoryText.Get("FieldJournalScreen.since_the_start", "since the start");
         var sb = new StringBuilder();
         sb.Append("<b>").Append(live ? "Right now" : StoryText.Get("FieldJournalScreen.at_the_end", "At the end")).Append(" · ").Append(day).Append("</b>\n");
         if (foodView) AppendFoodNow(sb, h, last, since);
@@ -709,7 +709,7 @@ public class FieldJournalScreen : MonoBehaviour
 
         // In Free Exploration the graph is how cases are found: show what to watch for next.
         var clue = InFreeRun && !foodView ? NextClue() : null;   // the clue is on the Animals view
-        if (clue != null) sb.Append("\n<b>Clue to watch for</b>\n").Append(clue).Append('\n');
+        if (clue != null) sb.Append(StoryText.Get("FieldJournalScreen.clue_to_watch", "\n<b>Clue to watch for</b>\n")).Append(clue).Append('\n');
         summary.text = sb.ToString().TrimEnd();
     }
 
@@ -720,7 +720,7 @@ public class FieldJournalScreen : MonoBehaviour
     {
         runsPage = PageRoot("RunsPage");
         var p = runsPage.transform;
-        Header(p, "My Runs");
+        Header(p, StoryText.Get("FieldJournalScreen.my_runs", "My Runs"));
         runsSub = Sub(p, "");
 
         // Left: scrolling list of saved runs (same setup as the case list).
@@ -755,7 +755,7 @@ public class FieldJournalScreen : MonoBehaviour
         Place(runBody.rectTransform, new Vector2(56f, -510f), new Vector2(868f, 270f));
 
         starsHint = Text(detail,
-            $"<b>How to earn stars</b>\n" +
+            StoryText.Get("FieldJournalScreen.how_to_earn_stars", "<b>How to earn stars</b>\n") +
             StoryText.Format("FieldJournalScreen.star_last_days_stars_both", "1 star: last {0} days  ·  2 stars: both animals still alive at the end  ·  3 stars: last all {1} days", RunRewards.SeasonDays, RunRewards.FullRunDays),
             28f, Muted, FontStyles.Normal, TextAlignmentOptions.TopLeft);
         Place(starsHint.rectTransform, new Vector2(56f, -790f), new Vector2(868f, 80f));
@@ -807,7 +807,7 @@ public class FieldJournalScreen : MonoBehaviour
         var pill = Box(row, "Pill", Vector2.zero, new Vector2(180f, 56f), isBest ? Orange : Green);
         pill.anchorMin = pill.anchorMax = pill.pivot = new Vector2(1f, 0.5f);
         pill.anchoredPosition = new Vector2(-32f, 0f);
-        Fill(Text(pill, isBest ? "BEST" : $"{r.stars} / 3 stars", 28f, Color.white, FontStyles.Bold, TextAlignmentOptions.Center).rectTransform);
+        Fill(Text(pill, isBest ? StoryText.Get("FieldJournalScreen.best", "BEST") : StoryText.Format("FieldJournalScreen.stars", "{0} / 3 stars", r.stars), 28f, Color.white, FontStyles.Bold, TextAlignmentOptions.Center).rectTransform);
     }
 
     void ShowRunDetail()
@@ -832,13 +832,13 @@ public class FieldJournalScreen : MonoBehaviour
         sb.Append(StoryText.Get("FieldJournalScreen.most_blue_sheep", "Most blue sheep: ")).Append(r.peaksheep).Append('\n');
         sb.Append(StoryText.Get("FieldJournalScreen.most_snow_leopards", "Most snow leopards: ")).Append(r.peakleopard).Append('\n');
         sb.Append(StoryText.Get("FieldJournalScreen.at_the_end_2", "At the end: ")).Append(r.endsheep).Append(" sheep, ").Append(r.endleopard).Append(" leopards, ").Append(r.endtrees).Append(" trees");
-        if (r.cases != null && r.cases.Count > 0) sb.Append("\nCases found: ").Append(r.cases.Count);
+        if (r.cases != null && r.cases.Count > 0) sb.Append(StoryText.Get("FieldJournalScreen.cases_found", "\nCases found: ")).Append(r.cases.Count);
         runBody.text = sb.ToString();
     }
 
     static string CompareRuns(MyRuns now, MyRuns before)
     {
-        if (before == null) return "This was your first saved run. Come back and beat it!";
+        if (before == null) return StoryText.Get("FieldJournalScreen.this_was_your_first_saved", "This was your first saved run. Come back and beat it!");
         int diff = now.days_survived - before.days_survived;
         string head = StoryText.Format("FieldJournalScreen.run_before_days_this_run", "Run before: {0} days. This run: {1} days.", before.days_survived, now.days_survived);
         return diff > 0 ? StoryText.Format("FieldJournalScreen.you_lasted_days_longer", "{0}\nYou lasted {1} days longer!", head, diff)
@@ -912,8 +912,8 @@ public class FieldJournalScreen : MonoBehaviour
         }
         int starving = Mathf.RoundToInt(last.Get(FoodWater.Starving)), parched = Mathf.RoundToInt(last.Get(FoodWater.Dehydrated));
         string warn = Hex(FoodWater.FamineColor);
-        if (starving > 0) sb.Append("<color=#").Append(warn).Append("><b>").Append(starving).Append(starving == 1 ? " animal is" : " animals are").Append(" starving right now!</b></color>\n");
-        if (parched > 0) sb.Append("<color=#").Append(warn).Append("><b>").Append(parched).Append(parched == 1 ? " animal is" : " animals are").Append(" out of water and getting weak!</b></color>\n");
+        if (starving > 0) sb.Append("<color=#").Append(warn).Append("><b>").Append(starving).Append(starving == 1 ? StoryText.Get("FieldJournalScreen.animal_is", " animal is") : StoryText.Get("FieldJournalScreen.animals_are", " animals are")).Append(StoryText.Get("FieldJournalScreen.starving_now", " starving right now!</b></color>\n"));
+        if (parched > 0) sb.Append("<color=#").Append(warn).Append("><b>").Append(parched).Append(parched == 1 ? StoryText.Get("FieldJournalScreen.animal_is", " animal is") : StoryText.Get("FieldJournalScreen.animals_are", " animals are")).Append(StoryText.Get("FieldJournalScreen.out_of_water", " out of water and getting weak!</b></color>\n"));
         if (last.Has(FoodWater.Animals) && last.Get(FoodWater.Animals) < 0.5f) sb.Append(StoryText.Get("FieldJournalScreen.color_a_no_animals_are", "<color=#73808A>No animals are left to eat or drink.</color>\n"));
     }
 
@@ -982,7 +982,7 @@ public class FieldJournalScreen : MonoBehaviour
         badge.anchorMin = badge.anchorMax = Vector2.one;
         badge.pivot = new Vector2(0.75f, 0.6f);
         badge.anchoredPosition = Vector2.zero;
-        Fill(Text(badge, "NEW", 26f, Color.white, FontStyles.Bold, TextAlignmentOptions.Center).rectTransform);
+        Fill(Text(badge, StoryText.Get("FieldJournalScreen.new", "NEW"), 26f, Color.white, FontStyles.Bold, TextAlignmentOptions.Center).rectTransform);
         badge.gameObject.SetActive(false);
         return badge.gameObject;
     }

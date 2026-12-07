@@ -36,7 +36,7 @@ public static partial class ScreenFlow
         StyleLikeShumin(card, "");   // cream card, brown edge, Chewy font (before the choices, so they keep their own look)
 
         // Back: plain outlined button, so the two green Follow buttons are the obvious choices.
-        var back = Btn(card.transform, "Back", new Vector2(0f, -385f), Cream, CloseFamilyPicker);
+        var back = Btn(card.transform, StoryText.Get("FamilyPicker.back", "Back"), new Vector2(0f, -385f), Cream, CloseFamilyPicker);
         ((RectTransform)back.transform).sizeDelta = new Vector2(260f, 80f);
         var backEdge = back.AddComponent<Outline>();
         backEdge.effectColor = Brown;
@@ -84,7 +84,7 @@ public static partial class ScreenFlow
         Text(choice.transform, name, 60f, Ink, new Vector2(0f, 30f), new Vector2(600f, 80f));
         Text(choice.transform, $"the {species}", 32f, Brown, new Vector2(0f, -25f), new Vector2(600f, 50f));
         Text(choice.transform, blurb, 27f, Ink, new Vector2(0f, -105f), new Vector2(560f, 110f));
-        Text(choice.transform, $"Starts with {sheep} Blue Sheep and {leopards} Snow Leopard{(leopards == 1 ? "" : "s")}",
+        Text(choice.transform, (leopards == 1 ? StoryText.Format("FamilyPicker.starts_with_one", "Starts with {0} Blue Sheep and 1 Snow Leopard", sheep) : StoryText.Format("FamilyPicker.starts_with", "Starts with {0} Blue Sheep and {1} Snow Leopards", sheep, leopards)),
              24f, Brown, new Vector2(0f, -178f), new Vector2(600f, 36f));
 
         var follow = Btn(choice.transform, $"Follow {name}", new Vector2(0f, -235f), new Color(0.3f, 0.62f, 0.38f), pick);

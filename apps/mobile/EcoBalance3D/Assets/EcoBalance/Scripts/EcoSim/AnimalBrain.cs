@@ -1228,7 +1228,7 @@ public class AnimalBrain : MonoBehaviour
 
         if (best == AnimalAction.Hunting && CurrentAction != AnimalAction.Hunting && prey != null)
             DramaDirector.Report(DramaDirector.Moment.Hunt, transform,
-                $"A {SpeciesLabel(species_data)} is stalking a {SpeciesLabel(prey_brain != null ? prey_brain.species_data : null)}!");
+                StoryText.Format("AnimalBrain.stalking", "A {0} is stalking a {1}!", SpeciesLabel(species_data), SpeciesLabel(prey_brain != null ? prey_brain.species_data : null)));
 
         CurrentAction = best;
         CurrentTargetName = TargetName(best);
@@ -1782,7 +1782,7 @@ public class AnimalBrain : MonoBehaviour
                 huntRestTimer = giveUpRestSeconds;
                 agent.ResetPath();
                 DramaDirector.Report(DramaDirector.Moment.Catch, transform,
-                    $"The {SpeciesLabel(prey_brain != null ? prey_brain.species_data : null)} got away! The {SpeciesLabel(species_data)} is out of breath.");
+                    StoryText.Format("AnimalBrain.got_away", "The {0} got away! The {1} is out of breath.", SpeciesLabel(prey_brain != null ? prey_brain.species_data : null), SpeciesLabel(species_data)));
                 return false;
             }
         }
@@ -1836,7 +1836,7 @@ public class AnimalBrain : MonoBehaviour
             if (sprintTimer > maxSprintSeconds)
             {
                 DramaDirector.Report(DramaDirector.Moment.Catch, transform,
-                    $"The {SpeciesLabel(remembered_prey != null ? remembered_prey.species_data : null)} got away! The {SpeciesLabel(species_data)} is out of breath.");
+                    StoryText.Format("AnimalBrain.got_away", "The {0} got away! The {1} is out of breath.", SpeciesLabel(remembered_prey != null ? remembered_prey.species_data : null), SpeciesLabel(species_data)));
                 GiveUpHunt();
                 return false;
             }

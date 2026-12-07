@@ -69,23 +69,32 @@ public static class GuidedEffects
             string what = Words(e.kind, e.value, pred);
             if (what == null) continue;
             int left = System.Math.Max(1, e.untilDay - today);
-            string line = $"{what}: {left} day{(left == 1 ? "" : "s")} left";
+            string line = left == 1
+                ? StoryText.Format("GuidedEffects.day_left", "{0}: 1 day left", what)
+                : StoryText.Format("GuidedEffects.days_left", "{0}: {1} days left", what, left);
             if (!lines.Contains(line)) lines.Add(line);
         }
         return lines;
     }
 
+    // Card wording lives in StoryText.json (keys "GuidedEffects.*"); the strings here are only the fallback.
     static string Words(Kind k, float v, bool pred)
     {
         bool up = v > 1f;
         switch (k)
         {
-            case Kind.SheepThirst when !pred: case Kind.LeopardThirst when pred: return up ? "Gets thirsty faster" : "Gets thirsty slower";
-            case Kind.SheepHunger when !pred: case Kind.LeopardHunger when pred: return up ? "Gets hungry faster" : "Gets hungry slower";
-            case Kind.SheepDetection when !pred: case Kind.LeopardDetection when pred: return up ? "Spots others from further" : "Spots others only up close";
-            case Kind.HerdCohesion when !pred: return up ? "Herd stays close" : "Herd spreads out";
-            case Kind.PlantRegen: return up ? "Grass grows faster" : "Grass grows slower";
-            case Kind.HuntSuccess when pred: return v > 0f ? "Hunting is easier" : "Hunting is harder";
+            case Kind.SheepThirst when !pred: case Kind.LeopardThirst when pred:
+                return up ? StoryText.Get("GuidedEffects.thirsty_faster", "Gets thirsty faster") : StoryText.Get("GuidedEffects.thirsty_slower", "Gets thirsty slower");
+            case Kind.SheepHunger when !pred: case Kind.LeopardHunger when pred:
+                return up ? StoryText.Get("GuidedEffects.hungry_faster", "Gets hungry faster") : StoryText.Get("GuidedEffects.hungry_slower", "Gets hungry slower");
+            case Kind.SheepDetection when !pred: case Kind.LeopardDetection when pred:
+                return up ? StoryText.Get("GuidedEffects.spots_further", "Spots others from further") : StoryText.Get("GuidedEffects.spots_close", "Spots others only up close");
+            case Kind.HerdCohesion when !pred:
+                return up ? StoryText.Get("GuidedEffects.herd_close", "Herd stays close") : StoryText.Get("GuidedEffects.herd_spreads", "Herd spreads out");
+            case Kind.PlantRegen:
+                return up ? StoryText.Get("GuidedEffects.grass_faster", "Grass grows faster") : StoryText.Get("GuidedEffects.grass_slower", "Grass grows slower");
+            case Kind.HuntSuccess when pred:
+                return v > 0f ? StoryText.Get("GuidedEffects.hunting_easier", "Hunting is easier") : StoryText.Get("GuidedEffects.hunting_harder", "Hunting is harder");
             default: return null;
         }
     }

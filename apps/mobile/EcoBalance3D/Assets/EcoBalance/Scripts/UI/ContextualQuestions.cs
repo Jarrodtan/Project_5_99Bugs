@@ -80,7 +80,7 @@ public class ContextualQuestions : MonoBehaviour
                 outcomes = new[] {
                     new Outcome { happened = () => sheepStarved > 0, reflection = StoryText.Get("ContextualQuestions.some_blue_sheep_couldn_t", "Some Blue Sheep couldn't find enough food and died. How does this compare with your prediction?") },
                     new Outcome { happened = () => veg >= 50f && sheep > 0, reflection = StoryText.Get("ContextualQuestions.the_grass_has_grown_back", "The grass has grown back, and some Blue Sheep survived! How does this compare with your prediction?") },
-                    new Outcome { happened = () => lowVegSinceDay >= 0f && Day - lowVegSinceDay >= 3f && sheep > 0 && sheepStarved == 0, reflection = "The grass is still scarce, but some Blue Sheep are surviving. What do you think might happen next?" } } },
+                    new Outcome { happened = () => lowVegSinceDay >= 0f && Day - lowVegSinceDay >= 3f && sheep > 0 && sheepStarved == 0, reflection = StoryText.Get("ContextualQuestions.the_grass_is_still_scarce", "The grass is still scarce, but some Blue Sheep are surviving. What do you think might happen next?") } } },
             new Question {
                 id = "CQ02", situation = StoryText.Get("ContextualQuestions.there_are_a_lot_fewer", "There are a lot fewer Blue Sheep now."),
                 question = StoryText.Get("ContextualQuestions.how_might_fewer_blue_sheep", "How might fewer Blue Sheep affect the Snow Leopards?"),
@@ -93,7 +93,7 @@ public class ContextualQuestions : MonoBehaviour
                 outcomes = new[] {
                     new Outcome { happened = () => leopardGotHungry && sheep > 0, reflection = StoryText.Get("ContextualQuestions.a_snow_leopard_is_getting", "A Snow Leopard is getting very hungry while fewer Blue Sheep are around. How does this compare with your prediction?") },
                     new Outcome { happened = () => catches > 0, reflection = StoryText.Get("ContextualQuestions.a_snow_leopard_managed_to", "A Snow Leopard managed to catch a Blue Sheep and find food! How does this compare with your prediction?") },
-                    new Outcome { happened = () => DaysPassed(3f) && leopards > 0 && leopardsStarved == 0, reflection = "The Snow Leopards are still surviving even though there are fewer Blue Sheep. What do you think might happen next?" } } },
+                    new Outcome { happened = () => DaysPassed(3f) && leopards > 0 && leopardsStarved == 0, reflection = StoryText.Get("ContextualQuestions.the_snow_leopards_are_still", "The Snow Leopards are still surviving even though there are fewer Blue Sheep. What do you think might happen next?") } } },
             new Question {
                 id = "CQ03", situation = StoryText.Get("ContextualQuestions.there_are_no_snow_leopards", "There are no Snow Leopards left."),
                 question = StoryText.Get("ContextualQuestions.what_might_happen_to_the_2", "What might happen to the Blue Sheep without Snow Leopards?"),
@@ -106,7 +106,7 @@ public class ContextualQuestions : MonoBehaviour
                 outcomes = new[] {
                     new Outcome { happened = () => sheepBirths > 0 && sheep > sheepAtPrediction, reflection = StoryText.Get("ContextualQuestions.the_blue_sheep_population_has", "The Blue Sheep population has grown without Snow Leopards around! How does this compare with your prediction?") },
                     new Outcome { happened = () => sheepDeaths > 0 && sheep < sheepAtPrediction, reflection = StoryText.Get("ContextualQuestions.even_without_snow_leopards_the", "Even without Snow Leopards, the Blue Sheep population has decreased. What else might affect their survival?") },
-                    new Outcome { happened = () => DaysPassed(5f) && sheep == sheepAtPrediction && sheepBirths == 0 && sheepDeaths == 0, reflection = "The Blue Sheep population has stayed the same so far. What might happen if we observe it for longer?" } } },
+                    new Outcome { happened = () => DaysPassed(5f) && sheep == sheepAtPrediction && sheepBirths == 0 && sheepDeaths == 0, reflection = StoryText.Get("ContextualQuestions.the_blue_sheep_population_same", "The Blue Sheep population has stayed the same so far. What might happen if we observe it for longer?") } } },
             new Question {
                 id = "CQ04", situation = StoryText.Get("ContextualQuestions.there_are_no_blue_sheep", "There are no Blue Sheep left."),
                 question = StoryText.Get("ContextualQuestions.what_might_happen_to_the_3", "What might happen to the Snow Leopards without Blue Sheep to hunt?"),
@@ -118,8 +118,8 @@ public class ContextualQuestions : MonoBehaviour
                 trigger = () => lastSheep >= 1 && sheep == 0 && leopards > 0,
                 outcomes = new[] {
                     new Outcome { happened = () => leopardsStarved > 0, reflection = StoryText.Get("ContextualQuestions.a_snow_leopard_couldn_t", "A Snow Leopard couldn't find enough food and died. How does this compare with your prediction?") },
-                    new Outcome { happened = () => leopardGotHungry && sheep == 0, reflection = "A Snow Leopard is becoming very hungry because there are no Blue Sheep left to hunt. What do you think might happen next?" },
-                    new Outcome { happened = () => DaysPassed(3f) && leopards > 0 && leopardsStarved == 0, reflection = "The Snow Leopards have survived without Blue Sheep for now. Do you think they can continue surviving without food?" } } },
+                    new Outcome { happened = () => leopardGotHungry && sheep == 0, reflection = StoryText.Get("ContextualQuestions.a_snow_leopard_is_becoming", "A Snow Leopard is becoming very hungry because there are no Blue Sheep left to hunt. What do you think might happen next?") },
+                    new Outcome { happened = () => DaysPassed(3f) && leopards > 0 && leopardsStarved == 0, reflection = StoryText.Get("ContextualQuestions.the_snow_leopards_have_survived", "The Snow Leopards have survived without Blue Sheep for now. Do you think they can continue surviving without food?") } } },
             new Question {
                 id = "CQ05", situation = StoryText.Get("ContextualQuestions.the_blue_sheep_herd_is_2", "The Blue Sheep herd is growing!"),
                 question = StoryText.Get("ContextualQuestions.what_might_happen_to_the_4", "What might happen to the grass if there are more Blue Sheep?"),
@@ -256,10 +256,10 @@ public class ContextualQuestions : MonoBehaviour
         wasRunning = speed != null && speed.IsRunning;
         if (speed != null) speed.Pause();
 
-        SetText(predictionPanel, "TitleTxt", "Let's Predict!");
+        SetText(predictionPanel, "TitleTxt", StoryText.Get("ContextualQuestions.lets_predict", "Let's Predict!"));
         SetText(predictionPanel, "ContextualTxt", q.situation);
         SetText(predictionPanel, "QuestionTxt", q.question);
-        SetText(predictionPanel, "ExplainationTxt", "Pick what you think will happen, then press Confirm.");
+        SetText(predictionPanel, "ExplainationTxt", StoryText.Get("ContextualQuestions.pick_what_you_think_will", "Pick what you think will happen, then press Confirm."));
         for (int i = 0; i < 3; i++)
         {
             var b = Find(predictionPanel, $"OptionBtn_0{i + 1}");
@@ -280,11 +280,11 @@ public class ContextualQuestions : MonoBehaviour
     void Confirm()
     {
         if (active == null || picked < 0) return;
-        SetText(confirmPanel, "TitleTxt", "Your Prediction");
-        SetText(confirmPanel, "YouChoseTxt", "You chose:");
+        SetText(confirmPanel, "TitleTxt", StoryText.Get("ContextualQuestions.your_prediction", "Your Prediction"));
+        SetText(confirmPanel, "YouChoseTxt", StoryText.Get("ContextualQuestions.you_chose", "You chose:"));
         SetText(confirmPanel, "PredictionChoiceTxt", active.options[picked]);
         SetText(confirmPanel, "InterestingTxt", active.feedback[picked]);
-        SetText(confirmPanel, "WatchTxt", "Keep watching the highlands. We'll tell you what happens!");
+        SetText(confirmPanel, "WatchTxt", StoryText.Get("ContextualQuestions.keep_watching_the_highlands_well", "Keep watching the highlands. We'll tell you what happens!"));
         SetText(confirmPanel, "EducationalTxt", active.learning);
         Show(confirmPanel);
 
@@ -303,11 +303,11 @@ public class ContextualQuestions : MonoBehaviour
         Showing = true;
         wasRunning = speed != null && speed.IsRunning;
         if (speed != null) speed.Pause();
-        SetText(occurredPanel, "TitleTxt", "Something Happened!");
-        SetText(occurredPanel, "YouChoseTxt", "You predicted:");
+        SetText(occurredPanel, "TitleTxt", StoryText.Get("ContextualQuestions.something_happened", "Something Happened!"));
+        SetText(occurredPanel, "YouChoseTxt", StoryText.Get("ContextualQuestions.you_predicted", "You predicted:"));
         SetText(occurredPanel, "PredictionChoiceTxt", q.options[watchingPick]);
         SetText(occurredPanel, "ObservedTxt", o.reflection);
-        SetText(occurredPanel, "WatchTxt", "There's no right or wrong answer: scientists learn by predicting and watching!");
+        SetText(occurredPanel, "WatchTxt", StoryText.Get("ContextualQuestions.theres_no_right_or_wrong", "There's no right or wrong answer: scientists learn by predicting and watching!"));
         SetText(occurredPanel, "EducationalTxt", q.learning);
         watching = null;
         active = null;

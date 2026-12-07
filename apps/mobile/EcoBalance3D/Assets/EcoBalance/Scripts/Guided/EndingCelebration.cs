@@ -58,7 +58,7 @@ public static class EndingCelebration
         CountUp(runner, GuidedScreens.Find(GuidedScreens.Find(root, "GrassCard"), "ValueTxt"), result.vegetation, "%", 0.4f);
         CountUp(runner, GuidedScreens.Find(GuidedScreens.Find(root, "AnimalCard01"), "ValueTxt"), result.sheep, "", 0.55f);
         CountUp(runner, GuidedScreens.Find(GuidedScreens.Find(root, "AnimalCard02"), "ValueTxt"), result.leopards, "", 0.7f);
-        if (result.isNew && title != null) Sticker(runner, title, "NEW ENDING!", 1.0f);
+        if (result.isNew && title != null) Sticker(runner, title, StoryText.Get("EndingCelebration.new_ending", "NEW ENDING!"), 1.0f);
         BadgeRow(runner, badges, result);
         runner.StartCoroutine(Later(0.3f, () => Burst(root, 120, !Celebrate(result))));
     }
@@ -66,7 +66,7 @@ public static class EndingCelebration
     // The badges panel: a heading, the three medals (earned in colour, new ones pop and sparkle), and the progress.
     static void BadgeRow(MonoBehaviour runner, RectTransform panel, GuidedScreens.Result result)
     {
-        var head = Text(panel, "Badges", 40f, new Color(0.22f, 0.16f, 0.1f), FontStyles.Bold);
+        var head = Text(panel, StoryText.Get("EndingCelebration.badges", "Badges"), 40f, new Color(0.22f, 0.16f, 0.1f), FontStyles.Bold);
         Stretch(head.rectTransform, new Vector2(0f, 0.78f), new Vector2(1f, 0.97f));
         var row = new GameObject("BadgeRow", typeof(RectTransform)).GetComponent<RectTransform>();
         row.SetParent(panel, false);

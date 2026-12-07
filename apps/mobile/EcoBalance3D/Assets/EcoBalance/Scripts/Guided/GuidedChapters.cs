@@ -136,7 +136,7 @@ public partial class GuidedChallenge
     {
         if (introPanel == null) return false;
         FillShuminChapterCard(ch);
-        SetText(Find(introPanel, "StartBtn"), "Text (TMP)", "Continue");
+        SetText(Find(introPanel, "StartBtn"), "Text (TMP)", StoryText.Get("GuidedChapters.continue", "Continue"));
         OnClick(introPanel, "StartBtn", CloseChapter);
         chapterBlocker = IntroBlocker();
         SimHud.SetWeatherVisible(false);
@@ -183,7 +183,7 @@ public partial class GuidedChallenge
         Label(card.transform, "", 36f, new Color(0.2f, 0.24f, 0.28f), 80f, 150f, 170f, TextAlignmentOptions.Top).name = "ChapterText";
         var b = Box(card.transform, "Continue", new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(330f, 100f), new Color(0.3f, 0.62f, 0.38f), new Vector2(0.5f, 0f));
         b.AddComponent<Button>();
-        Label(b.transform, "Continue", 36f, Color.white);
+        Label(b.transform, StoryText.Get("GuidedChapters.continue", "Continue"), 36f, Color.white);
         ScreenFlow.StyleLikeShumin(card, null);   // cream card, brown edge, Chewy font, Shu Min's green button
         return panel;
     }

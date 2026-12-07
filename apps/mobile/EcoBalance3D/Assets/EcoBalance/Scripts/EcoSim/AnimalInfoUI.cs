@@ -322,7 +322,7 @@ public class AnimalInfoUI : MonoBehaviour
 
             case AnimalBrain.AnimalAction.Roaming:
             default:
-                return selectedAnimal != null && selectedAnimal.IsLookingAround ? "Looking around" : "Roaming";
+                return selectedAnimal != null && selectedAnimal.IsLookingAround ? StoryText.Get("AnimalInfoUI.looking_around", "Looking around") : StoryText.Get("AnimalInfoUI.roaming", "Roaming");
         }
     }
 }
