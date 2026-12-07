@@ -20,6 +20,8 @@ public static class UiPrefabMaker
         if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets/EcoBalance/Resources", "UI");
         int made = 0;
         made += Make(GuidedStatsCard.PrefabPath, parent => GuidedStatsCard.BuildDefault(parent), StatsCardSprites);
+        made += Make(GuidedChallenge.TrackerPrefab, GuidedChallenge.BuildMissionTracker, null);
+        made += Make(GuidedChallenge.DonePrefab, GuidedChallenge.BuildMissionDone, null);
         AssetDatabase.SaveAssets();
         Debug.Log($"[UiPrefabMaker] {made} new UI prefab(s) in {Folder}. Existing ones were left as they are.");
     }

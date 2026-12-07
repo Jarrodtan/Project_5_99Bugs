@@ -376,11 +376,13 @@ public partial class GuidedChallenge
     }
 
     // 28 Nov visual check: no empty band under the goals when the tracker has no buttons (Back / Skip).
+    float trackerFullHeight;
     void FitTracker()
     {
         var rt = (RectTransform)missionTracker.transform;
-        bool buttons = trackerBack.activeSelf || trackerSkip.activeSelf;
-        float h = buttons ? 330f : 230f;
+        bool buttons = (trackerBack != null && trackerBack.activeSelf) || (trackerSkip != null && trackerSkip.activeSelf);
+        if (trackerFullHeight <= 0f) trackerFullHeight = rt.sizeDelta.y;   // the prefab's height (designer-set), 330 by default
+        float h = buttons ? trackerFullHeight : trackerFullHeight - 100f;
         var lr = trackerList.rectTransform;
         lr.offsetMin = new Vector2(lr.offsetMin.x, buttons ? 110f : 20f);   // the goal list uses the space the buttons would take
         var tr = trackerTitle.rectTransform;
@@ -472,30 +474,60 @@ public partial class GuidedChallenge
         ScreenFlow.StyleLikeShumin(card, null);
         eventCardGo.SetActive(false);
 
-        // Tracker: a small card at the top while the player looks around and taps (no dim: the world must be tappable).
-        missionTracker = Box(root, "Mission tracker", new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(860f, 330f), new Color(0.97f, 0.97f, 0.95f, 0.95f), new Vector2(0.5f, 1f));
-        trackerTitle = Label(missionTracker.transform, "", 38f, ink, 30f, 18f, 260f, TextAlignmentOptions.Top);
-        trackerList = Label(missionTracker.transform, "", 28f, body, 40f, 80f, 110f, TextAlignmentOptions.TopLeft);
-        trackerBack = ButtonGo(missionTracker.transform, "Back to choices", new Vector2(-200f, 14f), grey, BackToChoices, 340f, 80f);
-        trackerSkip = ButtonGo(missionTracker.transform, "Skip", new Vector2(220f, 14f), grey, SkipMission, 220f, 80f);
-        ScreenFlow.StyleLikeShumin(missionTracker, null);
+        // Holiday: tracker and completion card are prefabs designers can edit (Resources/UI/...), see UiPrefab.
+        missionTracker = UiPrefab.LoadOrBuild(TrackerPrefab, root, BuildMissionTracker);
+        trackerTitle = UiPrefab.Part<TextMeshProUGUI>(missionTracker, "TrackerTitle");
+        trackerList = UiPrefab.Part<TextMeshProUGUI>(missionTracker, "TrackerList");
+        trackerBack = UiPrefab.OnClick(missionTracker, "BackButton", BackToChoices);
+        trackerSkip = UiPrefab.OnClick(missionTracker, "SkipButton", SkipMission);
         missionTracker.SetActive(false);
         trackerSkip.SetActive(false);
 
-        // Completion card.
-        missionDone = Dim(root, "Mission complete");
-        var doneCard = Box(missionDone.transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100f, 700f), new Color(0.97f, 0.97f, 0.95f, 1f));
-        doneTitle = Label(doneCard.transform, "", 54f, ink, 60f, 40f, 580f, TextAlignmentOptions.Top);
-        doneText = Label(doneCard.transform, "", 34f, body, 70f, 150f, 180f, TextAlignmentOptions.Top);
-        ButtonGo(doneCard.transform, "Continue", new Vector2(0f, 50f), green, CloseMission);
-        ScreenFlow.StyleLikeShumin(doneCard, null);
+        missionDone = UiPrefab.LoadOrBuild(DonePrefab, root, BuildMissionDone);
+        doneTitle = UiPrefab.Part<TextMeshProUGUI>(missionDone, "DoneTitle");
+        doneText = UiPrefab.Part<TextMeshProUGUI>(missionDone, "DoneText");
+        UiPrefab.OnClick(missionDone, "ContinueButton", CloseMission);
         missionDone.SetActive(false);
+    }
+
+    public const string TrackerPrefab = "UI/MissionTracker", DonePrefab = "UI/MissionComplete";
+
+    /// <summary>Default look of the mission tracker: a small card at the top while the player looks around and
+    /// taps (no dim: the world must be tappable). Parts: TrackerTitle, TrackerList, BackButton, SkipButton.</summary>
+    public static GameObject BuildMissionTracker(Transform root)
+    {
+        var ink = new Color(0.12f, 0.16f, 0.2f);
+        var body = new Color(0.2f, 0.24f, 0.28f);
+        var grey = new Color(0.55f, 0.55f, 0.55f);
+        var go = Box(root, "MissionTracker", new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(860f, 330f), new Color(0.97f, 0.97f, 0.95f, 0.95f), new Vector2(0.5f, 1f));
+        Label(go.transform, "", 38f, ink, 30f, 18f, 260f, TextAlignmentOptions.Top).name = "TrackerTitle";
+        Label(go.transform, "", 28f, body, 40f, 80f, 110f, TextAlignmentOptions.TopLeft).name = "TrackerList";
+        ButtonGo(go.transform, "Back to choices", new Vector2(-200f, 14f), grey, null, 340f, 80f).name = "BackButton";
+        ButtonGo(go.transform, "Skip", new Vector2(220f, 14f), grey, null, 220f, 80f).name = "SkipButton";
+        ScreenFlow.StyleLikeShumin(go, null);
+        return go;
+    }
+
+    /// <summary>Default look of the "Mission complete" card. Parts: DoneTitle, DoneText, ContinueButton.</summary>
+    public static GameObject BuildMissionDone(Transform root)
+    {
+        var ink = new Color(0.12f, 0.16f, 0.2f);
+        var body = new Color(0.2f, 0.24f, 0.28f);
+        var green = new Color(0.3f, 0.62f, 0.38f);
+        var go = Dim(root, "MissionComplete");
+        var doneCard = Box(go.transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100f, 700f), new Color(0.97f, 0.97f, 0.95f, 1f));
+        Label(doneCard.transform, "", 54f, ink, 60f, 40f, 580f, TextAlignmentOptions.Top).name = "DoneTitle";
+        Label(doneCard.transform, "", 34f, body, 70f, 150f, 180f, TextAlignmentOptions.Top).name = "DoneText";
+        ButtonGo(doneCard.transform, "Continue", new Vector2(0f, 50f), green, null).name = "ContinueButton";
+        ScreenFlow.StyleLikeShumin(doneCard, null);
+        return go;
     }
 
     static GameObject ButtonGo(Transform parent, string text, Vector2 pos, Color color, UnityEngine.Events.UnityAction onClick, float width = 330f, float height = 100f)
     {
         var b = Box(parent, text, new Vector2(0.5f, 0f), pos, new Vector2(width, height), color, new Vector2(0.5f, 0f));
-        b.AddComponent<Button>().onClick.AddListener(onClick);
+        var btn = b.AddComponent<Button>();
+        if (onClick != null) btn.onClick.AddListener(onClick);
         Label(b.transform, text, height * 0.36f, Color.white, 12f);
         return b;
     }
