@@ -245,7 +245,7 @@ public class CameraModeController : MonoBehaviour
         }
     }
 
-    // SCRUM-380 + SCRUM-384: in Guided, "Follow" is the chosen story's named family (Milo or Snowy, main animal
+    // SCRUM-380 + SCRUM-384: in Guided, "Follow" is the chosen story's named family (Miloy or Snowy, main animal
     // first) and "Watch" is the other species. Free mode has no family, so it falls back to the whole species.
     static readonly List<Transform> familyScratch = new List<Transform>(8);
 

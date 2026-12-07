@@ -53,6 +53,33 @@ public static partial class ScreenFlow
         var bubble = panel != null ? FindInChildren(panel, "DynamicTxt") : null;
         if (bubble != null && bubble.TryGetComponent(out TMPro.TMP_Text tmp)) tmp.text = line;
         Mascot.Speak(line);
+        if (panel != null) MarkMissingArt(panel);
+    }
+
+    // [AI-GENERATED] Claude Code (Claude Opus 5.5): until Shu Min's art is in, the empty "Image" boxes on the Meet
+    // screen were plain white. Show them as soft grey with "Art coming soon" so they look planned, not broken.
+    // As soon as a Source Image is dragged in, the box has a sprite and this leaves it alone.
+    static void MarkMissingArt(Transform panel)
+    {
+        foreach (var img in panel.GetComponentsInChildren<Image>(true))
+        {
+            if (img.sprite != null || !img.name.StartsWith("Image")) continue;
+            img.color = new Color(0.86f, 0.84f, 0.80f);   // paper grey, matches BG_Paper
+            var rt = (RectTransform)img.transform;
+            if (rt.rect.width < 80f || rt.rect.height < 60f || img.transform.Find("ComingSoonTxt") != null) continue;
+            var go = new GameObject("ComingSoonTxt", typeof(RectTransform));
+            go.transform.SetParent(img.transform, false);
+            var r = (RectTransform)go.transform;
+            r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;
+            var t = go.AddComponent<TMPro.TextMeshProUGUI>();
+            t.text = "Art coming soon";
+            t.alignment = TMPro.TextAlignmentOptions.Center;
+            t.enableAutoSizing = true; t.fontSizeMin = 10; t.fontSizeMax = 24;
+            t.color = new Color(0.45f, 0.42f, 0.38f);
+            t.raycastTarget = false;
+            var body = FindInChildren(panel, "DescriptionTxt");
+            if (body != null && body.TryGetComponent(out TMPro.TMP_Text bt)) t.font = bt.font;   // Playpen Sans like the rest
+        }
     }
 
     /// <summary>First child with this name under a parent (hidden ones too).</summary>

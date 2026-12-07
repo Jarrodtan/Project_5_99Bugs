@@ -67,7 +67,7 @@ public partial class GuidedChallenge : MonoBehaviour
     }
 
     /// <summary>
-    /// The ending screen's line about the focal animal (doc, Ending Presentation: acknowledge whether Milo or Snowy
+    /// The ending screen's line about the focal animal (doc, Ending Presentation: acknowledge whether Miloy or Snowy
     /// survived until the last day or died earlier). Kind words, never blaming the player.
     /// </summary>
     public static string FocalOutcome(string name, bool died, int day, FamilyDeathCause cause, int lastDay)
@@ -391,9 +391,9 @@ public partial class GuidedChallenge : MonoBehaviour
         if (root == null || FamilyManager.SelectedStory != FamilyStory.SnowLeopard) return;
         foreach (var t in root.GetComponentsInChildren<TMP_Text>(true))
         {
-            if (string.IsNullOrEmpty(t.text) || !t.text.Contains("Milo")) continue;
+            if (string.IsNullOrEmpty(t.text) || !t.text.Contains("Miloy")) continue;
             t.text = t.text.Replace("Miloy and his herd", "Snowy and her family").Replace("Miloy's", "Snowy's")
-                           .Replace("Miloy", "Snowy").Replace("Milo and his family", "Snowy and her family").Replace("Milo", "Snowy");
+                           .Replace("Miloy", "Snowy").Replace("Miloy and his family", "Snowy and her family").Replace("Miloy", "Snowy");
         }
     }
 

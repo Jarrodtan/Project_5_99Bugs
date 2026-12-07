@@ -499,7 +499,7 @@ public static partial class ScreenFlow   // partial: the Guided animal choice is
     }
 
     // Guided Exploration starts from the chosen story's fixed ecosystem (research doc, Starting Population
-    // Configuration): Milo's story 20 Blue Sheep + 1 Snow Leopard, Snowy's story 25 Blue Sheep + 3 Snow Leopards.
+    // Configuration): Miloy's story 20 Blue Sheep + 1 Snow Leopard, Snowy's story 25 Blue Sheep + 3 Snow Leopards.
     // [AI-GENERATED] Claude Code (Claude Opus 5.5): was 10 + 2 for every run; now set by FamilyManager.SelectedStory.
     static void UseGuidedStart()
     {

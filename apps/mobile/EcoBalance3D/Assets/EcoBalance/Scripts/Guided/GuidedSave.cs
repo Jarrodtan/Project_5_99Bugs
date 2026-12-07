@@ -24,7 +24,7 @@ public partial class GuidedChallenge
         public List<SnapshotSave> snapshots = new List<SnapshotSave>();
         public List<AnimalSave> animals = new List<AnimalSave>();
         public int sheep, leopards;
-        public int story;   // SCRUM-375: FamilyStory (0 = Milo / Blue Sheep, 1 = Snowy / Snow Leopard)
+        public int story;   // SCRUM-375: FamilyStory (0 = Miloy / Blue Sheep, 1 = Snowy / Snow Leopard)
     }
 
     static GuidedChallenge instance;
@@ -67,7 +67,7 @@ public partial class GuidedChallenge
         pendingResume = Load();
         sheep = pendingResume?.sheep ?? 0;
         leopards = pendingResume?.leopards ?? 0;
-        if (pendingResume != null) FamilyManager.SelectedStory = (FamilyStory)pendingResume.story;   // Continue keeps Milo or Snowy
+        if (pendingResume != null) FamilyManager.SelectedStory = (FamilyStory)pendingResume.story;   // Continue keeps Miloy or Snowy
         return pendingResume != null;
     }
 

@@ -597,7 +597,7 @@ public class AnimalBrain : MonoBehaviour
     /// <summary>A young animal whose mother died follows <paramref name="guardian"/> instead (a herd adult, or its sibling).</summary>
     public void FollowInstead(AnimalBrain guardian) { if (IsYoung) Mother = guardian; }
 
-    /// <summary>Family roles need a set sex (Snowy and her mother are female, Milo is male).</summary>
+    /// <summary>Family roles need a set sex (Snowy and her mother are female, Miloy is male).</summary>
     public void SetSex(Sex sex) { AnimalSex = sex; sexChosen = true; sexBalanced = true; }
     // [AI-GENERATED END]
 

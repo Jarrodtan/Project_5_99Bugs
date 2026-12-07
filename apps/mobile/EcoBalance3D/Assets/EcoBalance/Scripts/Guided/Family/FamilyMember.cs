@@ -14,7 +14,7 @@ public enum FamilyDeathCause { Caught, Hunger, Thirst, Other }
 [DisallowMultipleComponent]
 public class FamilyMember : MonoBehaviour
 {
-    /// <summary>Shown above the animal and in story text, e.g. "Milo", "Mum".</summary>
+    /// <summary>Shown above the animal and in story text, e.g. "Miloy", "Mum".</summary>
     public string DisplayName { get; private set; }
     public FamilyRole Role { get; private set; }
     /// <summary>Stable id for this run, e.g. "milo", "milo-mum", "milo-offspring-1" (for Save &amp; Exit later).</summary>

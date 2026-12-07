@@ -347,10 +347,15 @@ public class GuidedStoryPlayTests
         SceneManager.LoadScene(ScreenFlow.Modes);
         yield return Until(() => SceneButton(ScreenFlow.Modes, "StartGuidedBtn") != null, 20f, "mode selection");
         SceneButton(ScreenFlow.Modes, "StartGuidedBtn").onClick.Invoke();
-        yield return Until(() => AnyButton("Choose " + animal) != null, 20f, "family picker");
+        // Holiday: Choose Your Animal screen -> Meet Your Animal screen -> run.
+        string pick = animal == "Snowy" ? "Animal2Btn" : "Animal01Btn";
+        yield return Until(() => SceneButton(ScreenFlow.AnimalSelect, pick) != null, 20f, "animal selection");
         yield return Wait(0.5f);
         Shot("01_family_picker");
-        AnyButton("Choose " + animal).onClick.Invoke();
+        SceneButton(ScreenFlow.AnimalSelect, pick).onClick.Invoke();
+        SceneButton(ScreenFlow.AnimalSelect, "StartAdventureBtn").onClick.Invoke();
+        yield return Until(() => SceneButton(ScreenFlow.MeetAnimal, "StartAdventureBtn") != null, 20f, "meet animal screen");
+        SceneButton(ScreenFlow.MeetAnimal, "StartAdventureBtn").onClick.Invoke();
         yield return Until(() => SimHud.Active && Object.FindAnyObjectByType<GuidedChallenge>() != null, 40f, "Guided run");
         var challenge = Object.FindAnyObjectByType<GuidedChallenge>();
         yield return Until(() => (bool)Field(challenge, "introDone") || AnyButton("StartBtn") != null, 40f, "intro card");

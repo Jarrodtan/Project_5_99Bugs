@@ -106,8 +106,11 @@ public class JournalLiveRunPlayTests
         Btn(ScreenFlow.Modes, "StartGuidedBtn").onClick.Invoke();
 
         // M3: the child picks whose story to follow first.
-        yield return Until(() => AnyButton("Choose Miloy") != null, 20f, "family picker");
-        AnyButton("Choose Miloy").onClick.Invoke();
+        yield return Until(() => Btn(ScreenFlow.AnimalSelect, "Animal01Btn") != null, 20f, "animal selection");
+        Btn(ScreenFlow.AnimalSelect, "Animal01Btn").onClick.Invoke();
+        Btn(ScreenFlow.AnimalSelect, "StartAdventureBtn").onClick.Invoke();
+        yield return Until(() => Btn(ScreenFlow.MeetAnimal, "StartAdventureBtn") != null, 20f, "meet animal screen");
+        Btn(ScreenFlow.MeetAnimal, "StartAdventureBtn").onClick.Invoke();
         yield return Until(() => SimHud.Active && Object.FindAnyObjectByType<GuidedChallenge>() != null, 30f, "Guided simulation + HUD");
         // The run waits, paused, on the intro card until Start.
         yield return Until(() => Btn(SimHud.SceneName, "StartBtn") != null || !GuidedChallenge.IntroPending, 30f, "Guided intro card");
