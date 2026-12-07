@@ -97,6 +97,7 @@ public class LoadingOverlay : MonoBehaviour
             {
                 if (!ShowCard || t - started < ShowAfterSeconds) { Destroy(gameObject); return; }   // never shown: just go
                 fadeFrom = t;
+                Mascot.ShowPendingMenuLine();   // holiday: mascot appears WITH the setup page as the card fades, not after
             }
             return;
         }

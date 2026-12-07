@@ -83,6 +83,8 @@ public class AudioManager : MonoBehaviour
     /// <summary>Seconds to fade down or back up.</summary>
     public static float DuckFadeSeconds = 0.4f;
     static float duck = 1f;
+    static AudioSource[] duckSources;
+    static float nextDuckScan;
     static readonly Dictionary<AudioSource, (float baseVol, float lastSet)> ducked = new Dictionary<AudioSource, (float, float)>();
 
     static void Duck()
@@ -91,7 +93,13 @@ public class AudioManager : MonoBehaviour
         float target = voice != null && voice.isPlaying ? DuckLevel : 1f;
         duck = Mathf.MoveTowards(duck, target, Time.unscaledDeltaTime / Mathf.Max(0.01f, DuckFadeSeconds));
         if (duck >= 0.999f && ducked.Count == 0) return;
-        foreach (var src in Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+        // Holiday (lag): searching every AudioSource each frame while the mascot talks was costly; refresh twice a second.
+        if (duckSources == null || Time.unscaledTime >= nextDuckScan)
+        {
+            nextDuckScan = Time.unscaledTime + 0.5f;
+            duckSources = Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
+        }
+        foreach (var src in duckSources)
         {
             if (src == null || src == voice) continue;
             if (!ducked.TryGetValue(src, out var v) || !Mathf.Approximately(src.volume, v.lastSet)) v = (src.volume, src.volume);   // new source, or its volume was changed elsewhere

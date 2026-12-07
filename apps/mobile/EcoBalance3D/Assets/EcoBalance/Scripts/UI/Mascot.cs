@@ -155,9 +155,8 @@ public class Mascot : MonoBehaviour
             b.onClick.AddListener(() => { StopVoice(); Spotlight.Hide(panel); panel.gameObject.SetActive(false); });
             got.gameObject.SetActive(true);
         }
-        Transform card = null;
-        foreach (var root in scene.GetRootGameObjects()) { card = Find(root.transform, "ConfigurationPanel"); if (card != null) break; }
-        Spotlight.Show(panel, card: card);   // the card stays bright, like the doc
+        // Holiday: the setup card dims with the rest of the screen (it stayed bright white, unlike Guided's dim).
+        Spotlight.Show(panel);
     }
 
     static Scene pendingScene;
@@ -272,7 +271,7 @@ public class Mascot : MonoBehaviour
         AddHelpButton();
 
         // Free starts straight away; Guided waits for the challenge card (GuidedChallenge calls PlayGuidedIntro).
-        if (!ScreenFlow.GuidedMode) Invoke(nameof(PlayFreeIntro), 1f);
+        if (!ScreenFlow.GuidedMode) Invoke(nameof(PlayFreeIntro), 0.3f);   // holiday: was 1 s, the mascot felt late
     }
 
     void OnDestroy() { if (panel != null) Spotlight.Hide(panel.transform); if (current == this) { current = null; StopVoice(); } }
@@ -433,12 +432,17 @@ public class Mascot : MonoBehaviour
 
     // ---------- Triggers called from the rest of the game ----------
 
+    float hudSeenAt = -1f;
     void PlayFreeIntro()
     {
         if (introPlayed) return;
         // Wait: no talking over "Building the Himalayas", or hidden under the Field Journal / a question (the intro
         // pauses the run, so under the journal the graph would just stop).
         if (LoadingOverlay.Active || ModalOpen()) { Invoke(nameof(PlayFreeIntro), 0.5f); return; }
+        // Holiday: after Start, wait until the whole HUD is showing (it appeared a moment after the mascot), then
+        // one short beat so the bottom bar and Ecosystem Overview are drawn before the mascot pops in.
+        if (SimHud.Active && SimHud.HudHidden) { hudSeenAt = -1f; Invoke(nameof(PlayFreeIntro), 0.1f); return; }
+        if (hudSeenAt < 0f) { hudSeenAt = Time.unscaledTime; Invoke(nameof(PlayFreeIntro), 0.15f); return; }
         introPlayed = true;
         Say(FreeIntro, true);
     }

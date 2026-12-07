@@ -837,8 +837,8 @@ public class AnimalBrain : MonoBehaviour
             return;
 
         // Stop animal AI when simulation is paused.
-        if (simulationController != null &&
-            !simulationController.IsRunning)
+        // Holiday: also before Start (Free setup, Guided intro), so nothing moves until the player starts.
+        if ((simulationController != null && !simulationController.IsRunning) || (SimHud.Active && SimHud.BeforeStart))   // Active: scenes/tests without the HUD never wait
         {
             agent.isStopped = true;
             return;

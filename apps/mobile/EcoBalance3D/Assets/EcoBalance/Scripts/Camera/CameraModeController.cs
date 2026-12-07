@@ -192,11 +192,11 @@ public class CameraModeController : MonoBehaviour
         scaler.matchWidthOrHeight = 0.5f;
 
         var overview = Resources.LoadAll<Sprite>("CameraIcons/Overview");
-        // Free has the "Spot these animals!" checklist in the same left strip (ends near y -100 when open) and Help
-        // below (starts near -483): the buttons sit between them, a little smaller than Guided's 135x144.
-        float[] ys = { -163f, -285f, -407f };
-        var buttonSize = new Vector2(110f, 117f);
-        var iconSize = new Vector2(75f, 75f);
+        // Holiday: same size and spacing as Guided's 135x144 buttons (the checklist now opens only from its tab,
+        // so it no longer needs this strip; Free's Help sits where Guided's does).
+        float[] ys = { -80f, -235f, -390f };
+        var buttonSize = new Vector2(135f, 144f);
+        var iconSize = new Vector2(92f, 92f);
         var result = new Transform[3];
         for (int i = 0; i < 3; i++)
         {

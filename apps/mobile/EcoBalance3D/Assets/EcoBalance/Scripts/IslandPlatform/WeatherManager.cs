@@ -51,6 +51,9 @@ public class WeatherManager : MonoBehaviour
         txt.fontSizeMax = 40f;
         txt.fontSizeMin = 22f;
         txt.alignment = TextAlignmentOptions.BottomLeft;
+        // Holiday: this original line is only read by the weather tab (CollapsibleWeather shows a copy), so it starts
+        // invisible: it flashed at the bottom-left for a moment in Free before the HUD hid it.
+        txt.alpha = 0f;
     }
     // [AI-GENERATED END]
 
@@ -65,6 +68,8 @@ public class WeatherManager : MonoBehaviour
     void Start()
     {
         PinText();
+        // Holiday: the weather panel copies this text, so it was blank until the reply came (or forever if it never did).
+        if (txt != null && string.IsNullOrEmpty(txt.text)) txt.text = "Live Everest weather: loading...";
         StartCoroutine(FetchHimalayanWeather());
     }
 
@@ -74,6 +79,7 @@ public class WeatherManager : MonoBehaviour
 
         using (UnityWebRequest req = UnityWebRequest.Get(url))
         {
+            req.timeout = 10;   // holiday: a stalled connection used to leave the text empty forever
             yield return req.SendWebRequest();
             if (req.result != UnityWebRequest.Result.Success)
             {
@@ -104,6 +110,7 @@ public class WeatherManager : MonoBehaviour
                 else
                 {
                     Debug.LogError("Failed to parse weather data. API Response: " + req.downloadHandler.text);
+                    if (txt != null) txt.text = "Live Everest weather: unavailable";
                 }                
             }
         }

@@ -92,7 +92,17 @@ public class HimalayaWorldBuilder : MonoBehaviour
                     c.enabled = false;
                     heldClocks.Add(c);
                 }
-        if (buildOnStart) yield return Build();
+        if (!buildOnStart) yield break;
+        // Holiday (Free lag): Free also has TerrainConfig, whose live elevation answer (a few seconds later) called
+        // BuildFromCounts and built the WHOLE world a second time, a 4-5 s NavMesh bake right as the player pressed
+        // Start. Wait briefly for that answer and build once with it; build on our own only if it never comes.
+        if (FindAnyObjectByType<TerrainConfig>() != null)
+        {
+            float giveUp = Time.realtimeSinceStartup + 6f;
+            while (!building && !IsReady && Time.realtimeSinceStartup < giveUp) yield return null;
+            if (building || IsReady) yield break;   // BuildFromCounts started (or finished) the one build
+        }
+        yield return Build();
     }
 
     /// <summary>

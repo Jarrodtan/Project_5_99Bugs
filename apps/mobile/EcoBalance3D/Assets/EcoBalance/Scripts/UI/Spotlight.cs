@@ -12,10 +12,8 @@ public static class Spotlight
 {
     const int TargetOrder = 95;   // holiday: above the Guided cards (80), the HUD and the round tabs / camera buttons (92)
     static readonly Color Dim = new Color(0f, 0f, 0f, 0.6f);
-    /// <summary>Holiday: the panel kept in front of the target (the Play bar) fades to this, so it reads as "off" too.</summary>
-    const float KeepAboveAlpha = 0.35f;
 
-    class Lifted { public Lifted card; public CanvasGroup cardGroup; public bool cardHadGroup; public bool cardWasBlocking; public Canvas canvas; public bool added; public bool overrode; public int order; public GameObject dim; public Lifted above; public CanvasGroup noTaps; public bool hadGroup; public bool wasBlocking; public float alpha; }
+    class Lifted { public Lifted card; public CanvasGroup cardGroup; public bool cardHadGroup; public bool cardWasBlocking; public Canvas canvas; public bool added; public bool overrode; public int order; public GameObject dim; public Lifted above; public CanvasGroup noTaps; public bool hadGroup; public bool wasBlocking; public float alpha; public GameObject barDim; }
     static readonly Dictionary<Transform, Lifted> lifted = new Dictionary<Transform, Lifted>();
 
     public static bool IsOn(Transform target) => target != null && lifted.ContainsKey(target);
@@ -44,7 +42,21 @@ public static class Spotlight
             l.wasBlocking = l.noTaps.blocksRaycasts;
             l.alpha = l.noTaps.alpha;
             l.noTaps.blocksRaycasts = false;
-            l.noTaps.alpha = KeepAboveAlpha;   // looks dimmed like the rest of the screen
+            // Holiday: darken the bar (multiply its colours by the backdrop's 40%) instead of fading it: a faded bar
+            // let the bright world through and looked washed-out white, not dimmed like the rest of the screen.
+            // Tinting didn't match: buttons reset their own colours. Lay the SAME dark layer over the bar, cut to the
+            // bar's own rounded shape, so it is exactly as dark as the Ecosystem Overview behind the backdrop.
+            var ov = new GameObject("[Spotlight Bar Dim]", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            ov.GetComponent<LayoutElement>().ignoreLayout = true;
+            var ort = (RectTransform)ov.transform;
+            ort.SetParent(keepAbove, false);
+            ort.anchorMin = Vector2.zero; ort.anchorMax = Vector2.one; ort.offsetMin = ort.offsetMax = Vector2.zero;
+            ort.SetAsLastSibling();
+            var oimg = ov.GetComponent<Image>();
+            if (keepAbove.TryGetComponent(out Image barImg) && barImg.sprite != null) { oimg.sprite = barImg.sprite; oimg.type = barImg.type; oimg.pixelsPerUnitMultiplier = barImg.pixelsPerUnitMultiplier; }
+            oimg.color = Dim;
+            oimg.raycastTarget = false;
+            l.barDim = ov;
         }
 
         // Holiday: the backdrop is its own screen-wide canvas (it was a child of the panel's parent, which some HUD
@@ -83,7 +95,11 @@ public static class Spotlight
         if (target == null || !lifted.TryGetValue(target, out var l)) return;
         lifted.Remove(target);
         if (l.dim != null) Object.Destroy(l.dim);
-        if (l.noTaps != null) { if (l.hadGroup) { l.noTaps.blocksRaycasts = l.wasBlocking; l.noTaps.alpha = l.alpha; } else Object.Destroy(l.noTaps); }
+        if (l.noTaps != null)
+        {
+            if (l.barDim != null) Object.Destroy(l.barDim);
+            if (l.hadGroup) { l.noTaps.blocksRaycasts = l.wasBlocking; l.noTaps.alpha = l.alpha; } else Object.Destroy(l.noTaps);
+        }
         if (l.cardGroup != null) { if (l.cardHadGroup) l.cardGroup.blocksRaycasts = l.cardWasBlocking; else Object.Destroy(l.cardGroup); }
         Restore(l.card);
         Restore(l.above);
