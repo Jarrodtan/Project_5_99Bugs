@@ -54,7 +54,7 @@ public class SimDebugOverlay : MonoBehaviour
         if (detector == null)
         {
             detector = sim.gameObject.AddComponent<CaseDetector>();
-            detector.cases = Resources.LoadAll<InvestigationCase>("Cases").OrderBy(c => c.name).ToList();
+            detector.cases = FieldJournalCases.LoadAll();
         }
         detector.CaseUnlocked += c => { if (CaseDiscoveryToast.Active) return; banner = $"New case discovered: {c.title}"; bannerUntil = Time.unscaledTime + 4f; };
         clock = FindAnyObjectByType<ClockService>();

@@ -41,6 +41,7 @@ public static class FieldJournalInstaller
         detector.CaseUnlocked += FieldJournalObservations.NoteUnlocked;
 
         CaseDiscoveryToast.Attach(detector);
+        DiscoveryWatcher.Attach(detector, recorder);   // design doc OG01-03 / PP01-03 unlock rules
     }
 }
 

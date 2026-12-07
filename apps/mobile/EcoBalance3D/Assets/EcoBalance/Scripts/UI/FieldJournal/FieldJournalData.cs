@@ -33,9 +33,23 @@ public sealed class FieldJournalCases
         return new FieldJournalCases(LoadAll(), new CaseJournal(new PlayerPrefsCaseJournalStore()), detector);
     }
 
-    /// <summary>Every case asset in Resources/Cases, in file-name order (Case_01, Case_02...).</summary>
+    /// <summary>
+    /// Every case asset in Resources/Cases, in file-name order (OG01... then PP01...). Runtime copies whose
+    /// title, hint and explanation come from StoryText.json ("Discovery.&lt;id&gt;.title/hint/explanation"),
+    /// so all player text is edited in one place; the asset text is only the fallback.
+    /// </summary>
     public static List<InvestigationCase> LoadAll() =>
-        Resources.LoadAll<InvestigationCase>(ResourcesFolder).Where(c => c != null).OrderBy(c => c.name).ToList();
+        Resources.LoadAll<InvestigationCase>(ResourcesFolder).Where(c => c != null).OrderBy(c => c.name).Select(Localised).ToList();
+
+    static InvestigationCase Localised(InvestigationCase asset)
+    {
+        var c = Object.Instantiate(asset);   // a copy: never write play-mode text back into the asset
+        c.name = asset.name;
+        c.title = StoryText.Get($"Discovery.{c.Key}.title", asset.title);
+        c.hint = StoryText.Get($"Discovery.{c.Key}.hint", asset.hint);
+        c.explanation = StoryText.Get($"Discovery.{c.Key}.explanation", asset.explanation);
+        return c;
+    }
 
     public bool IsUnlocked(InvestigationCase c) => c != null && Journal.IsUnlocked(c.Key);
     public int UnlockedCount => Cases.Count(IsUnlocked);

@@ -58,6 +58,14 @@ public class GameTuning : ScriptableObject
     public float ecoDaysPerSimDay = 4f;
     public float daysPerMonth = 30.4f;
 
+    [Header("Field Journal discoveries (design doc: Discovery Conditions)")]
+    [Tooltip("OG01: grass falls to this % or lower")] public float discoveryGrassDepleted = 70f;
+    [Tooltip("OG02 / PP02: an animal this hungry (Fullness %) or hungrier")] public float discoveryVeryHungry = 30f;
+    [Tooltip("OG02: grass below this % counts as too little to graze")] public float discoveryMinGrazeGrass = 5f;
+    [Tooltip("OG03: grass first falls to this % or lower...")] public float discoveryRecoveryLow = 50f;
+    [Tooltip("OG03: ...then grows back this many points above its lowest")] public float discoveryRecoveryRise = 20f;
+    [Tooltip("PP01: successful hunts in one run")] public int discoveryHuntsNeeded = 2;
+
     [Header("HUD numbers")]
     [Tooltip("a value under this turns orange")]
     public float statsLowWarning = 30f;

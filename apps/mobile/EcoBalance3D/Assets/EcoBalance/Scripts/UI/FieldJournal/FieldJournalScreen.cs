@@ -525,7 +525,7 @@ public class FieldJournalScreen : MonoBehaviour
         int i = index;
         row.gameObject.AddComponent<Button>().onClick.AddListener(() => Select(i));
 
-        var title = Text(row, open ? $"Case {index + 1}: {c.title}" : $"Case {index + 1}: ???", 40f, open ? Ink : Muted, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+        var title = Text(row, open ? StoryText.Format("FieldJournalScreen.discovery_row", "{0}: {1}", c.Key, c.title) : StoryText.Format("FieldJournalScreen.discovery_row_locked", "{0}: ???", c.Key), 40f, open ? Ink : Muted, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
         title.rectTransform.anchorMin = Vector2.zero; title.rectTransform.anchorMax = Vector2.one;
         title.rectTransform.offsetMin = new Vector2(40f, 50f); title.rectTransform.offsetMax = new Vector2(-230f, -16f);
         var sub = Text(row, open ? StoryText.Get("FieldJournalScreen.discovered_tap_to_read_what", "Discovered. Tap to read what happened.") : StoryText.Get("FieldJournalScreen.not_discovered_yet_tap_for", "Not discovered yet. Tap for a clue."), 28f, Muted, FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
@@ -578,7 +578,7 @@ public class FieldJournalScreen : MonoBehaviour
         }
         else
         {
-            detailTitle.text = $"Case {selected + 1}: ???";
+            detailTitle.text = StoryText.Format("FieldJournalScreen.discovery_row_locked", "{0}: ???", c.Key);
             string how = InFreeRun
                 ? StoryText.Get("FieldJournalScreen.keep_the_simulation_running_and", "Keep the simulation running and watch what happens to the animals. This case unlocks when it happens.")
                 : StoryText.Get("FieldJournalScreen.play_free_exploration_and_watch", "Play Free Exploration and watch what happens to the animals. This case unlocks when it happens.");

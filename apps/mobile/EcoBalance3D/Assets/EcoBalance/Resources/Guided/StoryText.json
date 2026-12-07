@@ -2567,6 +2567,86 @@
     {
       "key": "Weather.unavailable",
       "text": "Live Everest weather: unavailable"
+    },
+    {
+      "key": "Discovery.OG01.title",
+      "text": "Where Did the Grass Go?"
+    },
+    {
+      "key": "Discovery.OG01.hint",
+      "text": "What happens when many Blue Sheep eat grass?"
+    },
+    {
+      "key": "Discovery.OG01.explanation",
+      "text": "Blue Sheep eat grass to survive. When they eat grass faster than it can grow back, the amount of grass in the ecosystem decreases."
+    },
+    {
+      "key": "Discovery.OG02.title",
+      "text": "Not Enough Food!"
+    },
+    {
+      "key": "Discovery.OG02.hint",
+      "text": "What happens when Blue Sheep cannot find enough grass to eat?"
+    },
+    {
+      "key": "Discovery.OG02.explanation",
+      "text": "Blue Sheep need grass for food. When there is too little grass, they may struggle to eat enough and become hungry."
+    },
+    {
+      "key": "Discovery.OG03.title",
+      "text": "The Grass Grows Back!"
+    },
+    {
+      "key": "Discovery.OG03.hint",
+      "text": "Can grass grow back after some of it has been eaten?"
+    },
+    {
+      "key": "Discovery.OG03.explanation",
+      "text": "Grass can grow back over time. When grass grows faster than Blue Sheep eat it, the amount of grass in the ecosystem increases."
+    },
+    {
+      "key": "Discovery.PP01.title",
+      "text": "The Hunter’s Impact"
+    },
+    {
+      "key": "Discovery.PP01.hint",
+      "text": "What happens to Blue Sheep when Snow Leopards hunt them?"
+    },
+    {
+      "key": "Discovery.PP01.explanation",
+      "text": "Snow Leopards hunt Blue Sheep for food. When a Snow Leopard catches a Blue Sheep, the number of Blue Sheep decreases unless new sheep are born to replace those lost."
+    },
+    {
+      "key": "Discovery.PP02.title",
+      "text": "Where Has the Prey Gone?"
+    },
+    {
+      "key": "Discovery.PP02.hint",
+      "text": "What happens when Snow Leopards cannot find Blue Sheep to eat?"
+    },
+    {
+      "key": "Discovery.PP02.explanation",
+      "text": "Snow Leopards depend on prey for food. When there are no Blue Sheep available, they cannot hunt them and may become hungry."
+    },
+    {
+      "key": "Discovery.PP03.title",
+      "text": "A Growing Herd"
+    },
+    {
+      "key": "Discovery.PP03.hint",
+      "text": "What happens when new Blue Sheep are born?"
+    },
+    {
+      "key": "Discovery.PP03.explanation",
+      "text": "When Blue Sheep have babies, their herd grows. A larger herd may need more grass to feed everyone."
+    },
+    {
+      "key": "FieldJournalScreen.discovery_row",
+      "text": "{0}: {1}"
+    },
+    {
+      "key": "FieldJournalScreen.discovery_row_locked",
+      "text": "{0}: ???"
     }
   ]
 }
