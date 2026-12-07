@@ -311,6 +311,16 @@ public class FieldJournalScreen : MonoBehaviour
         BuildHimalayaInfo();
     }
 
+    /// <summary>Holiday fix: Back on the Himalayan Highlands page used to close the whole journal (it looked like
+    /// there was no way back). Now Back first returns to the Ecosystem cards; true when it did that.</summary>
+    public static bool BackInside()
+    {
+        var j = FindFirstObjectByType<FieldJournalScreen>();
+        if (j == null || j.infoPage == null || !j.infoPage.activeSelf) return false;
+        j.Show(Page.Ecosystem);
+        return true;
+    }
+
     void ShowHimalayaInfo()
     {
         foreach (var go in ecosystemPage) if (go != null) go.SetActive(false);
@@ -359,6 +369,12 @@ public class FieldJournalScreen : MonoBehaviour
 
         var label = Text(p, StoryText.Get("FieldJournalInfo.explore", "Explore this ecosystem"), 40f, Ink, FontStyles.Bold, TextAlignmentOptions.TopLeft);
         Place(label.rectTransform, new Vector2(LeftPage.x - PageSize.x / 2f, LeftPage.y + PageSize.y / 2f), new Vector2(PageSize.x, 60f), center: true);
+        // Holiday fix: nothing on this page said how to get back to the ecosystem cards. A small link on the right of
+        // the "Explore this ecosystem" line does it (Back and the Ecosystem tab do the same).
+        var back = Text(p, StoryText.Get("FieldJournalInfo.all_ecosystems", "‹ All Ecosystems"), 32f, Green, FontStyles.Bold, TextAlignmentOptions.TopRight);
+        Place(back.rectTransform, new Vector2(LeftPage.x - PageSize.x / 2f, LeftPage.y + PageSize.y / 2f), new Vector2(PageSize.x, 60f), center: true);
+        back.raycastTarget = true;
+        back.gameObject.AddComponent<Button>().onClick.AddListener(() => Show(Page.Ecosystem));
         for (int k = 0; k < ids.Length; k++)
         {
             int e = k;
@@ -1249,6 +1265,7 @@ public class FieldJournalScreen : MonoBehaviour
         t.transform.SetParent(parent, false);
         if (subTemplate != null) t.font = subTemplate.font;
         t.text = text; t.fontSize = size; t.color = color; t.fontStyle = style; t.alignment = align;
+        ScreenFlow.UseRealBold(t);   // real Playpen Bold, not fake bold, so it matches the rest of the game
         t.raycastTarget = false;
         t.textWrappingMode = TextWrappingModes.Normal;
         t.richText = true;

@@ -108,6 +108,8 @@ public class SimHud : MonoBehaviour
         b.onClick.AddListener(action);
     }
 
+    void Awake() { started = false; hudLoadedAt = Time.unscaledTime; }
+
     void Start()
     {
         foreach (var t in GetComponentsInChildren<Transform>(true))
@@ -141,7 +143,7 @@ public class SimHud : MonoBehaviour
         Mascot.Attach(transform);
         if (!ScreenFlow.GuidedMode) ContextualQuestions.Attach(transform);   // CQ01-05 are for Free Exploration
 
-        Button("ResetBtn", () => { if (speed != null) speed.Reset(); });
+        Button("ResetBtn", () => { if (speed != null && !Mascot.IntroShowing) speed.Reset(); });
         Button("Play/PauseBtn", TogglePlay);
         Button("SpeedBtn", NextSpeed);
         Button("BackBtn", ScreenFlow.ShowLeaveConfirm);
@@ -294,14 +296,14 @@ public class SimHud : MonoBehaviour
 
     void TogglePlay()
     {
-        if (speed == null) return;
+        if (speed == null || Mascot.IntroShowing) return;   // not while the mascot's opening lines are up
         if (speed.IsRunning) speed.Pause(); else speed.Play();
         UpdatePlayLabel();
     }
 
     void NextSpeed()
     {
-        if (speed == null) return;
+        if (speed == null || Mascot.IntroShowing) return;
         speed.CycleSpeed();
         UpdateSpeedLabel();
     }
@@ -348,7 +350,38 @@ public class SimHud : MonoBehaviour
 
     /// <summary>Holiday: before the run starts (Free setup, Guided intro) only Back and Settings show; same on the Leave screen.
     /// Other HUD pieces (round tabs, stats card, camera buttons) check this too.</summary>
-    public static bool BeforeStart => ConfigurationScreen.Open || (ScreenFlow.GuidedMode && GuidedChallenge.IntroPending);
+    public static bool BeforeStart => !started || ConfigurationScreen.Open || (ScreenFlow.GuidedMode && GuidedChallenge.IntroPending);
+
+    // Holiday fix (Guided and Free): while the mascot's opening lines play, Pause / Speed / Reset look greyed and
+    // can't be pressed; they come back after Skip or the last Next / Got It.
+    Button[] controlButtons;
+    void LockControlsDuringIntro()
+    {
+        if (controlButtons == null)
+        {
+            var list = new List<Button>();
+            foreach (var n in new[] { "ResetBtn", "Play/PauseBtn", "SpeedBtn", "PlayBtn", "PauseBtn", "PlayPauseBtn" })
+            { var t = Find(n); if (t != null && t.TryGetComponent(out Button b)) list.Add(b); }
+            controlButtons = list.ToArray();
+        }
+        bool on = !Mascot.IntroShowing;
+        foreach (var b in controlButtons) if (b != null && b.interactable != on) b.interactable = on;
+    }
+
+    // Holiday fix: for the first frames after the HUD scene loads, the setup menu / Guided intro have not said
+    // "not started yet" yet, so the whole HUD flashed up. Now the HUD counts as "before start" until the run really
+    // started (Free: setup menu closed; Guided: intro card done). If neither exists after 3 s, it shows anyway.
+    static bool started;
+    float hudLoadedAt;
+    void CheckStarted()
+    {
+        if (started) return;
+        float waited = Time.unscaledTime - hudLoadedAt;
+        if (ScreenFlow.GuidedMode)
+            started = FindFirstObjectByType<GuidedChallenge>() != null ? !GuidedChallenge.IntroPending : waited > 3f;
+        else
+            started = FindFirstObjectByType<ConfigurationScreen>() != null ? !ConfigurationScreen.Open : waited > 3f;
+    }
     public static bool HudHidden => BeforeStart || ScreenFlow.LeaveOpen || ScreenFlow.JournalOpen;   // holiday: round tabs no longer show over the Field Journal
     void HideBeforeStart()
     {
@@ -377,7 +410,9 @@ public class SimHud : MonoBehaviour
 
     void Update()
     {
+        CheckStarted();
         HideBeforeStart();
+        LockControlsDuringIntro();
         AudioManager.MenuPause(BeforeStart, ScreenFlow.LeaveOpen);
         ScreenFlow.PauseScreenTick();
         if (expanded != null && expanded.activeSelf && Time.unscaledTime > expandedCloseAt) ShowExpanded(false);
@@ -417,6 +452,23 @@ public class SimHud : MonoBehaviour
 
         int sheep = 0, leopards = 0;
         foreach (var a in AnimalBrain.All) if (a != null && !a.IsCaught) { if (a.IsPredatorSpecies) leopards++; else sheep++; }
+        // Holiday fix: in Free one model stands for several animals (CreatureSpawner.populationPerVisual), so counting
+        // models didn't match the numbers chosen on the setup screen. Free shows the simulator's real populations.
+        if (!ScreenFlow.GuidedMode)
+        {
+            var simulator = FindFirstObjectByType<EcosystemSimulator>();
+            if (simulator != null && simulator.populations.Count > 0)
+            {
+                sheep = leopards = 0;
+                foreach (var kv in simulator.populations)
+                {
+                    if (kv.Key == null) continue;
+                    int n = Mathf.RoundToInt(kv.Value);
+                    if (kv.Key.name.Contains("Leopard")) leopards += n;
+                    else if (kv.Key.name.Contains("Sheep")) sheep += n;
+                }
+            }
+        }
         float veg = ResourcePatch.VegetationPercent();
         float water = WaterPercent();
 
@@ -726,6 +778,10 @@ public class CollapsibleWeather : MonoBehaviour
         foreach (var extra in copy.GetComponents<MonoBehaviour>()) if (!(extra is TMP_Text)) Destroy(extra);   // only the text, not WeatherManager
         shown = copy.GetComponent<TMP_Text>();
         shown.raycastTarget = false;
+        // Fix (weather box empty): the copy inherited the original's hidden state. WeatherManager switches the original
+        // text off (enabled = false) while the setup screen is open, and SimHud fades it (alpha 0) before Start.
+        shown.enabled = true;
+        shown.alpha = 1f;
         var trt = shown.rectTransform;
         var pad = UiStyle.Current.weatherPadding * 0.5f;
         trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one; trt.pivot = new Vector2(0f, 0.5f);
@@ -783,6 +839,7 @@ public class CollapsibleWeather : MonoBehaviour
     void LateUpdate()
     {
         if (source == null || shown == null) { gameObject.SetActive(false); return; }
+        if (!shown.enabled) shown.enabled = true;   // never inherit the original's on/off again
         string want = source.text;
         if (want == last) return;
         last = want;

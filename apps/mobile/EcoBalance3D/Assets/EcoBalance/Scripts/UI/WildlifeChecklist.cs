@@ -328,13 +328,6 @@ public class WildlifeChecklist : MonoBehaviour
         clickSource.PlayOneShot(clickClip);
     }
 
-    void ToggleExpand()
-    {
-        expanded = !expanded;
-        if (body != null) body.gameObject.SetActive(expanded);
-        ResizePanel();
-    }
-
     void ResizePanel()
     {
         if (panel == null) return;
@@ -383,7 +376,8 @@ public class WildlifeChecklist : MonoBehaviour
         header.pivot = new Vector2(0.5f, 1f);
         header.anchoredPosition = Vector2.zero;
         header.sizeDelta = new Vector2(0f, HeaderHeight);
-        header.gameObject.AddComponent<Button>().onClick.AddListener(ToggleExpand);
+        // Holiday fix: the title bar no longer folds the list. The round Checklist button on the left already
+        // opens and closes it (and it closes itself after UiStyle.tabOpenSeconds), so two toggles was confusing.
 
         var title = Text(header, StoryText.Get("WildlifeChecklist.spot_these_animals", "Spot these animals!"), 32f, TitleColor, FontStyles.Bold,
             new Vector2(20f, -12f), new Vector2(340f, 48f));
@@ -506,6 +500,7 @@ public class WildlifeChecklist : MonoBehaviour
         t.fontSize = size;
         t.color = color;
         t.fontStyle = style;
+        ScreenFlow.UseRealBold(t);
         t.alignment = TextAlignmentOptions.TopLeft;
         t.raycastTarget = false;
         t.textWrappingMode = TextWrappingModes.Normal;

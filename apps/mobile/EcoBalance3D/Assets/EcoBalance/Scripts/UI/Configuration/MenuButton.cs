@@ -59,6 +59,7 @@ public static partial class ScreenFlow
             case MenuButton.Action.OpenFieldJournal: OpenJournal(); break;
             case MenuButton.Action.OpenSettings: OpenVolume(); break;
             case MenuButton.Action.CloseFieldJournal:
+                if (FieldJournalScreen.BackInside()) break;   // holiday fix: Himalayan Highlands page -> back to the Ecosystem cards first
                 if (SceneManager.GetActiveScene().name != Journal) CloseJournalOverlay();   // opened on top of the world
                 else Load(journalReturn);
                 break;

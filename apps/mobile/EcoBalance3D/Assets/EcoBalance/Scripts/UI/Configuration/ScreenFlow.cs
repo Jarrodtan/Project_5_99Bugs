@@ -471,9 +471,23 @@ public static partial class ScreenFlow   // partial: the Guided animal choice is
 
     internal static TMPro.TMP_FontAsset ShuminFont(string nameContains)
     {
+        // Holiday fix: "Playpen" alone matched whichever weight loaded first (Regular / Medium / Bold...), so the same
+        // kind of text changed weight between screens. Plain "Playpen" now means the body font, PlaypenSans-Regular.
+        if (nameContains == "Playpen") nameContains = "PlaypenSans-Regular";
         foreach (var f in Resources.FindObjectsOfTypeAll<TMPro.TMP_FontAsset>())
             if (f != null && f.name.Contains(nameContains)) return f;
         return null;
+    }
+
+    /// <summary>Holiday fix: bold text made in code used TMP's fake bold on Playpen Regular, which looks different from
+    /// the real Playpen Bold the scenes use. This swaps in the real Bold font (when loaded) and drops the fake bold.</summary>
+    internal static void UseRealBold(TMPro.TMP_Text t)
+    {
+        if (t == null || (t.fontStyle & TMPro.FontStyles.Bold) == 0 || t.font == null || !t.font.name.Contains("Playpen")) return;
+        var bold = ShuminFont("PlaypenSans-Bold");
+        if (bold == null) return;
+        t.font = bold;
+        t.fontStyle &= ~TMPro.FontStyles.Bold;
     }
     // [AI-GENERATED END]
 

@@ -77,6 +77,8 @@ public class Mascot : MonoBehaviour
 
     /// <summary>A mascot line is on screen.</summary>
     public static bool Showing => current != null && current.panel != null && current.panel.activeSelf;
+    /// <summary>Holiday fix: the mascot's opening lines (Next / Skip) are on screen. Pause, Speed and Reset wait until they end.</summary>
+    public static bool IntroShowing => Showing && current.intro;
 
     /// <summary>Adds the mascot to the simulation HUD (does nothing if the HUD has no MascotPanel).</summary>
     public static void Attach(Transform hud)

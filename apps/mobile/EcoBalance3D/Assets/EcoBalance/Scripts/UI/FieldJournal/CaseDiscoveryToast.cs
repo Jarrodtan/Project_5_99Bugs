@@ -231,6 +231,8 @@ public class CaseDiscoveryToast : MonoBehaviour
         rt.sizeDelta = box;
         t.text = text; t.fontSize = size; t.color = color; t.fontStyle = style;
         t.alignment = TextAlignmentOptions.TopLeft;
+        var body = ScreenFlow.ShuminFont("Playpen"); if (body != null) t.font = body;   // was the TMP default font
+        ScreenFlow.UseRealBold(t);   // same Bold font as the scenes
         t.raycastTarget = false;
         t.textWrappingMode = TextWrappingModes.Normal;
         t.enableAutoSizing = true; t.fontSizeMax = size; t.fontSizeMin = size * 0.6f;
