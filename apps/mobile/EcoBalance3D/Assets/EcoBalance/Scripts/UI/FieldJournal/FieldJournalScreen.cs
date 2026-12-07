@@ -74,28 +74,30 @@ public class FieldJournalScreen : MonoBehaviour
 
     // Did You Know? facts. Placeholders built from the facts already in the game (inspection panel) plus
     // well-known ones; replace with the research set DY01-DY10 (SCRUM-18) when it is written.
+    /// <summary>
+    /// Did You Know? facts: the Google Doc's "Did You Know" tab, DY01-DY10 (wording in StoryText.json, keys DY01..DY10).
+    /// Order matters: [0] Snow Leopard, [1] Blue Sheep (used by <see cref="NextFactFor"/>), [2] Himalayan Highlands.
+    /// </summary>
     static (string title, Color color, string[] facts)[] FactCards => new (string title, Color color, string[] facts)[]   // a property: text is read when used (StoryText)
     {
         (StoryText.Get("FieldJournalScreen.snow_leopard", "Snow Leopard"), Orange, new[]
         {
-            StoryText.Get("FieldJournalScreen.snow_leopards_live_alone_and", "Snow leopards live alone and are so hard to spot that people call them the “ghost of the mountains”."),
-            StoryText.Get("FieldJournalScreen.their_wide_furry_paws_work", "Their wide, furry paws work like snowshoes, so they don't sink into deep snow."),
-            StoryText.Get("FieldJournalScreen.their_long_thick_tail_helps", "Their long, thick tail helps them balance on rocky cliffs, and they wrap it around themselves to keep warm."),
-            StoryText.Get("FieldJournalScreen.snow_leopards_can_t_roar", "Snow leopards can't roar. They hiss, growl and make a friendly puffing sound called a chuff."),
+            StoryText.Get("DidYouKnow.DY05", "Snow Leopards use their long, fluffy tails to balance on rocky mountains!"),
+            StoryText.Get("DidYouKnow.DY06", "Snow Leopards usually live alone, except when mothers are caring for their cubs!"),
+            StoryText.Get("DidYouKnow.DY07", "Snow Leopards have thick fur that helps keep them warm in cold mountain habitats!"),
+            StoryText.Get("DidYouKnow.DY08", "Snow Leopards have large, furry paws that help them walk across snow!"),
         }),
         (StoryText.Get("FieldJournalScreen.blue_sheep", "Blue Sheep"), Blue, new[]
         {
-            StoryText.Get("FieldJournalScreen.blue_sheep_are_excellent_climbers", "Blue sheep are excellent climbers and run up steep cliffs to escape snow leopards."),
-            StoryText.Get("FieldJournalScreen.their_grey_blue_coat_matches", "Their grey-blue coat matches the rocks, so when they stand still they are very hard to see."),
-            StoryText.Get("FieldJournalScreen.they_live_in_herds_so", "They live in herds, so many eyes can watch out for danger."),
-            StoryText.Get("FieldJournalScreen.blue_sheep_are_the_snow", "Blue sheep are the snow leopard's main food in the Himalaya."),
+            StoryText.Get("DidYouKnow.DY01", "Blue Sheep are also called bharal!"),
+            StoryText.Get("DidYouKnow.DY02", "Blue Sheep often live in groups, helping them stay alert for danger!"),
+            StoryText.Get("DidYouKnow.DY03", "Blue Sheep are excellent climbers and can move across steep, rocky mountain slopes."),
+            StoryText.Get("DidYouKnow.DY04", "Blue Sheep aren't actually bright blue! Their greyish coats can have a bluish tint."),
         }),
-        (StoryText.Get("FieldJournalScreen.the_food_chain", "The Food Chain"), Green, new[]
+        (StoryText.Get("FieldJournalInfo.title", "Himalayan Highlands"), Green, new[]
         {
-            StoryText.Get("FieldJournalScreen.grass_feeds_the_blue_sheep", "Grass feeds the blue sheep, and blue sheep feed the snow leopards. This is called a food chain."),
-            StoryText.Get("FieldJournalScreen.plants_make_their_own_food", "Plants make their own food from sunlight and water."),
-            StoryText.Get("FieldJournalScreen.if_there_are_too_many", "If there are too many sheep, they eat the grass faster than it can grow back."),
-            StoryText.Get("FieldJournalScreen.snow_leopards_keep_the_number", "Snow leopards keep the number of sheep in balance, which gives the grass time to recover."),
+            StoryText.Get("DidYouKnow.DY09", "Some animals live high in the mountains, where the air is thinner and the weather can be very cold!"),
+            StoryText.Get("DidYouKnow.DY10", "Mountain animals have special body features and behaviours that help them survive in difficult habitats!"),
         }),
     };
 
@@ -313,41 +315,123 @@ public class FieldJournalScreen : MonoBehaviour
         if (infoPage != null) infoPage.SetActive(true);
     }
 
-    // Three cards in the doc's categories: the ecosystem, Blue Sheep, Snow Leopard. Plus a Back to ecosystems button.
+    /// <summary>
+    /// Himalayan Highlands page, laid out like the doc's wireframe "Field Journal Ecosystem": left page = the
+    /// ecosystem's name, a short description and "Explore this ecosystem" rows (Blue Sheep, Snow Leopard,
+    /// Vegetation, Water); right page = the tapped entry: name, scientific name, Quick Facts and About.
+    /// The categories are the doc's Field Journal "Species Information" table. All words: StoryText.json,
+    /// keys FieldJournalInfo.&lt;entry&gt;.&lt;field&gt;. To go back, tap the Ecosystem tab (as in the wireframe).
+    /// </summary>
     void BuildHimalayaInfo()
     {
         infoPage = PageRoot("HimalayaInfoPage");
         var p = infoPage.transform;
         Header(p, StoryText.Get("FieldJournalInfo.title", "Himalayan Highlands"));
-        Sub(p, StoryText.Get("FieldJournalInfo.sub", "A high, rocky mountain home. Here is who lives here and how they need each other."));
+        Sub(p, StoryText.Get("FieldJournalInfo.sub", "A cold and mountainous region with alpine grasslands, rocky terrain and deep snow. It is home to wildlife adapted to high mountains."));
 
-        var cards = new (string title, Color color, string text)[]
+        // Right page: the selected entry.
+        var detail = Box(p, "InfoDetail", RightPage, PageSize, Card);
+        var name = Text(detail, "", 56f, Ink, FontStyles.Bold, TextAlignmentOptions.TopLeft);
+        Place(name.rectTransform, new Vector2(56f, -44f), new Vector2(868f, 76f));
+        var latin = Text(detail, "", 32f, Muted, FontStyles.Italic, TextAlignmentOptions.TopLeft);
+        Place(latin.rectTransform, new Vector2(56f, -118f), new Vector2(868f, 44f));
+        var factsBox = Box(detail, "QuickFacts", Vector2.zero, Vector2.zero, Row);
+        Place(factsBox, new Vector2(56f, -180f), new Vector2(868f, 380f));
+        var facts = Text(factsBox, "", 32f, Body, FontStyles.Normal, TextAlignmentOptions.TopLeft);
+        Fill(facts.rectTransform); facts.rectTransform.offsetMin = new Vector2(28f, 20f); facts.rectTransform.offsetMax = new Vector2(-28f, -20f);
+        var about = Text(detail, "", 32f, Body, FontStyles.Normal, TextAlignmentOptions.TopLeft);
+        Place(about.rectTransform, new Vector2(56f, -580f), new Vector2(868f, 260f));
+
+        string[] ids = { "sheep", "leopard", "plants", "water" };
+        var rows = new List<Image>();
+        void ShowEntry(int k)
         {
-            (StoryText.Get("FieldJournalInfo.eco_title", "The Ecosystem"), Green, StoryText.Get("FieldJournalInfo.eco_text",
-                "<b>Habitat:</b> high, rocky mountains with cold winters.\n\n<b>Producers:</b> grass and plants make food from sunlight and water.\n\n<b>Herbivores:</b> Blue Sheep eat the grass.\n\n<b>Carnivores:</b> Snow Leopards hunt Blue Sheep.\n\n<b>Food chain:</b> Grass → Blue Sheep → Snow Leopard\n\nToo many sheep eat the grass faster than it grows. Leopards keep the sheep in balance.")),
-            (StoryText.Get("FieldJournalInfo.sheep_title", "Blue Sheep"), Blue, StoryText.Get("FieldJournalInfo.sheep_text",
-                "<i>Pseudois nayaur</i>\n<b>Role:</b> herbivore (prey)\n\n<b>Lives:</b> steep, rocky grassy slopes.\n\n<b>Eats:</b> grass and small plants.\n\n<b>Needs:</b> grass, water and cliffs to escape to.\n\n<b>Behaviour:</b> lives in herds that watch for danger, and runs up cliffs when a leopard comes.")),
-            (StoryText.Get("FieldJournalInfo.leopard_title", "Snow Leopard"), Orange, StoryText.Get("FieldJournalInfo.leopard_text",
-                "<i>Panthera uncia</i>\n<b>Role:</b> carnivore (predator)\n\n<b>Lives:</b> cold, rocky mountains, often alone.\n\n<b>Eats:</b> mostly Blue Sheep.\n\n<b>Needs:</b> enough sheep to hunt, water, and rocks to hide and sneak.\n\n<b>Behaviour:</b> hides, creeps close, then pounces. Wide furry paws work like snowshoes.")),
-        };
-        const float width = 650f, gap = 30f, left = -1130f;
-        for (int i = 0; i < cards.Length; i++)
-        {
-            var (title, color, text) = cards[i];
-            var c = Box(p, $"InfoCard_{i + 1}", new Vector2(left + width / 2f + i * (width + gap), -60f), new Vector2(width, 820f), Card);
-            var band = Box(c, "Band", Vector2.zero, new Vector2(0f, 110f), color);
-            band.anchorMin = new Vector2(0f, 1f); band.anchorMax = Vector2.one; band.pivot = new Vector2(0.5f, 1f);
-            band.offsetMin = new Vector2(0f, -110f); band.offsetMax = Vector2.zero;
-            Fill(Text(band, title, 48f, Color.white, FontStyles.Bold, TextAlignmentOptions.Center).rectTransform);
-            var t = Text(c, text, 32f, Body, FontStyles.Normal, TextAlignmentOptions.TopLeft);
-            Place(t.rectTransform, new Vector2(40f, -140f), new Vector2(width - 80f, 650f));
+            string id = ids[k], key = "FieldJournalInfo." + id + ".";
+            name.text = StoryText.Get(key + "name", Defaults[id][0]);
+            latin.text = StoryText.Get(key + "latin", Defaults[id][1]);
+            string L(string field, int d) => $"<b>{StoryText.Get("FieldJournalInfo.label." + field, Labels[field])}:</b> {StoryText.Get(key + field, Defaults[id][d])}";
+            facts.text = $"<b>{StoryText.Get("FieldJournalInfo.quick_facts", "Quick Facts")}</b>\n{L("habitat", 2)}\n{L("diet", 3)}\n{L("role", 4)}\n{L("group", 5)}\n{L("activity", 6)}";
+            about.text = $"<b>{StoryText.Get("FieldJournalInfo.about", "About")}</b>\n{StoryText.Get(key + "about", Defaults[id][7])}";
+            for (int r = 0; r < rows.Count; r++) rows[r].color = r == k ? RowSelected : Row;
         }
 
-        var back = Box(p, "BackToEcosystemsBtn", new Vector2(-330f, 430f), new Vector2(300f, 60f), Row);   // same row as the page heading, right of it: a small "go back" pill
-        Fill(Text(back, StoryText.Get("FieldJournalInfo.back", "Back to ecosystems"), 30f, Ink, FontStyles.Bold, TextAlignmentOptions.Center).rectTransform);
-        var bb = back.gameObject.AddComponent<Button>();
-        bb.targetGraphic = back.GetComponent<Image>();
-        bb.onClick.AddListener(() => Show(Page.Ecosystem));
+        var label = Text(p, StoryText.Get("FieldJournalInfo.explore", "Explore this ecosystem"), 40f, Ink, FontStyles.Bold, TextAlignmentOptions.TopLeft);
+        Place(label.rectTransform, new Vector2(LeftPage.x - PageSize.x / 2f, LeftPage.y + PageSize.y / 2f), new Vector2(PageSize.x, 60f), center: true);
+        for (int k = 0; k < ids.Length; k++)
+        {
+            int e = k;
+            rows.Add(ListRow(p, k, StoryText.Get("FieldJournalInfo." + ids[k] + ".name", Defaults[ids[k]][0]),
+                                 StoryText.Get("FieldJournalInfo." + ids[k] + ".row", Defaults[ids[k]][8]), () => ShowEntry(e), top: 80f));
+        }
+        ShowEntry(0);
+    }
+
+    static readonly Dictionary<string, string> Labels = new()
+    {
+        { "habitat", "Habitat" }, { "diet", "Diet" }, { "role", "Role" }, { "group", "Group behaviour" }, { "activity", "Activity" },
+    };
+
+    // Fallback words (the real ones are in StoryText.json): name, scientific name, habitat, diet, role, group, activity, about, row line.
+    // Sources: the doc's Field Journal "Species Information" table, Did You Know DY01-DY10 and the Simulation Logic tab.
+    static readonly Dictionary<string, string[]> Defaults = new()
+    {
+        { "sheep", new[] { "Blue Sheep", "Pseudois nayaur (also called bharal)", "Steep, rocky grassy mountain slopes", "Grass and small plants", "Herbivore: it eats plants, and is food for Snow Leopards",
+            "Lives in herds that watch out for danger together", "Grazes in the day and rests on rocky ledges",
+            "Blue Sheep are well adapted to cold, high mountains. They eat the grass, and they are the Snow Leopard's main food. Too many sheep can eat the grass faster than it grows back.",
+            "Learn about the mountain grazer" } },
+        { "leopard", new[] { "Snow Leopard", "Panthera uncia", "Cold, rocky mountains", "Mostly Blue Sheep", "Carnivore: a predator that hunts other animals",
+            "Usually lives alone, except mothers with cubs", "Hunts mostly at dawn and dusk",
+            "Snow Leopards hide among the rocks, creep close and then pounce. By hunting Blue Sheep they keep the herd from growing too big, which gives the grass time to grow back.",
+            "Learn about the hidden hunter" } },
+        { "plants", new[] { "Vegetation", "Alpine grasses and shrubs", "Meadows and slopes between the rocks", "Makes its own food from sunlight and water", "Producer: the start of the food chain",
+            "Grows in patches that need time to recover", "Grows most in summer, rests under winter snow",
+            "Grass feeds the Blue Sheep. When too many sheep graze in one place the grass gets eaten faster than it can grow back.",
+            "Learn about the food that starts it all" } },
+        { "water", new[] { "Water", "Rivers, streams and melted snow", "Valleys between the mountains", "Every animal needs it to live", "A resource that all living things share",
+            "Animals gather here, so it can be a risky place", "Rivers flow all year; more water when snow melts",
+            "Every animal in the Highlands needs water. Animals that cannot reach water get thirsty, and thirsty animals become weak.",
+            "Learn why every animal needs it" } },
+    };
+
+    // ---------- Holiday: shared book layout (doc wireframes: list on the left page, details on the right page) ----------
+    /// <summary>Centre of the left page's list area (same as the Investigations case list).</summary>
+    static readonly Vector2 LeftPage = new(-640f, -60f);
+    /// <summary>Centre of the right page's detail card (same as the Investigations case detail).</summary>
+    static readonly Vector2 RightPage = new(450f, -60f);
+    /// <summary>Size of each page's area.</summary>
+    static readonly Vector2 PageSize = new(980f, 880f);
+    /// <summary>Sticky-note yellow for the Did You Know notes (doc wireframe).</summary>
+    static readonly Color NoteColour = new(1f, 0.95f, 0.62f);
+
+    /// <summary>
+    /// One tappable row on the left page: title, a short line and a "›" so it reads as a button (it is one).
+    /// </summary>
+    /// <param name="parent">The page.</param>
+    /// <param name="index">0 = top row.</param>
+    /// <param name="title">Bold first line.</param>
+    /// <param name="line">Small second line.</param>
+    /// <param name="onTap">What the row opens on the right page.</param>
+    /// <param name="top">Space above the first row (room for a label).</param>
+    /// <returns>The row's background, so the caller can colour the selected row.</returns>
+    Image ListRow(Transform parent, int index, string title, string line, UnityAction onTap, float top = 0f)
+    {
+        const float h = 150f, gap = 20f;
+        var row = Box(parent, $"Row_{index + 1}", Vector2.zero, Vector2.zero, Row);
+        Place(row, new Vector2(LeftPage.x - PageSize.x / 2f, LeftPage.y + PageSize.y / 2f - top - index * (h + gap) - h / 2f), new Vector2(PageSize.x, h), center: true);
+        var btn = row.gameObject.AddComponent<Button>();
+        btn.targetGraphic = row.GetComponent<Image>();
+        btn.onClick.AddListener(onTap);
+
+        var t = Text(row, title, 40f, Ink, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+        t.rectTransform.anchorMin = new Vector2(0f, 0.5f); t.rectTransform.anchorMax = Vector2.one;
+        t.rectTransform.offsetMin = new Vector2(40f, 0f); t.rectTransform.offsetMax = new Vector2(-110f, -14f);
+        var l = Text(row, line, 28f, Muted, FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
+        l.rectTransform.anchorMin = Vector2.zero; l.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+        l.rectTransform.offsetMin = new Vector2(40f, 14f); l.rectTransform.offsetMax = new Vector2(-110f, 0f);
+        var arrow = Text(row, "›", 80f, Ink, FontStyles.Bold, TextAlignmentOptions.Center);
+        arrow.rectTransform.anchorMin = new Vector2(1f, 0f); arrow.rectTransform.anchorMax = Vector2.one;
+        arrow.rectTransform.offsetMin = new Vector2(-100f, 0f); arrow.rectTransform.offsetMax = new Vector2(-20f, 0f);
+        return row.GetComponent<Image>();
     }
 
     // ---------- Investigations ----------
@@ -1014,28 +1098,50 @@ public class FieldJournalScreen : MonoBehaviour
 
     // ---------- Did You Know? ----------
 
+    /// <summary>
+    /// Did You Know? page, laid out like the doc's wireframe: left page = a row per topic with "›";
+    /// right page = the topic's name and its facts as notes. Same list / detail layout as Investigations.
+    /// </summary>
     void BuildFacts()
     {
         factsPage = PageRoot("FactsPage");
         var p = factsPage.transform;
-        Header(p, titles[Page.Facts]);
-        Sub(p, StoryText.Get("FieldJournalScreen.fun_facts_about_the_animals", "Fun facts about the animals of the Himalayan Highlands."));
+        Header(p, StoryText.Get("FieldJournalScreen.fun_facts", "Fun Facts"));
+        Sub(p, StoryText.Get("FieldJournalScreen.fun_facts_sub", "Discover amazing facts about the animals, plants and environment in the Himalayan Highlands."));
 
-        const float width = 650f, gap = 30f, left = -1130f;
-        for (int i = 0; i < FactCards.Length; i++)
+        var detail = Box(p, "FactDetail", RightPage, PageSize, Card);
+        var title = Text(detail, "", 56f, Ink, FontStyles.Bold, TextAlignmentOptions.TopLeft);
+        Place(title.rectTransform, new Vector2(56f, -50f), new Vector2(868f, 80f));
+        var notes = new GameObject("Notes", typeof(RectTransform)).GetComponent<RectTransform>();
+        notes.SetParent(detail, false);
+        Place(notes, new Vector2(56f, -150f), new Vector2(868f, 680f));
+        var grid = notes.gameObject.AddComponent<GridLayoutGroup>();
+        grid.cellSize = new Vector2(420f, 320f); grid.spacing = new Vector2(28f, 28f);
+
+        var rows = new List<(Image bg, int index)>();
+        void ShowTopic(int k)
         {
-            var (title, color, facts) = FactCards[i];
-            var card = Box(p, $"FactCard_{i + 1}", new Vector2(left + width / 2f + i * (width + gap), -60f), new Vector2(width, 880f), Card);
-            var band = Box(card, "Band", Vector2.zero, new Vector2(0f, 110f), color);
-            band.anchorMin = new Vector2(0f, 1f); band.anchorMax = Vector2.one; band.pivot = new Vector2(0.5f, 1f);
-            band.offsetMin = new Vector2(0f, -110f); band.offsetMax = Vector2.zero;
-            Fill(Text(band, title, 48f, Color.white, FontStyles.Bold, TextAlignmentOptions.Center).rectTransform);
-
-            var sb = new StringBuilder();
-            foreach (var f in facts) sb.Append("•  ").Append(f).Append("\n\n");
-            var body = Text(card, sb.ToString().TrimEnd(), 34f, Body, FontStyles.Normal, TextAlignmentOptions.TopLeft);
-            Place(body.rectTransform, new Vector2(40f, -150f), new Vector2(width - 80f, 690f));
+            var (name, color, facts) = FactCards[k];
+            title.text = name; title.color = color;
+            foreach (Transform c in notes) Destroy(c.gameObject);
+            foreach (var f in facts)
+            {
+                var note = Box(notes, "Note", Vector2.zero, Vector2.zero, NoteColour);
+                var t = Text(note, f, 32f, Body, FontStyles.Normal, TextAlignmentOptions.TopLeft);
+                Fill(t.rectTransform); t.rectTransform.offsetMin = new Vector2(24f, 20f); t.rectTransform.offsetMax = new Vector2(-24f, -20f);
+            }
+            foreach (var (bg, idx) in rows) bg.color = idx == k ? RowSelected : Row;
         }
+
+        // Left: Blue Sheep, Snow Leopard, Himalayan Highlands (doc order)
+        int[] order = { 1, 0, 2 };
+        for (int n = 0; n < order.Length; n++)
+        {
+            int k = order[n];
+            var row = ListRow(p, n, FactCards[k].title, StoryText.Get("FieldJournalScreen.learn_facts_about", "Learn interesting facts"), () => ShowTopic(k));
+            rows.Add((row, k));
+        }
+        ShowTopic(1);
     }
 
     // ---------- Scene wiring ----------

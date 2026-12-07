@@ -2483,6 +2483,70 @@
     {
       "key": "FieldJournalScreen.trees",
       "text": "Trees"
+    },
+    {
+      "key": "DidYouKnow.DY05",
+      "text": "Snow Leopards use their long, fluffy tails to balance on rocky mountains!"
+    },
+    {
+      "key": "DidYouKnow.DY06",
+      "text": "Snow Leopards usually live alone, except when mothers are caring for their cubs!"
+    },
+    {
+      "key": "DidYouKnow.DY07",
+      "text": "Snow Leopards have thick fur that helps keep them warm in cold mountain habitats!"
+    },
+    {
+      "key": "DidYouKnow.DY08",
+      "text": "Snow Leopards have large, furry paws that help them walk across snow!"
+    },
+    {
+      "key": "DidYouKnow.DY01",
+      "text": "Blue Sheep are also called bharal!"
+    },
+    {
+      "key": "DidYouKnow.DY02",
+      "text": "Blue Sheep often live in groups, helping them stay alert for danger!"
+    },
+    {
+      "key": "DidYouKnow.DY03",
+      "text": "Blue Sheep are excellent climbers and can move across steep, rocky mountain slopes."
+    },
+    {
+      "key": "DidYouKnow.DY04",
+      "text": "Blue Sheep aren't actually bright blue! Their greyish coats can have a bluish tint."
+    },
+    {
+      "key": "DidYouKnow.DY09",
+      "text": "Some animals live high in the mountains, where the air is thinner and the weather can be very cold!"
+    },
+    {
+      "key": "DidYouKnow.DY10",
+      "text": "Mountain animals have special body features and behaviours that help them survive in difficult habitats!"
+    },
+    {
+      "key": "FieldJournalInfo.quick_facts",
+      "text": "Quick Facts"
+    },
+    {
+      "key": "FieldJournalInfo.about",
+      "text": "About"
+    },
+    {
+      "key": "FieldJournalInfo.explore",
+      "text": "Explore this ecosystem"
+    },
+    {
+      "key": "FieldJournalScreen.fun_facts",
+      "text": "Fun Facts"
+    },
+    {
+      "key": "FieldJournalScreen.fun_facts_sub",
+      "text": "Discover amazing facts about the animals, plants and environment in the Himalayan Highlands."
+    },
+    {
+      "key": "FieldJournalScreen.learn_facts_about",
+      "text": "Learn interesting facts"
     }
   ]
 }
