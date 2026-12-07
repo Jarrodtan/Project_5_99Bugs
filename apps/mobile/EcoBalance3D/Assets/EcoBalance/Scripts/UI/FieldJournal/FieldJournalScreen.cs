@@ -149,7 +149,7 @@ public class FieldJournalScreen : MonoBehaviour
     readonly Dictionary<Page, string> titles = new()
     {
         { Page.Ecosystem, "Ecosystem" }, { Page.Investigations, "Investigation" },
-        { Page.Observations, StoryText.Get("FieldJournalScreen.observations", "Observations") }, { Page.Facts, StoryText.Get("FieldJournalScreen.did_you_know", "Did You Know?") },
+        { Page.Observations, "Observations" }, { Page.Facts, "Did You Know?" },   // StoryText wording set in Start (Unity forbids loading files in field initializers)
     };
     Page current;
     TextMeshProUGUI previousCaption, nextCaption;
@@ -199,6 +199,8 @@ public class FieldJournalScreen : MonoBehaviour
             string key = t.name.Trim().Trim('\'').Trim();
             if (!byName.ContainsKey(key)) byName[key] = t;
         }
+        titles[Page.Observations] = StoryText.Get("FieldJournalScreen.observations", "Observations");
+        titles[Page.Facts] = StoryText.Get("FieldJournalScreen.did_you_know", "Did You Know?");
         panel = Find("JournalPanel") as RectTransform;
         if (panel == null)
         {

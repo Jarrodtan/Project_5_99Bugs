@@ -14,7 +14,7 @@ public partial class GuidedChallenge
     static float LowGrass => GameTuning.Current.plantLowGrass;   // holiday: tune in Resources/Config/GameTuning
     static float PlantTapRadiusPx => GameTuning.Current.plantTapRadiusPx;   // holiday: tune in Resources/Config/GameTuning
 
-    public static int HelpsLeft { get; private set; } = HelpsPerChapter;
+    public static int HelpsLeft { get; private set; }   // set from GameTuning when a chapter starts (not here: Unity forbids Resources.Load while the class is first created)
     public static int GrassPlanted { get; private set; }
     int helpChapter;
     bool helpHintShown;
