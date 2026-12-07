@@ -202,7 +202,9 @@ public class ContextualQuestions : MonoBehaviour
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): behind the Free setup menu the world still has the previous
         // run's animals. Counting them made "a lot fewer Blue Sheep" fire on Day 1 (e.g. 50 before, 10 chosen).
         // Start counting only once the chosen run is on screen and its animals have spawned.
-        if (ConfigurationScreen.Open) { runStartDay = -1f; maxSheep = startSheep = lastSheep = lastLeopards = 0; settleUntil = Time.unscaledTime + 2f; return; }
+        // Holiday: also wait while loading, before Start and during the mascot intro: animals were still spawning or
+        // being cleared then, so "a lot fewer Blue Sheep" popped up the moment the load finished.
+        if (ConfigurationScreen.Open || SimHud.HudHidden || SimHud.Frozen || Mascot.IntroShowing) { runStartDay = -1f; maxSheep = startSheep = lastSheep = lastLeopards = 0; settleUntil = Time.unscaledTime + 2f; return; }
         if (Time.unscaledTime < settleUntil) return;
         Count();
         if (runStartDay < 0f && sheep + leopards > 0) runStartDay = Day;
