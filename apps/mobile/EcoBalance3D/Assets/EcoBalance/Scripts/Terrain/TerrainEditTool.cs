@@ -708,6 +708,7 @@ public class TerrainEditTool : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = HudReference;
         scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         canvasGo.AddComponent<GraphicRaycaster>();
 
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): toggle button, top right, right under the

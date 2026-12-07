@@ -34,6 +34,7 @@ public class HudIconTab : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(2560f, 1600f);   // as the camera buttons
         scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         var go = UiPrefab.LoadOrBuild(PrefabPath, canvasGo.transform, Build);
         go.name = name;

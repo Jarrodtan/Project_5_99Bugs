@@ -190,6 +190,7 @@ public class CameraModeController : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(2560f, 1600f);
         scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         var overview = Resources.LoadAll<Sprite>("CameraIcons/Overview");
         // Holiday: same size and spacing as Guided's 135x144 buttons (the checklist now opens only from its tab,
@@ -546,6 +547,7 @@ public class CameraModeController : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(2560, 1600);
         scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         var bar = new GameObject("ModeBar", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup));
         bar.transform.SetParent(canvasRoot.transform, false);

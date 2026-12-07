@@ -868,6 +868,7 @@ public partial class GuidedChallenge : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1200);
         scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         var root = canvasGo.transform;
 
         // Day counter, bottom-right (top is taken by Play/Pause/Reset, the banner and the season pill).
