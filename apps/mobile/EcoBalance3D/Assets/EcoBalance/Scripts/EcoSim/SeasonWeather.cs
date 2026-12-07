@@ -109,7 +109,7 @@ public class SeasonWeather : MonoBehaviour
     void DemoWeatherKey()
     {
         var kb = UnityEngine.InputSystem.Keyboard.current;
-        if (kb == null || !kb.yKey.wasPressedThisFrame || lastDay < 0) return;
+        if (kb == null || !Debug.isDebugBuild || !kb.yKey.wasPressedThisFrame || lastDay < 0) return;   // dev builds only
         CurrentWeather = (Weather)(((int)CurrentWeather + 1) % 4);
         Temperature = CurrentWeather switch { Weather.Rain => 6f, Weather.Snow => -8f, Weather.Drought => 22f, _ => 10f };
         ApplyEffects();

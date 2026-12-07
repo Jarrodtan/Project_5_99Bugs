@@ -32,7 +32,7 @@ public partial class GuidedChallenge
     void UpdateFire(int day)
     {
         // Demo / test key: B ("blaze") starts a fire now (for the M3 presentation; SCRUM-378 dev hotkeys). F is camera tilt.
-        if (Keyboard.current != null && Keyboard.current.bKey.wasPressedThisFrame)
+        if (Debug.isDebugBuild && Keyboard.current != null && Keyboard.current.bKey.wasPressedThisFrame)   // dev builds only
         {
             var p = GrassFire.PickStartPatch();
             if (p != null) Mascot.Alert(StoryText.Get("GuidedFire.oh_no_a_fire_in", "Oh no! A fire in the grass! Tap the flames to spray water before it spreads!"), GrassFire.Ignite(p).transform);

@@ -62,7 +62,7 @@ public class SimDebugOverlay : MonoBehaviour
 
     void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.backquoteKey.wasPressedThisFrame) visible = !visible;
+        if (Debug.isDebugBuild && Keyboard.current != null && Keyboard.current.backquoteKey.wasPressedThisFrame) visible = !visible;   // dev builds only
         if (sim == null) Destroy(gameObject); // its scene was unloaded
     }
 
