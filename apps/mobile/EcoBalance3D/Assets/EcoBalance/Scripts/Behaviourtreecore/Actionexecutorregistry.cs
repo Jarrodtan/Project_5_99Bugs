@@ -4,11 +4,17 @@ using System.Collections.Generic;
 // Actual behavior for one ActionType (movement, animation triggers, etc). Keeping this
 // as an interface means adding a new ActionType later is "write one class + register
 // it" - nothing about BTNode, ActionNode, or GoalSelectorNode changes.
+/// <summary>
+/// Runs one <see cref="ActionType"/> for an animal in the behaviour tree (move, flee, seek food...).
+/// </summary>
 public interface IActionExecutor
 {
     NodeStatus Execute(BTContext ctx, ActionDefinition action);
 }
 
+/// <summary>
+/// Lookup from <see cref="ActionType"/> to the executor that performs it. Adding an action = one class + one Register call.
+/// </summary>
 public static class ActionExecutorRegistry
 {
     static readonly Dictionary<ActionType, IActionExecutor> executors = new();

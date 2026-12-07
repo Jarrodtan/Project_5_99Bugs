@@ -6,13 +6,14 @@ using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
 /// <summary>Which family the player follows in Guided Exploration.</summary>
-public enum FamilyStory { BlueSheep, SnowLeopard }
+// Holiday (M4 prep): Prey / Predator are the same stories by role, so a savannah (zebra / lion) story reuses them.
+public enum FamilyStory { BlueSheep, SnowLeopard, Prey = BlueSheep, Predator = SnowLeopard }
 
 /// <summary>
 /// Guided Exploration's named family (research doc: Family Interaction, Challenge Rules &amp; Starting Conditions).
 ///
 /// The family are normal animals of their species, spawned as usual and then tagged with <see cref="FamilyMember"/>:
-///   Milo's story:  Milo (lamb, main animal), Mum, 1 sibling. Lambs born to Mum join the family.
+///   Miloy's story:  Miloy (lamb, main animal), Mum, 1 sibling. Lambs born to Mum join the family.
 ///   Snowy's story: Snowy (cub, main animal), Mother, 1 sibling. No new cubs during the story.
 ///
 /// For the rest of the team (camera, chapters, endings): <see cref="MainAnimal"/>, <see cref="Members"/>,
@@ -34,7 +35,7 @@ public class FamilyManager : MonoBehaviour
     /// <summary>The family has been picked from the spawned animals.</summary>
     public static bool Ready => Instance != null && Instance.formed;
 
-    /// <summary>Milo or Snowy while alive; null before the family is ready and after the main animal dies.</summary>
+    /// <summary>Miloy or Snowy while alive; null before the family is ready and after the main animal dies.</summary>
     public static FamilyMember MainAnimal => Ready && Instance.main != null && Instance.main.IsAlive ? Instance.main : null;
 
     /// <summary>The main animal died this run (the story ends early).</summary>
@@ -91,10 +92,12 @@ public class FamilyManager : MonoBehaviour
 
     /// <summary>Research doc, Starting Population Configuration.</summary>
     public static (int sheep, int leopards) StartingPopulation(FamilyStory story) =>
-        story == FamilyStory.SnowLeopard ? (25, 3) : (20, 2);   // 28 Nov (Shumin): 2 leopards in Miloy's story so they can breed
+        story == FamilyStory.Predator
+            ? (GameTuning.Current.predatorStoryStartPrey, GameTuning.Current.predatorStoryStartPredators)
+            : (GameTuning.Current.preyStoryStartPrey, GameTuning.Current.preyStoryStartPredators);   // holiday: numbers in GameTuning (doc: Snowy 25 / 3, Miloy 20 / 2)
 
     /// <summary>
-    /// SCRUM-381, focal animal protection rule (research doc): predators can't target Milo while at least one
+    /// SCRUM-381, focal animal protection rule (research doc): predators can't target Miloy while at least one
     /// other Blue Sheep is alive. Once he is the last one, normal predation applies. Hunger, thirst and illness
     /// still apply, and every other animal (his family too) can be hunted. Snowy has no protection.
     /// </summary>
@@ -105,7 +108,7 @@ public class FamilyManager : MonoBehaviour
         if (m == null || m.Brain != prey || !m.IsAlive) return true;
         foreach (var other in AnimalBrain.All)
             if (other != null && other != prey && !other.IsCaught && other.species_data == prey.species_data)
-                return false;   // another Blue Sheep is alive: Milo is protected
+                return false;   // another Blue Sheep is alive: Miloy is protected
         return true;
     }
 
@@ -117,13 +120,13 @@ public class FamilyManager : MonoBehaviour
     public string motherName = "Mum";
     public string brotherName = "Brother";
     public string sisterName = "Sister";
-    [Tooltip("Names for lambs born to Mum during Milo's story, in order.")]
+    [Tooltip("Names for lambs born to Mum during Miloy's story, in order.")]
     public string[] offspringNames = { "Pip", "Tashi", "Pema", "Nima", "Dawa" };
 
     [Header("Ages (ecological months; 1 simulated day = 4 ecological days)")]
     [Tooltip("Blue Sheep lambs stay with their mother until about a year old.")]
     public float lambDependentMonths = 15f;
-    [Tooltip("Milo is a lamb born just before the story starts in Summer.")]
+    [Tooltip("Miloy is a lamb born just before the story starts in Summer.")]
     public float lambStartMonths = 1f;
     [Tooltip("Snow Leopard cubs stay with their mother until about 18-22 months.")]
     public float cubDependentMonths = 20f;
@@ -135,7 +138,7 @@ public class FamilyManager : MonoBehaviour
     public float cubShareOfKill = 60f;
     [Tooltip("Cubs further than this from Mother's kill miss out.")]
     public float shareKillDistance = 40f;
-    [Tooltip("Milo's story: Fullness and Hydration a lamb gets per simulated day from nursing while near Mum.")]
+    [Tooltip("Miloy's story: Fullness and Hydration a lamb gets per simulated day from nursing while near Mum.")]
     public float nursingPerDay = 30f;
     [Tooltip("A lamb nurses only within this distance of Mum.")]
     public float nursingDistance = 6f;
@@ -146,8 +149,8 @@ public class FamilyManager : MonoBehaviour
 
     // ---------- State ----------
 
-    const float EcoDaysPerSimDay = 4f;
-    const float DaysPerMonth = 30.4f;
+    static float EcoDaysPerSimDay => GameTuning.Current.ecoDaysPerSimDay;   // holiday: tune in Resources/Config/GameTuning
+    static float DaysPerMonth => GameTuning.Current.daysPerMonth;   // holiday: tune in Resources/Config/GameTuning
     static float MonthsToSimDays(float months) => months * DaysPerMonth / EcoDaysPerSimDay;
 
     readonly List<FamilyMember> members = new List<FamilyMember>();
@@ -262,7 +265,7 @@ public class FamilyManager : MonoBehaviour
 
     void FormMiloFamily(List<AnimalBrain> sheep)
     {
-        // Mum: an adult female; Milo and his sibling: the two sheep nearest her, moved to her side.
+        // Mum: an adult female; Miloy and his sibling: the two sheep nearest her, moved to her side.
         var mum = sheep.Find(s => s.AnimalSex == AnimalBrain.Sex.Female) ?? sheep[0];
         sheep.Remove(mum);
         sheep.Sort((a, b) => Dist(a, mum).CompareTo(Dist(b, mum)));
@@ -333,7 +336,7 @@ public class FamilyManager : MonoBehaviour
 
     // ---------- Maternal feeding (family only) ----------
 
-    // Milo's story: lambs drink Mum's milk while close to her, on top of grazing.
+    // Miloy's story: lambs drink Mum's milk while close to her, on top of grazing.
     void Nurse(float dt)
     {
         if (mother == null || !mother.IsAlive) return;
@@ -410,7 +413,7 @@ public class FamilyManager : MonoBehaviour
     void OnBorn(AnimalBrain baby)
     {
         if (!formed || baby == null || mother == null || baby.Mother != mother.Brain || !mother.IsAlive) return;
-        // A lamb born to Mum joins the family and stays a lamb as long as Milo did.
+        // A lamb born to Mum joins the family and stays a lamb as long as Miloy did.
         baby.MakeYoung(mother.Brain, MonthsToSimDays(lambDependentMonths), 0f);
         string name = offspringCount < offspringNames.Length ? offspringNames[offspringCount] : $"Lamb {offspringCount + 1}";
         offspringCount++;

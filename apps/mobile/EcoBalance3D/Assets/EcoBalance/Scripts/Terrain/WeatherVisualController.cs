@@ -42,8 +42,8 @@ public class WeatherVisualController : MonoBehaviour
     /// <summary>Multiplier for the sun's brightness from the weather (read by DayNightLighting).</summary>
     public static float SunScale { get; private set; } = 1f;
 
-    static readonly Color GrassBase = new Color(0.18f, 0.25f, 0.11f), GrassTip = new Color(0.55f, 0.56f, 0.30f);
-    static readonly Color StrawBase = new Color(0.36f, 0.30f, 0.15f), StrawTip = new Color(0.80f, 0.70f, 0.42f);
+    // Holiday feedback "grass not clear": brighter, fresher green so patches stand out from the ground (was 0.18/0.25/0.11 and 0.55/0.56/0.30).
+    internal static readonly Color GrassBase = new Color(0.22f, 0.45f, 0.14f), GrassTip = new Color(0.58f, 0.85f, 0.32f);
 
     void OnDestroy() => SunScale = 1f;   // other scenes use DayNightLighting too: leave the sun normal
 
@@ -59,7 +59,7 @@ public class WeatherVisualController : MonoBehaviour
 
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Linear;
-        float night = clock != null && !clock.IsDaytime ? 0.35f : 1f;   // fog goes dark at night, not glowing
+        float night = clock != null && !clock.IsDaytime ? 0.6f : 1f;   // fog goes darker at night, not glowing (was 0.35: black wall in the rain)
         RenderSettings.fogColor = now.fog * night;
         RenderSettings.fogStartDistance = now.fogStart;
         RenderSettings.fogEndDistance = now.fogEnd;
@@ -68,8 +68,10 @@ public class WeatherVisualController : MonoBehaviour
         var grass = HimalayaResourcePlacer.GrassMaterial;
         if (grass != null)
         {
-            grass.SetColor("_BaseColor", Color.Lerp(GrassBase, StrawBase, now.dry));
-            grass.SetColor("_TipColor", Color.Lerp(GrassTip, StrawTip, now.dry));
+            // Holiday feedback: grass always stays green (a heatwave no longer turns it straw / red-brown);
+            // how much grass is left is shown by the patch size, not its colour.
+            grass.SetColor("_BaseColor", GrassBase);
+            grass.SetColor("_TipColor", GrassTip);
         }
     }
 

@@ -35,7 +35,7 @@ public class CameraModeController : MonoBehaviour
 
     const float GroupRadius = 30f;
     const int MaxCompanions = 6;
-    const float BaseFollowDistance = 12f;
+    const float BaseFollowDistance = 30f;   // M3 feedback: camera pulled back to show surroundings (was 12)
 
     TerrainCameraController cam;
     Transform anchor;
@@ -192,11 +192,12 @@ public class CameraModeController : MonoBehaviour
         scaler.matchWidthOrHeight = 0.5f;
 
         var overview = Resources.LoadAll<Sprite>("CameraIcons/Overview");
-        // Free has the "Spot these animals!" checklist in the same left strip (ends near y -100 when open) and Help
-        // below (starts near -483): the buttons sit between them, a little smaller than Guided's 135x144.
-        float[] ys = { -163f, -285f, -407f };
-        var buttonSize = new Vector2(110f, 117f);
-        var iconSize = new Vector2(75f, 75f);
+        // Holiday: same size and spacing as Guided's 135x144 buttons (the checklist now opens only from its tab,
+        // so it no longer needs this strip; Free's Help sits where Guided's does).
+        var style = UiStyle.Current;   // sizes/places: UiStyle.asset (Free mode camera buttons)
+        float[] ys = style.freeCameraButtonY;
+        var buttonSize = style.freeCameraButtonSize;
+        var iconSize = style.freeCameraIconSize;
         var result = new Transform[3];
         for (int i = 0; i < 3; i++)
         {
@@ -204,7 +205,7 @@ public class CameraModeController : MonoBehaviour
             b.transform.SetParent(freeCanvas.transform, false);
             var rt = (RectTransform)b.transform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(-1173.8f, ys[i]);
+            rt.anchoredPosition = new Vector2(style.freeCameraButtonX, ys[Mathf.Min(i, ys.Length - 1)]);
             rt.sizeDelta = buttonSize;
             var bg = b.GetComponent<Image>();
             bg.sprite = round;
@@ -245,7 +246,7 @@ public class CameraModeController : MonoBehaviour
         }
     }
 
-    // SCRUM-380 + SCRUM-384: in Guided, "Follow" is the chosen story's named family (Milo or Snowy, main animal
+    // SCRUM-380 + SCRUM-384: in Guided, "Follow" is the chosen story's named family (Miloy or Snowy, main animal
     // first) and "Watch" is the other species. Free mode has no family, so it falls back to the whole species.
     static readonly List<Transform> familyScratch = new List<Transform>(8);
 
@@ -257,8 +258,8 @@ public class CameraModeController : MonoBehaviour
         FamilySource = FamilyTransforms;
         if (modeLabels == null) return;
         bool guided = ScreenFlow.GuidedMode;
-        modeLabels[0].text = guided ? (snowy ? "Follow Snowy" : "Follow Miloy") : (snowy ? "Follow leopards" : "Follow sheep");
-        modeLabels[2].text = snowy ? "Watch sheep" : "Watch leopards";
+        modeLabels[0].text = guided ? (snowy ? StoryText.Get("CameraModeController.follow_snowy", "Follow Snowy") : StoryText.Get("CameraModeController.follow_miloy", "Follow Miloy")) : (snowy ? StoryText.Get("CameraModeController.follow_leopards", "Follow leopards") : StoryText.Get("CameraModeController.follow_sheep", "Follow sheep"));
+        modeLabels[2].text = snowy ? StoryText.Get("CameraModeController.watch_sheep", "Watch sheep") : StoryText.Get("CameraModeController.watch_leopards", "Watch leopards");
     }
 
     static IReadOnlyList<Transform> FamilyTransforms()
@@ -316,6 +317,9 @@ public class CameraModeController : MonoBehaviour
 
     void Update()
     {
+        // Holiday: Free's camera buttons hide with the rest of the HUD before Start (loading / setup screen),
+        // so only Back and Settings show there, like the doc.
+        if (freeCanvas != null && freeCanvas.TryGetComponent(out Canvas fc) && fc.enabled == SimHud.HudHidden) fc.enabled = !SimHud.HudHidden;
         if (cam == null)
         {
             cam = FindAnyObjectByType<TerrainCameraController>();
@@ -562,7 +566,7 @@ public class CameraModeController : MonoBehaviour
 
         modeButtons = new Image[3];
         modeLabels = new TextMeshProUGUI[3];
-        string[] labels = { "Follow family", "Overview", "Other animals" };
+        string[] labels = { StoryText.Get("CameraModeController.follow_family", "Follow family"), StoryText.Get("CameraModeController.overview", "Overview"), StoryText.Get("CameraModeController.other_animals", "Other animals") };
         CameraMode[] modes = { CameraMode.Family, CameraMode.Ecosystem, CameraMode.OtherSpecies };
         for (int i = 0; i < 3; i++)
         {

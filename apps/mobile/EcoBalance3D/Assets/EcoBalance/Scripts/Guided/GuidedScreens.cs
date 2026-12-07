@@ -13,7 +13,7 @@ using UnityEngine.UI;
 /// </summary>
 public static class GuidedScreens
 {
-    public const string EndingScene = "EndingScreen", GalleryScene = "EndingGallery";
+    public const string EndingScene = "EndingScreen", GalleryScene = "EndingGalleryScreen";
 
     public struct Result
     {
@@ -109,7 +109,7 @@ public static class GuidedScreens
         SetText(root, "EndingTitleTxt", e.title);
         // Doc, Ending Presentation: say whether Miloy / Snowy survived to the end or died earlier.
         string focal = !string.IsNullOrEmpty(last.focal) ? last.focal
-            : last.day >= GuidedChallenge.ChallengeDays ? "You made it through all four seasons!" : $"The challenge ended on Day {last.day}.";
+            : last.day >= GuidedChallenge.ChallengeDays ? "You made it through all four seasons!" : StoryText.Format("GuidedScreens.the_challenge_ended_on_day", "The challenge ended on Day {0}.", last.day);
         SetText(root, "CompletionSubtitleTxt", focal);
         SetText(root, "OutcomeDescriptionTxt", e.description);
         SetText(root, "LearningDescriptionTxt", e.takeaway);
@@ -191,7 +191,7 @@ public static class GuidedScreens
                 int i = GalleryOrder[slot];
                 bool got = GuidedEndings.IsUnlocked(i);
                 SetText(card, "EndingTitleTxt", got ? GuidedEndings.All[i].title : "???");
-                SetText(card, "CardDescriptionTxt", got ? GuidedEndings.All[i].card : "Not discovered yet. Keep exploring!");
+                SetText(card, "CardDescriptionTxt", got ? GuidedEndings.All[i].card : StoryText.Get("GuidedScreens.not_discovered_yet_keep_exploring", "Not discovered yet. Keep exploring!"));
                 EndingCelebration.Illustrate(card, i, got);
                 FitOneLine(Find(card, "EndingTitleTxt"));   // "Ecosystem Collapse" wrapped onto the description
                 FitBox(Find(card, "CardDescriptionTxt"));    // long lessons were cut off
@@ -216,7 +216,7 @@ public static class GuidedScreens
             // never counts twice.
             OnClick(detail, "LArrowBtn", () => { });
             OnClick(detail, "RArrowBtn", () => { });
-            var tap = detail.gameObject.GetComponent<TapZones>() ?? detail.gameObject.AddComponent<TapZones>();
+            var tap = UiPrefab.GetOrAdd<TapZones>(detail.gameObject);
             tap.zones.Clear();
             tap.zones.Add((Find(detail, "LArrowBtn") as RectTransform, () => { UIClickSound.PlayClick(); Step(-1); }));
             tap.zones.Add((Find(detail, "RArrowBtn") as RectTransform, () => { UIClickSound.PlayClick(); Step(1); }));

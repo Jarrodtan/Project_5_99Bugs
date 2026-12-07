@@ -5,6 +5,10 @@
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Alternative animal brain driven by the behaviour tree (Behaviourtreecore): the most urgent need picks the action.
+/// Same NavMeshAgent setup as <see cref="AnimalBrain"/>; used where species are set up with goals and needs.
+/// </summary>
 public class GoalOrientedAnimalBrain : MonoBehaviour
 {
     public SpeciesDefinition species_data;

@@ -9,6 +9,9 @@ using System.Collections.Generic;
 // To "sticky" a goal so it doesn't thrash frame to frame, an in-progress goal keeps
 // running unless another goal's score beats it by stickyMargin - so a Flee goal can
 // still interrupt, but two similarly-urgent goals won't flicker back and forth.
+/// <summary>
+/// Root of an animal's tree: every tick it scores the species' goals by need urgency and runs the best one.
+/// </summary>
 public class GoalSelectorNode : BTNode
 {
     readonly List<SpeciesGoalEntry> entries = new();

@@ -7,6 +7,10 @@ using UnityEngine;
 // (decay rate, max, threshold) - this class is the per-instance state that decays against
 // that data, the same split as SpeciesDefinition (data) vs EcosystemSimulator.populations
 // (runtime state) already used elsewhere in the project.
+/// <summary>
+/// One animal's live need values (hunger, thirst...). Needs decay over time and are refilled by actions;
+/// urgency (0-1) tells the goal selector which need matters most.
+/// </summary>
 public class AnimalNeedsState
 {
     readonly Dictionary<NeedDefinition, float> current = new();

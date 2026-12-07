@@ -9,12 +9,12 @@ using UnityEngine.InputSystem;
 /// </summary>
 public partial class GuidedChallenge
 {
-    const int HelpsPerChapter = 3;
-    const float PlantAmount = 60f;        // points of 100 added to the patch
-    const float LowGrass = 50f;           // only patches below this % can be helped
-    const float PlantTapRadiusPx = 90f;   // at 1200 px screen height
+    static int HelpsPerChapter => GameTuning.Current.plantHelpsPerChapter;   // holiday: tune in Resources/Config/GameTuning
+    static float PlantAmount => GameTuning.Current.plantAmount;   // holiday: tune in Resources/Config/GameTuning
+    static float LowGrass => GameTuning.Current.plantLowGrass;   // holiday: tune in Resources/Config/GameTuning
+    static float PlantTapRadiusPx => GameTuning.Current.plantTapRadiusPx;   // holiday: tune in Resources/Config/GameTuning
 
-    public static int HelpsLeft { get; private set; } = HelpsPerChapter;
+    public static int HelpsLeft { get; private set; }   // set from GameTuning when a chapter starts (not here: Unity forbids Resources.Load while the class is first created)
     public static int GrassPlanted { get; private set; }
     int helpChapter;
     bool helpHintShown;
@@ -33,14 +33,14 @@ public partial class GuidedChallenge
         if (helpChapter != CurrentChapter) { helpChapter = CurrentChapter; HelpsLeft = HelpsPerChapter; }
 
         // Demo / test key: P makes a grass patch brown now and points the camera at it (like B for fire).
-        if (Keyboard.current != null && Keyboard.current.pKey.wasPressedThisFrame)
+        if (Debug.isDebugBuild && Keyboard.current != null && Keyboard.current.pKey.wasPressedThisFrame)   // dev builds only
         {
             var p = GrassFire.PickStartPatch();
             if (p != null)
             {
                 p.Remove(p.Amount - p.MaxAmount * 0.15f);   // leave 15%: brown, ready to plant (not eaten by an animal)
                 helpHintShown = true;
-                Mascot.Alert("The grass is getting low! Tap a brown patch to plant new grass for the sheep.", p.transform);
+                Mascot.Alert(StoryText.Get("GuidedPlant.the_grass_is_getting_low", "The grass is getting low! Tap a brown patch to plant new grass for the sheep."), p.transform);
             }
             return;
         }
@@ -49,7 +49,7 @@ public partial class GuidedChallenge
         if (!helpHintShown && ResourcePatch.VegetationPercent() < 60f)
         {
             helpHintShown = true;
-            Mascot.Alert("The grass is getting low! Tap a brown patch to plant new grass for the sheep.", null);
+            Mascot.Alert(StoryText.Get("GuidedPlant.the_grass_is_getting_low", "The grass is getting low! Tap a brown patch to plant new grass for the sheep."), null);
         }
 
         var cam = Camera.main;
@@ -62,7 +62,7 @@ public partial class GuidedChallenge
 
         if (HelpsLeft <= 0)
         {
-            Mascot.Alert("You have no more helps this season. Watch how the animals manage!", null);
+            Mascot.Alert(StoryText.Get("GuidedPlant.you_have_no_more_helps", "You have no more helps this season. Watch how the animals manage!"), null);
             return;
         }
         HelpsLeft--;
@@ -70,8 +70,8 @@ public partial class GuidedChallenge
         hit.Restore(PlantAmount);
         PlantSparkle(hit.transform.position);
         Mascot.Alert(HelpsLeft > 0
-            ? "New grass planted! The sheep will find food here."
-            : "New grass planted! That was your last help this season.", null);
+            ? StoryText.Get("GuidedPlant.new_grass_planted_the_sheep", "New grass planted! The sheep will find food here.")
+            : StoryText.Get("GuidedPlant.new_grass_planted_that_was", "New grass planted! That was your last help this season."), null);
     }
 
     static ResourcePatch FindLowPatchNear(Camera cam, Vector2 tap)
@@ -119,5 +119,5 @@ public partial class GuidedChallenge
         Object.Destroy(go, 2.5f);
     }
 
-    string PlantRecap() => GrassPlanted == 0 ? "" : $"\nGrass you planted: {GrassPlanted} patch{(GrassPlanted == 1 ? "" : "es")}";
+    string PlantRecap() => GrassPlanted == 0 ? "" : StoryText.Format("GuidedPlant.recap", "\nGrass you planted: {0} {1}", GrassPlanted, GrassPlanted == 1 ? StoryText.Get("Word.patch", "patch") : StoryText.Get("Word.patches", "patches"));
 }

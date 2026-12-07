@@ -80,6 +80,9 @@ public class AnimalPerception : MonoBehaviour
     readonly List<AnimalBrain> visibleAnimals = new List<AnimalBrain>();
     AnimalBrain ownBrain;
 
+    // Holiday step 8: Guided event effects (e.g. BS03 "stay alert": sheep spot leopards from further away). 1 = normal.
+    float DetectionScale => ownBrain != null ? GuidedEffects.Detection(ownBrain.IsPredatorSpecies, ownBrain) : 1f;
+
     /// <summary>The predator and prey found at the last scan (at most one of each).</summary>
     public IReadOnlyList<AnimalBrain> VisibleAnimals => visibleAnimals;
 
@@ -107,7 +110,7 @@ public class AnimalPerception : MonoBehaviour
         // Predators and prey that could be in range. A predator standing out on grass can be seen
         // beyond visionRange, so look out to the largest camouflage value.
         Vector3 pos = transform.position;
-        float reach = Mathf.Max(visionRange * AnimalBrain.MaxVisibility, senseAnywayDistance);
+        float reach = Mathf.Max(visionRange * AnimalBrain.MaxVisibility * DetectionScale, senseAnywayDistance);
         float reachSqr = reach * reach;
 
         candidates.Clear();
@@ -118,7 +121,7 @@ public class AnimalPerception : MonoBehaviour
 
             bool isPredator = other.species_data.HasRelationship(RelationshipType.Eats, ownBrain.species_data);
             bool isPrey = ownBrain.species_data.HasRelationship(RelationshipType.Eats, other.species_data);
-            // [AI-GENERATED] Claude Code (Claude Opus 5.5): Guided focal animal protection (SCRUM-381): Milo is not
+            // [AI-GENERATED] Claude Code (Claude Opus 5.5): Guided focal animal protection (SCRUM-381): Miloy is not
             // picked as prey while another Blue Sheep is alive, so predators never start a hunt on him.
             if (isPrey && !FamilyManager.CanBeHunted(other)) isPrey = false;
             if (!isPredator && !isPrey)
@@ -182,7 +185,7 @@ public class AnimalPerception : MonoBehaviour
         Vector3 eye = Eye;
         Vector3 target = other.transform.position + Vector3.up * targetHeight;
 
-        if (!IsInsideVisionCone(eye, target, visionRange * visibility))
+        if (!IsInsideVisionCone(eye, target, visionRange * visibility * DetectionScale))
             return false;
 
         return HasLineOfSight(eye, target);

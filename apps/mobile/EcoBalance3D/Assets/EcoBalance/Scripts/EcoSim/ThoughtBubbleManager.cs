@@ -13,9 +13,9 @@ public class ThoughtBubbleManager : MonoBehaviour
 {
     public static ThoughtBubbleManager Instance { get; private set; }
 
-    const int MaxBubbles = 8;
-    const float NearbyRadius = 25f;
-    const float FamilyRadius = 30f;
+    static int MaxBubbles => GameTuning.Current.thoughtMaxBubbles;   // holiday: tune in Resources/Config/GameTuning
+    static float NearbyRadius => GameTuning.Current.thoughtNearbyRadius;   // holiday: tune in Resources/Config/GameTuning
+    static float FamilyRadius => GameTuning.Current.thoughtFamilyRadius;   // holiday: tune in Resources/Config/GameTuning
     const float PathWidth = 0.15f;
     const float PathEndEpsilon = 0.5f;
 

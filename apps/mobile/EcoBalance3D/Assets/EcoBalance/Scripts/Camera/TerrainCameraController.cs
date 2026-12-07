@@ -58,9 +58,9 @@ public class TerrainCameraController : MonoBehaviour
 
     [Header("Follow / POV")]
     [Tooltip("Distance used when following an animal starts.")]
-    [SerializeField] float followDistance = 12f;
+    [SerializeField] float followDistance = 30f;   // M3 feedback "camera too close, no context": was 12
     [Tooltip("Camera angle above the ground while following (low = more cinematic).")]
-    [SerializeField] float followPitch = 18f;
+    [SerializeField] float followPitch = 28f;   // higher, so you see the ground around the animal: was 18
     [Tooltip("How quickly the camera swings round behind a followed animal as it turns (0 = never).")]
     [SerializeField] float followTurnSpeed = 1.5f;
     [Tooltip("Eye height above the animal's pivot in POV mode.")]
@@ -144,8 +144,9 @@ public class TerrainCameraController : MonoBehaviour
         followTarget = target;
         if (target == null) return;
         // Documentary shot: close, low, just behind the animal.
-        distTarget = followDistance;
-        pitchTarget = followPitch;
+        // Max(): the scene may still have the old saved values (12 / 18), so never closer or lower than the new defaults.
+        distTarget = Mathf.Max(followDistance, 30f);
+        pitchTarget = Mathf.Max(followPitch, 28f);
         yawTarget = target.eulerAngles.y;
     }
 

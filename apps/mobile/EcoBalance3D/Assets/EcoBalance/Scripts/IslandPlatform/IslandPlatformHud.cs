@@ -42,7 +42,7 @@ public class IslandPlatformHud : MonoBehaviour
         text.alignment = TextAlignmentOptions.BottomLeft;
         text.textWrappingMode = TextWrappingModes.Normal;
         text.raycastTarget = false;
-        text.text = "Himalayas Live Temp:\nCondition:";
+        text.text = StoryText.Get("IslandPlatformHud.live_temp_placeholder", "Himalayas Live Temp:\nCondition:");
         return text;
     }
 

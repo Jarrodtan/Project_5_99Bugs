@@ -2,6 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// One animal's calls (bleats, growls). Calls are spaced out per herd and across all animals (M3 feedback: sounds
+/// should not overlap), play as 3D sound that fades with distance, and stay quiet while the run is paused or frozen.
+/// </summary>
 [RequireComponent(typeof(AudioSource))]
 public class AnimalAudio : MonoBehaviour
 {
@@ -33,7 +37,10 @@ public class AnimalAudio : MonoBehaviour
     public bool muffleWithDistance = true;
 
     // Shared across ALL animals using this script
-    const int MaxSimultaneous = 3;
+    const int MaxSimultaneous = 2;   // was 3: M3 feedback, animal sounds too constant
+    // M3 feedback "sounds should be spaced": at least this many seconds between ANY two animal calls.
+    const float MinSecondsBetweenAnyCalls = 4f;
+    static float lastAnyCall = -999f;
     static int activeVoices = 0;
     static Transform listener;
     static readonly Dictionary<string, float> nextCallTimes = new Dictionary<string, float>();
@@ -51,6 +58,7 @@ public class AnimalAudio : MonoBehaviour
     static void ResetStatics()
     {
         activeVoices = 0;
+        lastAnyCall = -999f;
         listener = null;
         nextCallTimes.Clear();
         debugTimes.Clear();
@@ -74,6 +82,9 @@ public class AnimalAudio : MonoBehaviour
             other.Stop();
         }
 
+        // The follow camera is now 30 m back (holiday camera change); with the old 50 m range the family
+        // was already half faded. 70 m: close animals clear, far ones fade out (feedback: 3D sound by distance).
+        maxDistance = Mathf.Max(maxDistance, 70f);
         source.spatialBlend = 1f;
         source.dopplerLevel = 0f;
         source.maxDistance = maxDistance;
@@ -277,6 +288,7 @@ public class AnimalAudio : MonoBehaviour
         if (activeVoices >= MaxSimultaneous) { Why("too many voices"); return false; }
         if (Time.time < lastCallTime + personalCooldown) { Why("personal cooldown"); return false; }
         if (Time.time < GetNextCallTime()) { Why("herd gap not over yet"); return false; }
+        if (Time.time < lastAnyCall + MinSecondsBetweenAnyCalls) { Why("another animal called just now"); return false; }
 
         Transform l = GetListener();
         if (l == null) { Why("no AudioListener found"); return false; }
@@ -290,6 +302,7 @@ public class AnimalAudio : MonoBehaviour
     IEnumerator PlayOnce()
     {
         lastCallTime = Time.time;
+        lastAnyCall = Time.time;
 
         Vector2 gap = Random.value < burstChance ? burstGap : herdGap;
         nextCallTimes[herdId] = Time.time + Random.Range(gap.x, gap.y);

@@ -52,7 +52,7 @@ public static class RealisticLook
         {
             if (l.type != LightType.Directional) continue;
             l.shadows = LightShadows.Soft;
-            l.shadowStrength = 0.85f;                            // deeper shadows give depth to the slopes
+            l.shadowStrength = 0.55f;                            // still gives the slopes depth; 0.85 made mountain shadows look black (holiday feedback)
         }
     }
 }

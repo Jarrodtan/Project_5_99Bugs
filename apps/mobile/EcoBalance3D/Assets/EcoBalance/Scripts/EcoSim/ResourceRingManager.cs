@@ -5,22 +5,24 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Quiet static ground rings under every ResourcePatch: soft blue for water, soft green for edible food.
-/// Eaten-out food hides its ring until it regrows. Display only — no pulse (too distracting on a map full of patches).
+/// Eaten-out food hides its ring until it regrows.
+/// Holiday (Wei Leong): rings hug the ground (no floating or cutting into slopes) in a soft grass tone, and
+/// water gets no ring: the river / pool is already plain to see, a circle on it looked out of place. Display only — no pulse (too distracting on a map full of patches).
 /// </summary>
 public class ResourceRingManager : MonoBehaviour
 {
     public static ResourceRingManager Instance { get; private set; }
 
     const float BaseRadius = 2.2f;
-    const float RingWidth = 0.35f;
-    const float HeightOffset = 0.15f;
+    const float RingWidth = 0.25f;
+    const float HeightOffset = 0.08f;   // above the ground under each point
     const int Segments = 40;
     const string HintPrefKey = "EcoBalance.RingHint";
-    const string HintText = "Blue rings = water, green rings = food.";
+    static string HintText => StoryText.Get("ResourceRingManager.hint", "Green rings show grass the animals can eat.");
 
     // Low alpha so the map stays readable; colour is enough to tell water from food.
     static readonly Color WaterColor = new Color(0.3f, 0.55f, 0.9f, 0.4f);
-    static readonly Color FoodColor = new Color(0.35f, 0.7f, 0.35f, 0.35f);
+    static readonly Color FoodColor = new Color(0.85f, 0.95f, 0.55f, 0.45f);   // light leaf green, reads on green grass
 
     readonly Dictionary<ResourcePatch, LineRenderer> rings = new Dictionary<ResourcePatch, LineRenderer>(128);
     readonly HashSet<ResourcePatch> livePatches = new HashSet<ResourcePatch>();
@@ -137,11 +139,14 @@ public class ResourceRingManager : MonoBehaviour
         // Patches never move: build the circle once here, not every frame (on the 10x map that was
         // about 1,000 rings x 40 points rebuilt each frame, the main cause of the lag).
         Vector3 centre = patch.transform.position;
-        centre.y += HeightOffset;
+        var terrain = Terrain.activeTerrain;
         for (int i = 0; i < Segments; i++)
         {
             float a = i / (float)Segments * Mathf.PI * 2f;
-            circleScratch[i] = centre + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * BaseRadius;
+            Vector3 pt = centre + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * BaseRadius;
+            // Each point sits on the ground under it, so on a slope the ring follows the hill.
+            pt.y = (terrain != null ? terrain.SampleHeight(pt) + terrain.GetPosition().y : centre.y) + HeightOffset;
+            circleScratch[i] = pt;
         }
         lr.SetPositions(circleScratch);
         return lr;
@@ -156,7 +161,7 @@ public class ResourceRingManager : MonoBehaviour
             if (patch == null || lr == null) continue;
 
             bool water = patch.IsWater;
-            bool show = water || patch.IsEdible;
+            bool show = !water && patch.IsEdible;
             if (!show)
             {
                 if (lr.enabled) lr.enabled = false;

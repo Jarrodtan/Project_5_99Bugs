@@ -1,5 +1,8 @@
 using UnityEngine;
 
+/// <summary>
+/// Quit button: exports the run's CSV log, then stops Play mode (Editor) or quits the app.
+/// </summary>
 public class EndSimulation : MonoBehaviour
 {
     public DataLogging Logging;

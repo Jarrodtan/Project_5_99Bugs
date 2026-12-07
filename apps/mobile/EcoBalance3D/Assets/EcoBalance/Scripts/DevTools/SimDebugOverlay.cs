@@ -49,12 +49,12 @@ public class SimDebugOverlay : MonoBehaviour
     void Attach(EcosystemSimulator target)
     {
         sim = target;
-        recorder = sim.GetComponent<PopulationHistoryRecorder>() ?? sim.gameObject.AddComponent<PopulationHistoryRecorder>();
+        recorder = UiPrefab.GetOrAdd<PopulationHistoryRecorder>(sim.gameObject);
         detector = sim.GetComponent<CaseDetector>();
         if (detector == null)
         {
             detector = sim.gameObject.AddComponent<CaseDetector>();
-            detector.cases = Resources.LoadAll<InvestigationCase>("Cases").OrderBy(c => c.name).ToList();
+            detector.cases = FieldJournalCases.LoadAll();
         }
         detector.CaseUnlocked += c => { if (CaseDiscoveryToast.Active) return; banner = $"New case discovered: {c.title}"; bannerUntil = Time.unscaledTime + 4f; };
         clock = FindAnyObjectByType<ClockService>();
@@ -62,7 +62,7 @@ public class SimDebugOverlay : MonoBehaviour
 
     void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.backquoteKey.wasPressedThisFrame) visible = !visible;
+        if (Debug.isDebugBuild && Keyboard.current != null && Keyboard.current.backquoteKey.wasPressedThisFrame) visible = !visible;   // dev builds only
         if (sim == null) Destroy(gameObject); // its scene was unloaded
     }
 

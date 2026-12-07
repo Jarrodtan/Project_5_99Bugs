@@ -3,6 +3,10 @@ using System.Collections.Generic;
 using System.Text;
 using System.IO;
 
+/// <summary>
+/// Records the run's populations per tick/day (sheep, leopards, trees) and exports them as a CSV in DataLogging/.
+/// Also gives the peaks for the run summary and My Runs.
+/// </summary>
 public class DataLogging : MonoBehaviour
 {
     private struct Data

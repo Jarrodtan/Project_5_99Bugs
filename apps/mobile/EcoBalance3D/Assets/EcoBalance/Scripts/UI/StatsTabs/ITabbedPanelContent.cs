@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// A HUD panel that can live inside <see cref="TabbedStatsPanel"/> as one tab instead of on its own canvas.
+/// A HUD panel that can live inside the old tabbed stats panel (removed in the holiday clean-up) as one tab instead of on its own canvas.
 /// Showing/hiding is display-only: content keeps reading its data while its tab is not selected.
 /// Implementations share <see cref="TabContentFrame"/> for embedding and visibility.
 /// </summary>

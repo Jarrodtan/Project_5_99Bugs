@@ -6,6 +6,9 @@ public class AnimalInfoUI : MonoBehaviour
     public static AnimalInfoUI Instance { get; private set; }
     /// <summary>True while the Animal Inspection card is showing (the camera view bar hides so it does not cover its title).</summary>
     public static bool IsOpen => Instance != null && Instance.panel != null && Instance.panel.activeSelf;
+    /// <summary>[AI-GENERATED] Claude Code (Claude Opus 5.5): holiday feedback - while a Guided "find and tap"
+    /// objective runs (e.g. "find Miloy"), a tap is the answer, not an inspection: the card stays closed.</summary>
+    public static bool Suppressed;
 
     [Header("Panel")]
     public GameObject panel;
@@ -37,6 +40,7 @@ public class AnimalInfoUI : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        Suppressed = false;   // a new scene never starts with the card blocked
 
         // [AI-GENERATED] Claude (Claude Sonnet 5.5, claude.ai chat): use the SFX source if one was given,
         // otherwise create a plain 2D AudioSource just for UI sounds
@@ -172,7 +176,7 @@ public class AnimalInfoUI : MonoBehaviour
 
     public void ShowAnimal(AnimalBrain animal)
     {
-        if (animal == null)
+        if (animal == null || Suppressed)
             return;
 
         // [AI-GENERATED] Claude (Claude Sonnet 5.5, claude.ai chat): remember if the card was already open,
@@ -239,7 +243,7 @@ public class AnimalInfoUI : MonoBehaviour
         if (factText != null)
         {
             if (factAnimal != selectedAnimal) { factAnimal = selectedAnimal; fact = FieldJournalScreen.NextFactFor(selectedAnimal.IsPredatorSpecies); }
-            factText.text = "Did you know?\n" + fact;
+            factText.text = StoryText.Get("AnimalInfoUI.did_you_know", "Did you know?\n") + fact;
         }
 
         // Hunger
@@ -263,7 +267,7 @@ public class AnimalInfoUI : MonoBehaviour
         {
             actionText.text =
                 HimalayaRiver.InWater(selectedAnimal.transform.position, AnimalMotionBridge.SwimWithin)
-                    ? "Currently: Swimming"   // [AI-GENERATED] Claude Code (Claude Opus 5.5): crossing at a ford
+                    ? StoryText.Get("AnimalInfoUI.currently_swimming", "Currently: Swimming")   // [AI-GENERATED] Claude Code (Claude Opus 5.5): crossing at a ford
                     : $"Currently: {GetActionText(selectedAnimal.CurrentAction, selectedAnimal.IsHeadDown)}";
         }
 
@@ -302,10 +306,10 @@ public class AnimalInfoUI : MonoBehaviour
         switch (action)
         {
             case AnimalBrain.AnimalAction.EatingGrass:
-                return atTarget ? "Eating Grass" : "Going to Grass";
+                return atTarget ? StoryText.Get("AnimalInfoUI.eating_grass", "Eating Grass") : StoryText.Get("AnimalInfoUI.going_to_grass", "Going to Grass");
 
             case AnimalBrain.AnimalAction.DrinkingWater:
-                return atTarget ? "Drinking Water" : "Going to Water";
+                return atTarget ? StoryText.Get("AnimalInfoUI.drinking_water", "Drinking Water") : StoryText.Get("AnimalInfoUI.going_to_water", "Going to Water");
 
             case AnimalBrain.AnimalAction.Hunting:
                 return "Hunting";
@@ -318,7 +322,7 @@ public class AnimalInfoUI : MonoBehaviour
 
             case AnimalBrain.AnimalAction.Roaming:
             default:
-                return selectedAnimal != null && selectedAnimal.IsLookingAround ? "Looking around" : "Roaming";
+                return selectedAnimal != null && selectedAnimal.IsLookingAround ? StoryText.Get("AnimalInfoUI.looking_around", "Looking around") : StoryText.Get("AnimalInfoUI.roaming", "Roaming");
         }
     }
 }

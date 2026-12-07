@@ -258,7 +258,7 @@ public class CreatureSpawner : MonoBehaviour {
                 spawned.Add(baby);
                 if (babyBrain != null) AnimalBrain.RaiseBorn(babyBrain);
                 DramaDirector.Report(DramaDirector.Moment.Birth, baby.transform,   // [AI-GENERATED] Claude Code (Claude Opus 5.5)
-                    $"A baby {AnimalBrain.SpeciesLabel(species)} is born! Watch it follow its mum.");
+                    StoryText.Format("CreaturesSpawner.baby_born", "A baby {0} is born! Watch it follow its mum.", AnimalBrain.SpeciesLabel(species)));
                 Debug.Log($"[Birth] {species.name} baby placed beside its mother at {nearMum.position} (brain {(babyBrain != null ? "yes" : "MISSING")}).", baby);
                 continue;
             }

@@ -2,6 +2,9 @@
 // Leaf node wrapping one designer-authored ActionDefinition asset.
 // Dispatches to whatever IActionExecutor is registered for that action's ActionType -
 // the node itself never knows how "Wander" or "HuntTarget" actually moves the animal.
+/// <summary>
+/// Behaviour-tree leaf: runs one designer-made <see cref="ActionDefinition"/> through its registered executor.
+/// </summary>
 public class ActionNode : BTNode
 {
     readonly ActionDefinition action;

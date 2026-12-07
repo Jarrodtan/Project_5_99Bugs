@@ -36,6 +36,7 @@ Shader "EcoBalance/GrassWind"
                 float _WindStrength;
                 float _WindSpeed;
             CBUFFER_END
+            float _EcoTime;   // holiday: game time (stops when the sim is paused), set by SimHud's EcoClock
             float _EcoDryness;   // global, set by SeasonWeather: 0 lush green .. 1 dry brown
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
@@ -54,7 +55,7 @@ Shader "EcoBalance/GrassWind"
                 float3 w = TransformObjectToWorld(i.positionOS.xyz);
 
                 // Two waves: a slow gust rolling across the meadow and a quicker flutter.
-                float t = _Time.y * _WindSpeed;
+                float t = _EcoTime * _WindSpeed;
                 float gust = sin(t + w.x * 0.12 + w.z * 0.08);
                 float flutter = 0.35 * sin(t * 2.7 + w.x * 0.9 + w.z * 0.7);
                 float sway = (gust + flutter) * _WindStrength * h * h;   // bend grows towards the tip

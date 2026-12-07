@@ -35,12 +35,33 @@ public class WikiStatusLabel
     public string value;
 }
 
+/// <summary>
+/// Live conservation status for a species from Wikidata (e.g. Blue Sheep: Least Concern), turned into a starting
+/// spawn count. Species and research numbers are set in the Inspector so another ecosystem (M4 savannah) can reuse it.
+/// </summary>
 public class AnimalData : MonoBehaviour
 {
     [System.NonSerialized] public Dictionary<string, int> calc_pop = new Dictionary<string, int>();
 
     public SpeciesCounter snowLeopardCounter;
     public SpeciesCounter blueSheepCounter;
+
+    // Holiday (M4 prep): species and research numbers in the Inspector, so a savannah scene can set zebra / lion.
+    [Header("Predator (Inspector)")]
+    [SerializeField] string predatorScientificName = "Panthera uncia";
+    [SerializeField] string predatorKey = "SnowLeopard";
+    [Tooltip("Research herd size the live status is a share of")] [SerializeField] int predatorReference = 5;
+    [Tooltip("Used when the live status can't be fetched")] [SerializeField] string predatorFallbackStatus = "VU";
+    [Header("Prey (Inspector)")]
+    [SerializeField] string preyScientificName = "Pseudois nayaur";
+    [SerializeField] string preyKey = "BlueSheep";
+    [SerializeField] int preyReference = 20;
+    [SerializeField] string preyFallbackStatus = "LC";
+    [Header("Plants (Inspector)")]
+    [SerializeField] string plantScientificName = "Pinus wallichiana";
+    [SerializeField] string plantKey = "Tree";
+
+    static string Spaced(string key) => System.Text.RegularExpressions.Regex.Replace(key, "(?<=[a-z])(?=[A-Z])", " ");
 
     void Start()
     {
@@ -49,9 +70,9 @@ public class AnimalData : MonoBehaviour
 
     IEnumerator FetchAllData()
     {
-        yield return StartCoroutine(FetchSpeciesData("Panthera uncia", "SnowLeopard"));
-        yield return StartCoroutine(FetchSpeciesData("Pseudois nayaur", "BlueSheep"));
-        yield return StartCoroutine(FetchSpeciesData("Pinus wallichiana", "Tree"));
+        yield return StartCoroutine(FetchSpeciesData(predatorScientificName, predatorKey));
+        yield return StartCoroutine(FetchSpeciesData(preyScientificName, preyKey));
+        yield return StartCoroutine(FetchSpeciesData(plantScientificName, plantKey));
 
         EcosystemSimulator simulator = FindAnyObjectByType<EcosystemSimulator>();
         if (simulator != null)
@@ -104,7 +125,7 @@ public class AnimalData : MonoBehaviour
             {
                 scientific_name = anim_name,
                 population_trend = "Stable",
-                category = (simu_name == "SnowLeopard") ? "VU" : "LC"
+                category = simu_name == predatorKey ? predatorFallbackStatus : preyFallbackStatus
             };
 
             CalculateGamePopulation(simu_name, fallback);
@@ -129,26 +150,21 @@ public class AnimalData : MonoBehaviour
         }
         // The share is of the research herd size (20 sheep / 5 leopards), not of the counter's maximum, so
         // raising the Free maximum (50 each since 5 Nov; 100 jammed) keeps the defaults at 10 sheep and 2 leopards.
-        var counter = simu_name == "SnowLeopard" ? snowLeopardCounter : blueSheepCounter;
-        int reference = simu_name == "SnowLeopard" ? 5 : 20;
+        var counter = simu_name == predatorKey ? snowLeopardCounter : blueSheepCounter;
+        int reference = simu_name == predatorKey ? predatorReference : preyReference;
         int start_num = Mathf.Max(share > 0f ? 1 : 0, Mathf.RoundToInt(reference * share));
         if (counter != null) start_num = Mathf.Min(start_num, counter.maxCount);
 
         calc_pop[simu_name] = start_num;
         Debug.Log($"[CONSERVATION DATA] {simu_name} ({data.category}, {data.population_trend}) -> Game Spawn: {start_num}");
 
-        if (simu_name == "SnowLeopard" && snowLeopardCounter != null)
+        var target = simu_name == predatorKey ? snowLeopardCounter : simu_name == preyKey ? blueSheepCounter : null;
+        if (target != null)
         {
-            snowLeopardCounter.SetCount(start_num);
-            // Bulletproof dictionary mapping (covers both spelling variations)
-            EcosystemSimulator.StartingPopulationOverrides["SnowLeopard"] = start_num;
-            EcosystemSimulator.StartingPopulationOverrides["Snow Leopard"] = start_num;
-        }
-        else if (simu_name == "BlueSheep" && blueSheepCounter != null)
-        {
-            blueSheepCounter.SetCount(start_num);
-            EcosystemSimulator.StartingPopulationOverrides["BlueSheep"] = start_num;
-            EcosystemSimulator.StartingPopulationOverrides["Blue Sheep"] = start_num;
+            target.SetCount(start_num);
+            // Both spellings ("SnowLeopard" and "Snow Leopard")
+            EcosystemSimulator.StartingPopulationOverrides[simu_name] = start_num;
+            EcosystemSimulator.StartingPopulationOverrides[Spaced(simu_name)] = start_num;
         }
     }
 }

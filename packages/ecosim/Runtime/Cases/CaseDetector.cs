@@ -72,5 +72,16 @@ public class CaseDetector : MonoBehaviour
     }
 
     public bool IsUnlocked(InvestigationCase c) => c != null && Journal.IsUnlocked(c.Key);
+
+    /// <summary>
+    /// Unlocks a case whose rule the game checks itself (an event such as a hunt or a birth, which the daily
+    /// population history can't see). Same journal and popup as <see cref="CheckNow"/>. False if already unlocked.
+    /// </summary>
+    public bool UnlockFromGame(InvestigationCase c)
+    {
+        if (c == null || !Journal.Unlock(c.Key)) return false;
+        CaseUnlocked?.Invoke(c);
+        return true;
+    }
 }
 // [AI-GENERATED END]

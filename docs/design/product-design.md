@@ -92,7 +92,7 @@ Wireframes, user flows and mockups: [ui-ux/](ui-ux/). The 16 M2 wireframes (menu
 M2 turns the M1 sandbox into two modes, chosen after Home → Choose an ecosystem → Guided or free:
 
 - **Free Exploration:** set the starting Blue Sheep and Snow Leopards (default 10 / 2, max 50 each), run, observe, and discover investigations in the Field Journal.
-- **Guided Exploration:** a 20-day survival challenge on a fixed ecosystem (10 / 2, starting in summer). Events pause the game and offer three choices (help one side, the other, or let nature take its course) that add short buffs or debuffs. The run ends on Day 20, or early if both species die out, with one of 5 endings (Thriving Highlands, Fragile Balance, Predator-Free Highlands, Disappearing Herd, Ecosystem Collapse), kept in an Ending Gallery.
+- **Guided Exploration:** follow Miloy (Blue Sheep, 20 sheep / 2 leopards) or Snowy (Snow Leopard, 25 / 3) through 4 seasonal chapters of 24 days (Summer → Autumn → Winter → Spring, 96 days). Events pause the game and offer three choices (help one side, the other, or let nature take its course) that add short buffs or debuffs. The story ends on Day 96, or early if the focal animal dies, with one of 5 endings (Thriving Highlands, Fragile Balance, Predator-Free Highlands, Disappearing Herd, Ecosystem Collapse), kept in an Ending Gallery.
 
 | ID | Feature | M2 status |
 |---|---|---|
@@ -109,6 +109,31 @@ M2 turns the M1 sandbox into two modes, chosen after Home → Choose an ecosyste
 **Navigation and readability (7 Nov):** Back works before Start in both modes (Free setup screen, Guided intro card) and asks before leaving a running game; the Guided intro pauses and dims the run until Start. All text is at least 22 px on the 1920×1200 tablet.
 
 Simulation rules follow the research document (Simulation Logic tab); see [architecture.md](../architecture.md) section 2.2 for the values used.
+
+## 12. Holiday update (Dec 2026)
+
+*Added by Tech for review by Design (Shu Min). Full component list: [architecture.md](../architecture.md) section 3c.*
+
+- **Guided story:** 96 days, one chapter per season (24 days each). Events come from Shu Min's event library through 3 slots per season; the mascot announces each one.
+- **World:** twice the map area; starting animals as in the design doc (Miloy 20 sheep / 2 leopards, Snowy 25 / 3); low-poly flat colours; grass rings only where animals can eat.
+- **Miloy / Snowy stats card (Guided):** top right. Closed: animal, name, food, water, health. Tap to open: bars, what the animal is doing, active effects ("Gets thirsty faster: 3 days left"). Hidden while a card or Animal Information is open.
+
+### What Design can change without code
+
+| What | Where (Unity) | Notes |
+|---|---|---|
+| Game tuning: event pacing, banners, mission tap size / skip time, planting (helps per chapter, amount), fire (day, spread, sprays), decision effect sizes (25% slower etc.), family age scale, HUD warning levels, journal limits, thought bubbles | `Resources/Config/GameTuning` (select it, edit in the Inspector; works during Play) | Animal stats stay on the animal prefabs (AnimalBrain). |
+| Text with live numbers ("Day {0}", "{0} is eating grass") | `Resources/Guided/StoryText.json` | Keep the `{0}`, `{1}` markers: the game puts the numbers / names there. |
+| Left round tabs (weather, mission): button look, picture, position, size, seconds open | `Resources/UI/HudIconTab` prefab, `Resources/UI/Icons/Weather.png` / `Mission.png`, `Resources/UI/UiStyle` (Left round tabs) | Same round button as the camera buttons; the panel opens to its right. |
+| All player-facing text: mascot lines (FE-M / GE-M ids), chapters, missions and badges, decision cards and choices, contextual questions, Field Journal (facts, labels, notes), endings and gallery, wildlife checklist, planting, fire, family picker | `Resources/Guided/StoryText.json` (key / text) | Missing key or bad JSON falls back to the doc text. A changed line plays without its recorded voice clip. |
+| Stats card, mission tracker, mission complete, daily tracker + card, chapter card, Watch banner, status pill, case toast | `Assets/EcoBalance/Resources/UI/*.prefab` | Move, resize, recolour, swap sprites and fonts. **Keep object names** (e.g. `Name`, `FullnessFill`): the game finds parts by name |
+| Name tags, ground ring, weather line, Edit Terrain panel | `Resources/UI/UiStyle.asset` | Colours, sizes, positions in the Inspector |
+| Terrain and water colours | `Resources/LowPolyStyle.asset` (if missing: right-click > Create > LowPolyStyle in Resources) | Flat colour per layer, snow in Winter |
+| Stats card icons (heart = Health, meat = Snowy's food) | `Resources/UI/Icons/Heart.png`, `Meat.png` | Placeholders drawn by Tech: replace the PNGs, same names. Leaf and drop are Shu Min's (Icons Assets) |
+| Guided events | `Resources/Guided/Events.json` | Text, choices, effects, days |
+| Scene UI (event cards, mascot, endings, gallery, menus) | The scenes themselves | Already Shu Min's UI |
+
+To reset a prefab to the default look, delete it and run EcoBalance > UI > Make UI Prefabs.
 
 ---
 *Compiled from the team's concept draft, M1 Feature Plan and milestone workbook. Formatted with AI assistance (Claude Code, Claude Opus 5.5) by Tan Wei Leong.*
