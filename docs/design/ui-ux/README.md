@@ -20,7 +20,7 @@ Which wireframe is built in Unity and whether it runs on live data. Scenes are i
 |---|---|---|---|
 | 13 Home | `HomeScreen` | ✅ Start, Field Journal, Quit (`ScreenFlow`) | Settings button not used yet |
 | 14 Choose an ecosystem | `EcosystemSelectionScreen` | ✅ Explore, Back | Himalayan Highlands only |
-| 15 Guided or free | `ModeSelectionScreen` | ✅ Start Guided / Start Free | Guided → 20-day challenge, Free → Configuration (which now has its own Back). Text raised to 22 px; bullet rows widened with icons kept in place |
+| 15 Guided or free | `ModeSelectionScreen` | ✅ Start Guided / Start Free | Guided → animal selection (Miloy / Snowy), 96-day seasonal story, Free → Configuration (which now has its own Back). Text raised to 22 px; bullet rows widened with icons kept in place |
 | 12 HUD | `UI` → `SimulationPanel`, `DayPanel`, `EcosystemOverviewPanel` | ✅ day, populations, vegetation / water, Play/Pause, speed, Reset, Back | Blue Sheep / Snow Leopard pictures in the cards (7 Nov) |
 | 11 Overview expanded | `UI` → `ExpandedOverviewPanel` | ✅ numbers, trends, Enough / Low / Very low pills (green / orange / red), bars | |
 | 09 Animal inspection | `UI` → `AnimalInspectionPanel` | ✅ name, sex, baby, Fullness, Hydration, Health, action, Did You Know | Animal portrait shows the species picture (7 Nov) |
