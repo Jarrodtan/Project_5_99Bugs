@@ -10,7 +10,7 @@ using UnityEditor.SceneManagement;
 [InitializeOnLoad]
 public static class PlayFromHome
 {
-    const string Menu = "EcoBalance/Play From Home Screen", Key = "EcoBalance.PlayFromHome", Home = "Assets/Scenes/HomeScreen.unity";
+    const string Menu = "EcoBalance/Start Play Mode from Home Screen", Key = "EcoBalance.PlayFromHome", Home = "Assets/Scenes/HomeScreen.unity";
 
     static PlayFromHome() => EditorApplication.delayCall += Apply;
 
