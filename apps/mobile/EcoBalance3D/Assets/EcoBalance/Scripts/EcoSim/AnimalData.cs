@@ -35,6 +35,10 @@ public class WikiStatusLabel
     public string value;
 }
 
+/// <summary>
+/// Live conservation status for a species from Wikidata (e.g. Blue Sheep: Least Concern), turned into a starting
+/// spawn count. Species and research numbers are set in the Inspector so another ecosystem (M4 savannah) can reuse it.
+/// </summary>
 public class AnimalData : MonoBehaviour
 {
     [System.NonSerialized] public Dictionary<string, int> calc_pop = new Dictionary<string, int>();

@@ -1,6 +1,9 @@
 using UnityEngine;
 using TMPro;
 
+/// <summary>
+/// End-of-run summary text (days, peak Blue Sheep, peak Snow Leopards) from the run's <see cref="DataLogging"/>.
+/// </summary>
 public class AchievementsCSV : MonoBehaviour
 {
     public DataLogging Logging;
@@ -15,7 +18,7 @@ public class AchievementsCSV : MonoBehaviour
 
     public void GenSummary()
     {
-        if (Logging != null) {
+        if (Logging == null) {   // was "!= null": the summary was never written when the logger existed
             Debug.LogWarning("DataLogger is missing!");
             return;
         }

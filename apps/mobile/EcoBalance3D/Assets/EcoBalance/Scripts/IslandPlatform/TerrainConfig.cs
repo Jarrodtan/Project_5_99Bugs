@@ -6,6 +6,10 @@ using UnityEngine.Networking;
 // Fetches a real-world value from Wikidata and turns it into spawn counts.
 // Extended: the same request also returns the mountain's coordinates (P625), so the Himalaya
 // generator builds the terrain around that place.
+/// <summary>
+/// Fetches real-world values from Wikidata (counts and the mountain's coordinates) and turns them into spawn
+/// counts and the location the Himalaya terrain is built around.
+/// </summary>
 public class TerrainConfig : MonoBehaviour
 {
     public int spawn_trees = 0;

@@ -97,7 +97,7 @@ public class WeatherManager : MonoBehaviour
                     LiveTemperature = curr_temp;
                     if (txt != null)
                     {
-                        txt.text = $"Live Everest summit: {curr_temp:0}°C, {condi}\nValleys (about 4,500 m): {ValleyTemperature:0}°C";
+                        txt.text = StoryText.Format("WeatherManager.live_summit_and_valley", "Live Everest summit: {0:0}°C, {1}\nValleys (about 4,500 m): {2:0}°C", curr_temp, condi, ValleyTemperature);
                     }
                     Debug.Log($"Live Himalayan Temp: {curr_temp}°C, Condition: {condi}");
 

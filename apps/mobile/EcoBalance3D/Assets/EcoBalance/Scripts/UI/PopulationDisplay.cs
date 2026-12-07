@@ -1,6 +1,9 @@
 using UnityEngine;
 using TMPro;
 
+/// <summary>
+/// Label that shows one species' population (or one resource's amount) from the simulator, kept up to date.
+/// </summary>
 public class PopulationDisplay : MonoBehaviour {
     public TMP_Text text;
     public EcosystemSimulator simulator;

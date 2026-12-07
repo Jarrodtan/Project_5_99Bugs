@@ -4,6 +4,9 @@ using UnityEngine.Rendering;
 
 // Scatters ResourcePatch objects (e.g. grass tufts, water puddles) around the island at start.
 // Each patch shrinks when animals eat/drink from it and regrows over time.
+/// <summary>
+/// Scatters grass and water patches over the map at start. Patches shrink when eaten or drunk and regrow over time.
+/// </summary>
 public class ResourcePatchSpawner : MonoBehaviour
 {
     [Tooltip("Resource every spawned patch belongs to (e.g. Grass, Water).")]

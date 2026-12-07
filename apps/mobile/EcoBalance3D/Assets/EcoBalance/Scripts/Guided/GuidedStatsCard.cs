@@ -270,7 +270,7 @@ public class GuidedStatsCard : MonoBehaviour
         // Header: icon, name, numbers (collapsed), +/-
         var head = Row("Header", root.transform, 12f);
         IconImage("AnimalIcon", head.transform, 52f);
-        Text("Name", head.transform, font, 30f, FontStyles.Bold).text = "Miloy";
+        Text("Name", head.transform, font, 30f, FontStyles.Bold).text = GuidedChallenge.FocalName;
         var pill = Row("Numbers", head.transform, 6f);
         for (int i = 0; i < 3; i++)
         {
@@ -287,7 +287,7 @@ public class GuidedStatsCard : MonoBehaviour
         dv.spacing = 6f;
         dv.childControlWidth = dv.childControlHeight = true;
         dv.childForceExpandWidth = dv.childForceExpandHeight = false;
-        Text("Action", details.transform, font, 22f, FontStyles.Italic).text = "Exploring";
+        Text("Action", details.transform, font, 22f, FontStyles.Italic).text = StoryText.Get("GuidedStatsCard.exploring", "Exploring");
         MakeBar(details.transform, font, 0, FoodCol);
         MakeBar(details.transform, font, 1, WaterCol);
         MakeBar(details.transform, font, 2, HealthCol);

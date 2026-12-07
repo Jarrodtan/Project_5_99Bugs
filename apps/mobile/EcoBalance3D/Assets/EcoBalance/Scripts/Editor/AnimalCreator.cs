@@ -9,6 +9,9 @@ using UnityEditor.SceneManagement;
 using System.Collections.Generic;
 using System.IO;
 
+/// <summary>
+/// Editor window (EcoBalance menu) to create or edit a species asset without writing code.
+/// </summary>
 public class AnimalCreator : EditorWindow
 {
     string animal_names = "Default Name";

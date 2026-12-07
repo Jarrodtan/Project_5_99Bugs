@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// SCRUM-374 Chapter flow: the 20-day Guided run is one ecological year in four seasonal chapters
+/// SCRUM-374 Chapter flow: the 96-day Guided run is one ecological year in four seasonal chapters
 /// (Summer, Autumn, Winter, Spring; 24 days each, matching <see cref="SeasonWeather.daysPerSeason"/>).
 /// At each new season the run pauses on a chapter card that shows what carried over from the last
 /// chapter (sheep, leopards, grass, family losses). The story can end early through

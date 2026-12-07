@@ -11,8 +11,8 @@ using UnityEngine.UI;
 /// BS01 Miloy's First Summer (Investigation), BS02 A Season of Plenty (Decision + planting) and
 /// BS03-F A Predator's Home (Investigation). The player does something in the 3D world instead of only
 /// picking a button: find and tap animals, grass and water, or plant grass.
-/// Days are scaled to the game's 20-day story (the doc's 96 days): BS01 Day 2, BS02 Day 3, BS03-F Day 4.
-/// All four are Summer events (chapter 1, Days 1-5): they are skipped if Summer ends first (GuidedChallenge.Due).
+/// Days follow the doc's 96-day story: BS01 from Day 2, BS02 Days 9-12, BS03-F Day 22 (fallback), SL01 Days 4-6.
+/// All are Summer events (chapter 1, Days 1-24): they are skipped if Summer ends first (GuidedChallenge.Due).
 /// </summary>
 public partial class GuidedChallenge
 {

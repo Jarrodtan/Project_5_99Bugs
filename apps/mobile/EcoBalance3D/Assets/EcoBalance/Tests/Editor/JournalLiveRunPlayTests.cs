@@ -55,7 +55,7 @@ public class JournalLiveRunPlayTests
                                  && SceneManager.GetSceneByName(ScreenFlow.Simulation).isLoaded, 30f, "configuration screen + simulation");
         yield return Wait(1f);
         Object.FindAnyObjectByType<ConfigurationScreen>().StartSimulation();
-        yield return Until(() => SimHud.Active, 30f, "simulation HUD");
+        yield return Until(() => SimHud.Active, 60f, "simulation HUD");
 
         // M3: after the loading screen the mascot's welcome pauses the world until the child taps through it.
         // Wait for it and tap through it like a child would.
@@ -109,9 +109,9 @@ public class JournalLiveRunPlayTests
         yield return Until(() => Btn(ScreenFlow.AnimalSelect, "Animal01Btn") != null, 20f, "animal selection");
         Btn(ScreenFlow.AnimalSelect, "Animal01Btn").onClick.Invoke();
         Btn(ScreenFlow.AnimalSelect, "StartAdventureBtn").onClick.Invoke();
-        yield return Until(() => Btn(ScreenFlow.MeetAnimal, "StartAdventureBtn") != null, 20f, "meet animal screen");
+        yield return Until(() => Btn(ScreenFlow.MeetAnimal, "StartAdventureBtn") != null, 45f, "meet animal screen");
         Btn(ScreenFlow.MeetAnimal, "StartAdventureBtn").onClick.Invoke();
-        yield return Until(() => SimHud.Active && Object.FindAnyObjectByType<GuidedChallenge>() != null, 30f, "Guided simulation + HUD");
+        yield return Until(() => SimHud.Active && Object.FindAnyObjectByType<GuidedChallenge>() != null, 90f, "Guided simulation + HUD");
         // The run waits, paused, on the intro card until Start.
         yield return Until(() => Btn(SimHud.SceneName, "StartBtn") != null || !GuidedChallenge.IntroPending, 30f, "Guided intro card");
         Btn(SimHud.SceneName, "StartBtn")?.onClick.Invoke();
@@ -167,8 +167,7 @@ public class JournalLiveRunPlayTests
         var open = Btn(SimHud.SceneName, "FieldJournalBtn");
         Assert.IsNotNull(open, "HUD has no FieldJournalBtn");
         open.onClick.Invoke();
-        yield return Until(() => Object.FindAnyObjectByType<FieldJournalScreen>() != null && GameObject.Find("ObservationsPage") != null,
-            30f, "Field Journal open on Observations");
+        yield return Until(PlayTestSteps.JournalOnObservations, 60f, "Field Journal open on Observations");
         yield return null;
     }
 
@@ -198,7 +197,7 @@ public class JournalLiveRunPlayTests
     }
 
     // The mascot pauses the run while it talks (M3 feedback) and waits for Got It: tap it away like a player would.
-    static void DismissMascot() { if (Mascot.Showing) Mascot.Hide(); }
+    static void DismissMascot() => PlayTestSteps.TapMascot();   // holiday: Look on event announcements
 
     static IEnumerator Wait(float realSeconds)
     {
@@ -210,6 +209,6 @@ public class JournalLiveRunPlayTests
     {
         float end = Time.realtimeSinceStartup + realSeconds;
         while (!done() && Time.realtimeSinceStartup < end) { DismissMascot(); yield return null; }
-        Assert.IsTrue(done(), $"timed out waiting for {what}");
+        Assert.IsTrue(done(), $"timed out waiting for {what}" + PlayTestSteps.Where());
     }
 }

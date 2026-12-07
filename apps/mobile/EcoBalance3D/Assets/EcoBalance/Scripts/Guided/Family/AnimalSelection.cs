@@ -72,7 +72,7 @@ public static partial class ScreenFlow
             var r = (RectTransform)go.transform;
             r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;
             var t = go.AddComponent<TMPro.TextMeshProUGUI>();
-            t.text = "Art coming soon";
+            t.text = StoryText.Get("MeetAnimal.art_coming_soon", "Art coming soon");
             t.alignment = TMPro.TextAlignmentOptions.Center;
             t.enableAutoSizing = true; t.fontSizeMin = 10; t.fontSizeMax = 24;
             t.color = new Color(0.45f, 0.42f, 0.38f);

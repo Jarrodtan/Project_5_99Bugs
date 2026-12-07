@@ -10,6 +10,9 @@ public enum NodeStatus { Success, Failure, Running }
 // are shared data/behavior (possibly reused across many animals), so all per-instance
 // state (current target, when an action started, etc.) lives here instead - never on
 // the node or the ScriptableObject.
+/// <summary>
+/// Everything a node needs to act for one animal (its agent, needs, species), gathered once per animal.
+/// </summary>
 public class BTContext
 {
     public GameObject gameObject;
@@ -26,6 +29,9 @@ public class BTContext
     public readonly Dictionary<ActionDefinition, ResourcePatch> actionPatch = new();
 }
 
+/// <summary>
+/// Base of every behaviour-tree node: Tick returns Success, Failure or Running.
+/// </summary>
 public abstract class BTNode
 {
     public abstract NodeStatus Tick(BTContext ctx);
@@ -35,6 +41,9 @@ public abstract class BTNode
 // Re-evaluates from the top every tick (reactive), so a higher-priority child
 // further up the list can interrupt one that was Running - which is what lets
 // e.g. a Flee goal cut in over a SeekResource goal already in progress.
+/// <summary>
+/// Tries children in order until one does not fail.
+/// </summary>
 public class Selector : BTNode
 {
     readonly List<BTNode> children;
@@ -53,6 +62,9 @@ public class Selector : BTNode
 
 // Runs children in order; all must succeed for the sequence to succeed.
 // Stops and reports Running/Failure at the first child that isn't a Success.
+/// <summary>
+/// Runs children in order until one does not succeed.
+/// </summary>
 public class Sequence : BTNode
 {
     readonly List<BTNode> children;

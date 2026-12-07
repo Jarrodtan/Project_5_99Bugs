@@ -7,10 +7,10 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Guided Exploration (Shumin's research, "Guided Exploration" tab): a 20-simulated-day survival challenge
-/// on a fixed ecosystem (10 Blue Sheep, 2 Snow Leopards). Events pause the simulation and offer three
+/// Guided Exploration (Shumin's research, "Guided Exploration" tab): a 96-day story in four seasonal chapters
+/// of 24 days, following Miloy (20 Blue Sheep, 2 Snow Leopards) or Snowy (25 / 3). Events pause the simulation and offer three
 /// choices that add temporary buffs or debuffs (<see cref="GuidedEffects"/>); the ending is chosen from the
-/// ecosystem's real state at the end of Day 96, or early if both species die out. Endings are kept in an
+/// ecosystem's real state at the end of Day 96, or early if the focal animal dies. Endings are kept in an
 /// Ending Gallery across restarts. Starts on its own when the simulation scene opens in Guided mode.
 /// </summary>
 public partial class GuidedChallenge : MonoBehaviour
@@ -20,7 +20,7 @@ public partial class GuidedChallenge : MonoBehaviour
     static float QuietDaysBetweenEvents => GameTuning.Current.quietDaysBetweenEvents;   // holiday: tune in Resources/Config/GameTuning
     public const string GalleryKey = "EcoBalance.GuidedEndings";
 
-    // ---------- Events (GE01-GE06 core, GE07-GE08 additional) ----------
+    // ---------- Events (BS/SL story events: code missions + Resources/Guided/Events.json) ----------
 
     class Choice { public string label, feedback; public Action apply; }
     class GuidedEvent

@@ -5,6 +5,9 @@ using UnityEngine;
 /// Put this on an EMPTY GameObject (not the camera) that also has an AudioSource with your river clip.
 /// The object slides along the river to the point nearest the AudioListener, so the sound gets
 /// louder as you approach the water and fades to silence as you move away.
+/// <summary>
+/// River sound: slides an AudioSource along the river to the point nearest the listener, so it gets louder near water.
+/// </summary>
 [RequireComponent(typeof(AudioSource))]
 public class RiverAudioTracker : MonoBehaviour
 {

@@ -2,6 +2,9 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
+/// <summary>
+/// One saved run for the My Runs page: mode, outcome, peaks, end counts, cases found, stars and the population lines.
+/// </summary>
 [System.Serializable]
 public class MyRuns
 {
@@ -18,12 +21,18 @@ public class MyRuns
     public List<int> days = new();
 }
 
+/// <summary>
+/// The saved list of runs (runs.json).
+/// </summary>
 [System.Serializable]
 public class RunData
 {
     public List<MyRuns> runs = new();
 }
 
+/// <summary>
+/// Loads and saves the last few runs in runs.json (persistent data path) for My Runs.
+/// </summary>
 public static class RunHist
 {
     public const int keep = 10;

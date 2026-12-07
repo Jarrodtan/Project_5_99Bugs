@@ -815,8 +815,8 @@ public class AnimalBrain : MonoBehaviour
         decision_timer = Random.Range(0f, decisionInterval);
 
         // New animals wait before mating, and not all at the same moment. Starting animals are adults, so
-        // only a short wait (leopards about 2-4 days instead of 6-12, which left at most one try in a
-        // 20-day Guided run); babies are kept from mating by IsYoung until they grow up.
+        // only a short wait (leopards about 2-4 days instead of 6-12, which left few tries in a
+        // 24-day Guided chapter); babies are kept from mating by IsYoung until they grow up.
         reproduce_cooldown = ReproduceCooldown * Random.Range(0.15f, 0.35f);
 
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): procedural animation (ProcAnim module) for every animal.

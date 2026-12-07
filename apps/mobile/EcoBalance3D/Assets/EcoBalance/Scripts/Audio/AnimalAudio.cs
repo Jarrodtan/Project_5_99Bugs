@@ -2,6 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// One animal's calls (bleats, growls). Calls are spaced out per herd and across all animals (M3 feedback: sounds
+/// should not overlap), play as 3D sound that fades with distance, and stay quiet while the run is paused or frozen.
+/// </summary>
 [RequireComponent(typeof(AudioSource))]
 public class AnimalAudio : MonoBehaviour
 {
