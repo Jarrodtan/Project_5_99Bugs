@@ -11,7 +11,7 @@ using UnityEngine.UI;
 public static class Spotlight
 {
     const int TargetOrder = 95;   // holiday: above the Guided cards (80), the HUD and the round tabs / camera buttons (92)
-    static readonly Color Dim = new Color(0f, 0f, 0f, 0.6f);
+    static Color Dim => UiStyle.Current.spotlightDim;   // UiStyle.asset (Mascot spotlight)
 
     class Lifted { public Lifted card; public CanvasGroup cardGroup; public bool cardHadGroup; public bool cardWasBlocking; public Canvas canvas; public bool added; public bool overrode; public int order; public GameObject dim; public Lifted above; public CanvasGroup noTaps; public bool hadGroup; public bool wasBlocking; public float alpha; public GameObject barDim; }
     static readonly Dictionary<Transform, Lifted> lifted = new Dictionary<Transform, Lifted>();

@@ -39,8 +39,8 @@ public class HimalayaWorldBuilder : MonoBehaviour
     [Tooltip("Show the in-game Edit Terrain panel (sculpt hills, paint grass) once the world is built.")]
     [SerializeField] bool enableTerrainEditor = true;   // [AI-GENERATED] Claude Code (Claude Opus 5.5)
 
-    [Tooltip("Editor only: load the saved NavMesh like a device does, instead of baking fresh and saving it.")]
-    [SerializeField] bool usePrebakedInEditor = false;   // [AI-GENERATED] Claude Code (Claude Opus 5.5)
+    [Tooltip("Editor only: load the saved NavMesh like the tablet does (faster Play). Holiday: on by default; untick after changing NavMesh/agent code so it bakes fresh.")]
+    [SerializeField] bool usePrebakedInEditor = true;   // [AI-GENERATED] Claude Code (Claude Opus 5.5)
 
     public HimalayaTerrainBuilder TerrainBuilder => terrainBuilder;
     public HimalayaSightings Sightings => sightings;
@@ -96,12 +96,10 @@ public class HimalayaWorldBuilder : MonoBehaviour
         // Holiday (Free lag): Free also has TerrainConfig, whose live elevation answer (a few seconds later) called
         // BuildFromCounts and built the WHOLE world a second time, a 4-5 s NavMesh bake right as the player pressed
         // Start. Wait briefly for that answer and build once with it; build on our own only if it never comes.
-        if (FindAnyObjectByType<TerrainConfig>() != null)
-        {
-            float giveUp = Time.realtimeSinceStartup + 6f;
-            while (!building && !IsReady && Time.realtimeSinceStartup < giveUp) yield return null;
-            if (building || IsReady) yield break;   // BuildFromCounts started (or finished) the one build
-        }
+        // Holiday (Free loaded slower than Guided): it used to WAIT for TerrainConfig's live elevation download before
+        // building. That answer only sets a tree limit (532 trees are placed either way), so build at once like
+        // Guided; the late answer is logged and refused by BuildFromCounts (no second build).
+        if (building || IsReady) yield break;   // BuildFromCounts already started it (fast connection)
         yield return Build();
     }
 
@@ -111,7 +109,7 @@ public class HimalayaWorldBuilder : MonoBehaviour
     /// </summary>
     public void BuildFromCounts(int trees, int rivers, int hills, int mud)
     {
-        if (building) { Debug.LogWarning("[Himalaya] Already building; ignoring the new request."); return; }
+        if (building || IsReady) { Debug.Log("[Himalaya] World already built or building; live counts arrived late, no second build (holiday: Free lag)."); return; }
         config.ClearOverride();
         StartBuild(trees, rivers, hills, mud);
     }
@@ -119,7 +117,7 @@ public class HimalayaWorldBuilder : MonoBehaviour
     /// <summary>Same, but builds the world around a point (lat/lon) instead of the configured box.</summary>
     public void BuildFromCounts(int trees, int rivers, int hills, int mud, double centerLat, double centerLon)
     {
-        if (building) { Debug.LogWarning("[Himalaya] Already building; ignoring the new request."); return; }
+        if (building || IsReady) { Debug.Log("[Himalaya] World already built or building; live counts arrived late, no second build (holiday: Free lag)."); return; }
         config.SetCenter(centerLat, centerLon);
         StartBuild(trees, rivers, hills, mud);
     }
@@ -135,11 +133,22 @@ public class HimalayaWorldBuilder : MonoBehaviour
     [ContextMenu("Rebuild")]
     void RebuildFromMenu()
     {
-        if (!building) StartCoroutine(Build());
+        if (!building) StartCoroutine(Build(true));
     }
 
-    public IEnumerator Build()
+    public IEnumerator Build() => Build(false);
+
+    /// <param name="force">Only the editor's Rebuild menu rebuilds a finished world.</param>
+    IEnumerator Build(bool force)
     {
+        // Holiday (Free lag): the world is built ONCE per load. Free kept building it a second time (a 2-5 s
+        // NavMesh bake, and two NavMeshes = double pathfinding). Any second request is refused and logged.
+        if (building || (IsReady && !force))
+        {
+            Debug.Log($"[Himalaya] Second build refused on '{name}' (scene {gameObject.scene.name}, id {GetHashCode()}): world already {(building ? "building" : "built")}.\n{System.Environment.StackTrace}");
+            yield break;
+        }
+        Debug.Log($"[Himalaya] Build starts on '{name}' (scene {gameObject.scene.name}, id {GetHashCode()}).");
         building = true;
         IsReady = false;
         Progress = 0.05f;

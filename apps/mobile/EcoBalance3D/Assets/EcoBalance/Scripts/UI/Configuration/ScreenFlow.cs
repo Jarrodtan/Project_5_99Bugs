@@ -77,10 +77,23 @@ public static partial class ScreenFlow   // partial: the Guided animal choice is
                 FieldJournalScreen.Attach(scene);   // tabs, Investigations and Observations pages
                 break;
             case Simulation:
+                // Holiday (Free lag): Free's setup screen loads the world behind itself, and it ended up loaded TWICE
+                // (two terrains, 1,064 trees, two NavMeshes). Guided loads it once directly. Keep only the first copy.
+                for (int i = 0; i < SceneManager.sceneCount; i++)
+                {
+                    var other = SceneManager.GetSceneAt(i);
+                    if (other != scene && other.name == Simulation && other.isLoaded)
+                    {
+                        Debug.Log("[ScreenFlow] A second HimalayaSimulation was loaded; unloading the copy.");
+                        foreach (var root in scene.GetRootGameObjects()) root.SetActive(false);   // its builder must not start
+                        SceneManager.UnloadSceneAsync(scene);
+                        return;
+                    }
+                }
                 HideActionMenu(scene);
                 FieldJournalInstaller.InstallInSimulation(scene);   // history graph + "New case discovered" popup
                 if (mode == LoadSceneMode.Single) SimHud.Enter();   // Shumin's HUD on top; not when Configuration loads it behind itself
-                else SimHud.HideOldHud(false);                    // Free: hide the old buttons while choosing animals
+                // (Free behind the setup screen: nothing to hide any more; the old button bar is deleted, the weather line starts invisible.)
                 break;
         }
 
@@ -503,7 +516,8 @@ public static partial class ScreenFlow   // partial: the Guided animal choice is
         Load(Journal);
     }
 
-    // Guided starts straight in the world; Free goes through the population setup first.
+    // Guided starts straight in the world; Free goes through the population setup first (it loads the world
+    // behind itself; a second copy is unloaded in OnSceneLoaded).
     static void StartSimulation(bool guided)
     {
         GuidedMode = guided;

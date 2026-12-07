@@ -83,7 +83,6 @@ public class SimHud : MonoBehaviour
     string fact;
     float nextRefresh;
     bool weatherMoved;
-    float nextOldHudSweep;
 
     Transform Find(string name, Transform under = null)
     {
@@ -206,24 +205,19 @@ public class SimHud : MonoBehaviour
         }
     }
 
-    /// <summary>The previous HUD in HimalayaSimulation, now replaced by Shumin's. Also called while Free mode
-    /// is still on the Configuration screen, so the old buttons never show. withHud moves the live weather
-    /// line up, clear of the new control bar.</summary>
+    /// <summary>Finds WeatherManager's live weather line: before the HUD it stays invisible; withHud puts it in the
+    /// cream weather tab (CollapsibleWeather). Returns true once that is done.</summary>
     public static bool HideOldHud(bool withHud)
     {
         var sim = SceneManager.GetSceneByName(ScreenFlow.Simulation);
         if (!sim.IsValid()) return false;
         bool moved = false;
-        var hide = new HashSet<string> { "Play", "Pause", "Reset", "1x", "2x", "4x", "8x", "StatsTabs", "Speed1xButton", "Speed2xButton", "Speed4xButton", "Speed8xButton", "PlayButton", "PauseButton", "ResetButton",
-                                         "SimulationControl", "SpeedControl" };   // holiday: the Configuration screen's old grey Play/Pause/Reset and 1x-8x too
         var roots = new List<GameObject>();
         for (int si = 0; si < SceneManager.sceneCount; si++) { var sc = SceneManager.GetSceneAt(si); if (sc.isLoaded) roots.AddRange(sc.GetRootGameObjects()); }   // holiday: every scene (StatsTabs builds its own canvas)
         foreach (var root in roots)
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {
-                if (hide.Contains(t.name)) t.gameObject.SetActive(false);
-                else if (!withHud && t.name != "Weather Shown" && !movedWeather.Contains(t as RectTransform) && t.TryGetComponent(out TMP_Text old) && old.text != null && old.text.StartsWith("Live Everest")) old.alpha = 0f;   // holiday: not before the weather tab is ready
-                else if (withHud && t.name != "Weather Shown" && t.TryGetComponent(out TMP_Text txt) && txt.text != null && (txt.text.StartsWith("Live Everest") || txt.text.Contains("Temp:")) && t is RectTransform rt && !movedWeather.Contains(rt))
+                if (withHud && t.name != "Weather Shown" && t.TryGetComponent(out TMP_Text txt) && txt.text != null && (txt.text.StartsWith("Live Everest") || txt.text.Contains("Temp:")) && t is RectTransform rt && !movedWeather.Contains(rt))
                 {
                     movedWeather.Add(rt);
                     // Top-left, under the "Himalayan Highlands" title box: the bottom-left is the control bar.
@@ -351,6 +345,9 @@ public class SimHud : MonoBehaviour
 
     /// <summary>Holiday: before the run starts (Free setup, Guided intro) only Back and Settings show; same on the Leave screen.
     /// Other HUD pieces (round tabs, stats card, camera buttons) check this too.</summary>
+    /// <summary>Holiday: nothing in the world moves or makes sound (animals, river, grass, SFX): before Start and
+    /// while the mascot's opening lines play. Only when the HUD exists (tests / other scenes never wait).</summary>
+    public static bool Frozen => Active && (BeforeStart || Mascot.IntroShowing);
     public static bool BeforeStart => !started || ConfigurationScreen.Open || (ScreenFlow.GuidedMode && GuidedChallenge.IntroPending);
 
     // Holiday fix (Guided and Free): while the mascot's opening lines play, Pause / Speed / Reset look greyed and
@@ -423,7 +420,7 @@ public class SimHud : MonoBehaviour
         LockControlsDuringIntro();
         // Holiday: the Pause button stops sounds too (animal calls, river, wind), same as before Start; music and
         // the mascot voice keep going. Both Free and Guided.
-        AudioManager.MenuPause(BeforeStart || (speed != null && !speed.IsRunning), ScreenFlow.LeaveOpen);
+        AudioManager.MenuPause(Frozen || (speed != null && !speed.IsRunning), ScreenFlow.LeaveOpen);
         ScreenFlow.PauseScreenTick();
         if (expanded != null && expanded.activeSelf && Time.unscaledTime > expandedCloseAt) ShowExpanded(false);
         // The old grey card stays hidden; its selection drives Shumin's inspection panel.
@@ -444,12 +441,7 @@ public class SimHud : MonoBehaviour
         UpdatePlayLabel();
         UpdateSpeedLabel();
         // The live weather line gets its text a moment after loading: keep looking until it is moved clear of the controls.
-        if (!weatherMoved) weatherMoved = HideOldHud(true);
-        else if (Time.unscaledTime >= nextOldHudSweep)   // holiday (lag): it walks every object in every scene, so every 2 s, not 0.3 s
-        {
-            nextOldHudSweep = Time.unscaledTime + 2f;
-            HideOldHud(false);   // holiday: old HUD bits built later (StatsTabs) are hidden too
-        }
+        if (!weatherMoved) weatherMoved = HideOldHud(true);   // once: after that nothing walks the scenes any more
         RefreshOverview();
         if (shown != null) RefreshInspection(shown);
     }
@@ -920,7 +912,7 @@ public class EcoClock : MonoBehaviour
     void Update()
     {
         if (speed == null && Time.unscaledTime > nextLook) { nextLook = Time.unscaledTime + 1f; speed = FindFirstObjectByType<SimulationSpeedController>(); }
-        bool running = (speed == null || speed.IsRunning) && !(SimHud.Active && SimHud.BeforeStart);   // Pause button / Leave screen / cards pause the controller; holiday: river and grass also still before Start (Guided intro)
+        bool running = (speed == null || speed.IsRunning) && !SimHud.Frozen;   // Pause button / Leave screen / cards pause the controller; holiday: river and grass also still before Start (Guided intro)
         if (running) t += Time.deltaTime;   // scaled time: also stops while timeScale is 0 (setup menu)
         if (t > 10000f) t -= 10000f;   // keep float precision (ripples repeat long before this)
         Shader.SetGlobalFloat(EcoTimeId, t);

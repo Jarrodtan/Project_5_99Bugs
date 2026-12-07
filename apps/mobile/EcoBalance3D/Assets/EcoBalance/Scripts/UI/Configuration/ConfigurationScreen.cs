@@ -33,7 +33,7 @@ public class ConfigurationScreen : MonoBehaviour
         Time.timeScale = 0f;
 
         // Load the ecosystem behind the configuration screen.
-        if (!SceneManager.GetSceneByName(simulationSceneName).isLoaded)
+        if (!SceneManager.GetSceneByName(simulationSceneName).IsValid())   // holiday: IsValid, not isLoaded: true while still loading, so never loaded twice
         {
             // [AI-GENERATED] Claude Code (Claude Opus 5.5): remove duplicates once it has loaded.
             SceneManager.sceneLoaded += OnSimulationSceneLoaded;

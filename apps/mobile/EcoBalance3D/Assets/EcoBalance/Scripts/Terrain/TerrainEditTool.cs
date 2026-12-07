@@ -842,7 +842,8 @@ public class TerrainEditTool : MonoBehaviour
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): not in Guided (28 Nov): Shumin's Guided design has no
         // terrain editor, and reshaping the land mid-story upsets the chapters; Free keeps it.
         if (ScreenFlow.GuidedMode && panel.gameObject.activeSelf) TogglePanel();
-        bool show = !ConfigurationScreen.Open && styled && !ScreenFlow.GuidedMode &&
+        // Holiday: !SimHud.HudHidden = not while loading or before Start.
+        bool show = !ConfigurationScreen.Open && !SimHud.HudHidden && styled && !ScreenFlow.GuidedMode &&
                     (panel.gameObject.activeSelf || (!cardOpen && !SimHud.RightPanelOpen));
         if (toggleRect.gameObject.activeSelf != show) toggleRect.gameObject.SetActive(show);
     }

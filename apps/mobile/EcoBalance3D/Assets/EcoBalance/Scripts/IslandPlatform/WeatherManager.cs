@@ -69,7 +69,7 @@ public class WeatherManager : MonoBehaviour
     {
         PinText();
         // Holiday: the weather panel copies this text, so it was blank until the reply came (or forever if it never did).
-        if (txt != null && string.IsNullOrEmpty(txt.text)) txt.text = "Live Everest weather: loading...";
+        if (txt != null && string.IsNullOrEmpty(txt.text)) txt.text = StoryText.Get("Weather.loading", "Live Everest weather: loading...");   // wording: StoryText.json
         StartCoroutine(FetchHimalayanWeather());
     }
 
@@ -84,7 +84,7 @@ public class WeatherManager : MonoBehaviour
             if (req.result != UnityWebRequest.Result.Success)
             {
                 Debug.Log("API connection failed: " + req.error);
-                if (txt != null) txt.text = "Live Everest weather: offline (no internet)";   // [AI-GENERATED] Claude Code (Claude Opus 5.5): say so instead of a stale placeholder
+                if (txt != null) txt.text = StoryText.Get("Weather.offline", "Live Everest weather: offline (no internet)");   // [AI-GENERATED] Claude Code (Claude Opus 5.5): say so instead of a stale placeholder
             }
             else
             {
@@ -110,7 +110,7 @@ public class WeatherManager : MonoBehaviour
                 else
                 {
                     Debug.LogError("Failed to parse weather data. API Response: " + req.downloadHandler.text);
-                    if (txt != null) txt.text = "Live Everest weather: unavailable";
+                    if (txt != null) txt.text = StoryText.Get("Weather.unavailable", "Live Everest weather: unavailable");
                 }                
             }
         }

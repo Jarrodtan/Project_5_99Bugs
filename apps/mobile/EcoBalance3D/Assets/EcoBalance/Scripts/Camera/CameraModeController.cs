@@ -194,9 +194,10 @@ public class CameraModeController : MonoBehaviour
         var overview = Resources.LoadAll<Sprite>("CameraIcons/Overview");
         // Holiday: same size and spacing as Guided's 135x144 buttons (the checklist now opens only from its tab,
         // so it no longer needs this strip; Free's Help sits where Guided's does).
-        float[] ys = { -80f, -235f, -390f };
-        var buttonSize = new Vector2(135f, 144f);
-        var iconSize = new Vector2(92f, 92f);
+        var style = UiStyle.Current;   // sizes/places: UiStyle.asset (Free mode camera buttons)
+        float[] ys = style.freeCameraButtonY;
+        var buttonSize = style.freeCameraButtonSize;
+        var iconSize = style.freeCameraIconSize;
         var result = new Transform[3];
         for (int i = 0; i < 3; i++)
         {
@@ -204,7 +205,7 @@ public class CameraModeController : MonoBehaviour
             b.transform.SetParent(freeCanvas.transform, false);
             var rt = (RectTransform)b.transform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(-1173.8f, ys[i]);
+            rt.anchoredPosition = new Vector2(style.freeCameraButtonX, ys[Mathf.Min(i, ys.Length - 1)]);
             rt.sizeDelta = buttonSize;
             var bg = b.GetComponent<Image>();
             bg.sprite = round;
@@ -316,6 +317,9 @@ public class CameraModeController : MonoBehaviour
 
     void Update()
     {
+        // Holiday: Free's camera buttons hide with the rest of the HUD before Start (loading / setup screen),
+        // so only Back and Settings show there, like the doc.
+        if (freeCanvas != null && freeCanvas.TryGetComponent(out Canvas fc) && fc.enabled == SimHud.HudHidden) fc.enabled = !SimHud.HudHidden;
         if (cam == null)
         {
             cam = FindAnyObjectByType<TerrainCameraController>();

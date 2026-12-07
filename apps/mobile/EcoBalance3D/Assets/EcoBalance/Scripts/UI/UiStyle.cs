@@ -39,6 +39,19 @@ public class UiStyle : ScriptableObject
     [Tooltip("Extra space around the text inside the cream box.")]
     public Vector2 weatherPadding = new Vector2(60f, 28f);
 
+    [Header("Mascot spotlight (intro dims the rest of the screen)")]
+    [Tooltip("Dark layer over the screen (and over the Play bar) while the mascot's intro talks.")]
+    public Color spotlightDim = new Color(0f, 0f, 0f, 0.6f);
+    [Tooltip("Free: seconds after the HUD shows before the mascot's intro pops in.")]
+    public float freeIntroDelay = 0.3f;
+
+    [Header("Free mode camera buttons (same as Shu Min's Guided ones)")]
+    [Tooltip("Centre Y of Overview / your animal / other animal, from the middle of a 2560x1600 screen.")]
+    public float[] freeCameraButtonY = { -80f, -235f, -390f };
+    public float freeCameraButtonX = -1173.8f;
+    public Vector2 freeCameraButtonSize = new Vector2(135f, 144f);
+    public Vector2 freeCameraIconSize = new Vector2(92f, 92f);
+
     [Header("Left round tabs (weather, mission): same round button as Shu Min's camera buttons")]
     [Tooltip("Centre of the round button, from the middle of a 2560x1600 screen (camera buttons sit at x -1173.8).")]
     public Vector2 weatherTabPosition = new Vector2(-1173.8f, 480f);
