@@ -336,7 +336,7 @@ public class TerrainCameraController : MonoBehaviour
     void HandleKeyboard()
     {
         var kb = Keyboard.current;
-        if (kb == null) return;
+        if (kb == null || !Debug.isDebugBuild) return;   // keyboard camera (WASD, Q/E, R/F, +/-, Z/X, V, Esc): Editor and Development builds only, tablets use touch
         float dt = Time.unscaledDeltaTime;
 
         var move = Vector2.zero;

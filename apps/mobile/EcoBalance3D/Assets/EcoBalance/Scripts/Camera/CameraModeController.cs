@@ -285,7 +285,7 @@ public class CameraModeController : MonoBehaviour
     void HandleHotkeys()
     {
         var kb = Keyboard.current;
-        if (kb == null) return;
+        if (kb == null || !Debug.isDebugBuild) return;   // Editor and Development builds only (tablets use the camera buttons)
         // 7/8/9 (not 1/2/3: those are the test demo keys in SimulationHotkeys). Numpad 1/2/3 still work.
         if (kb.digit7Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame) SetMode(CameraMode.Family);
         if (kb.digit8Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame) SetMode(CameraMode.Ecosystem);

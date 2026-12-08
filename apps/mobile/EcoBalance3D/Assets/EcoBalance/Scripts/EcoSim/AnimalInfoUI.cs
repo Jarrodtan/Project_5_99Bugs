@@ -39,7 +39,7 @@ public class AnimalInfoUI : MonoBehaviour
     {
         if (selectedAnimal == null) return;
         // Esc clears the pick, and a caught animal is dropped.
-        var kb = UnityEngine.InputSystem.Keyboard.current;
+        var kb = Debug.isDebugBuild ? UnityEngine.InputSystem.Keyboard.current : null;   // Esc: Editor and Development builds only
         if ((kb != null && kb.escapeKey.wasPressedThisFrame) || selectedAnimal.IsCaught) HidePanel();
     }
 
