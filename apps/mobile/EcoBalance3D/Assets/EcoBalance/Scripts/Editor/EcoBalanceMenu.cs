@@ -30,19 +30,19 @@ public static class EcoBalanceMenu
     // ---------- Data: open the files UX / GD edit ----------
 
     /// <summary>Every line the player reads (buttons, mascot, cards, HUD, Field Journal).</summary>
-    [MenuItem("EcoBalance/Data/Player Text (StoryText.json)", false, 40)]
+    [MenuItem("EcoBalance/Data/Player Text (StoryText.json)", false, 20)]
     static void OpenStoryText() => Open(StoryTextPath);
 
     /// <summary>The Guided story events (BS / SL ids from the Google Doc).</summary>
-    [MenuItem("EcoBalance/Data/Story Events (Events.json)", false, 41)]
+    [MenuItem("EcoBalance/Data/Story Events (Events.json)", false, 21)]
     static void OpenEvents() => Open(EventsPath);
 
     /// <summary>Balance numbers: pacing, missions, fire, starting animals, icons.</summary>
-    [MenuItem("EcoBalance/Data/Game Balance (GameTuning)", false, 42)]
+    [MenuItem("EcoBalance/Data/Game Balance (GameTuning)", false, 22)]
     static void OpenTuning() => Select(Root + "Resources/Config/GameTuning.asset");
 
     /// <summary>HUD layout and colours: tab positions, weather box, Got It button.</summary>
-    [MenuItem("EcoBalance/Data/UI Layout and Colours (UiStyle)", false, 43)]
+    [MenuItem("EcoBalance/Data/UI Layout and Colours (UiStyle)", false, 23)]
     static void OpenStyle() => Select(Root + "Resources/UI/UiStyle.asset");
 
     // ---------- Data: Validate ----------
@@ -57,7 +57,7 @@ public static class EcoBalanceMenu
     /// found in the Editor instead of in a playtest. Checks: valid JSON, duplicate or empty keys / ids, empty text,
     /// story names, slot names, day windows (1-96), and that every fallbackFor names a real event.
     /// </summary>
-    [MenuItem("EcoBalance/Data/Validate Story Data", false, 52)]
+    [MenuItem("EcoBalance/Data/Validate Story Data", false, 24)]
     static void Validate()
     {
         var problems = new List<string>();
@@ -116,11 +116,11 @@ public static class EcoBalanceMenu
     // ---------- Build ----------
 
     /// <summary>Release APK for the tablet: test hotkeys off. Output: Build/Android/EcoBalance.apk.</summary>
-    [MenuItem("EcoBalance/Build/Android APK (Release)", false, 70)]
+    [MenuItem("EcoBalance/Build/Android APK (Release)", false, 80)]
     static void BuildRelease() => BuildAndroid(BuildOptions.None, "Build/Android/EcoBalance.apk");
 
     /// <summary>Development APK: test hotkeys (N, M, 5, B, P, Y) and the debug overlay on. Output: Build/Android/EcoBalance-dev.apk.</summary>
-    [MenuItem("EcoBalance/Build/Android APK (Development, test keys on)", false, 71)]
+    [MenuItem("EcoBalance/Build/Android APK (Development, test keys on)", false, 81)]
     static void BuildDev() => BuildAndroid(BuildOptions.Development, "Build/Android/EcoBalance-dev.apk");
 
     /// <summary>Builds every scene enabled in Build Profiles and shows the result. Never closes the Editor.</summary>

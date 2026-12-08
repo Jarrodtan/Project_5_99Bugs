@@ -14,7 +14,7 @@ public static class UiPrefabMaker
 {
     const string Folder = "Assets/EcoBalance/Resources/UI";
 
-    [MenuItem("EcoBalance/Content/Regenerate UI Prefabs", false, 21)]
+    [MenuItem("EcoBalance/Content/Regenerate UI Prefabs", false, 41)]
     public static void MakeAll()
     {
         // Shumin's button sprites and fonts are borrowed from her scene UI while the defaults are built.
