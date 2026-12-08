@@ -8,7 +8,7 @@ EcoBalance is an interactive, educational 3D ecosystem simulation for children a
 Himalayan Highlands (grass → blue sheep → snow leopard). Two modes:
 
 - **Free Exploration:** choose the starting blue sheep and snow leopards, run the ecosystem, observe, and discover investigations in the Field Journal.
-- **Guided Exploration:** a 20-day survival challenge. Events pause the game and ask for a choice; the ecosystem's real state decides one of 5 endings, kept in an Ending Gallery.
+- **Guided Exploration:** follow Miloy (Blue Sheep) or Snowy (Snow Leopard) through 4 seasonal chapters of 24 days (96 days). Events pause the game and ask for a choice; the ecosystem's real state decides one of 5 endings, kept in an Ending Gallery.
 
 ## Documentation
 
@@ -94,12 +94,12 @@ Supported development environments: **Windows 11, macOS Tahoe, Ubuntu 24.04**.
 Open `Assets/Scenes/HomeScreen` and press **Play** (always start from HomeScreen: it sets up the mode).
 **Start → Explore (Himalayan Highlands) →** then either:
 
-- **Start Guided:** the 20-day challenge begins at once (10 blue sheep, 2 snow leopards).
+- **Start Guided:** pick Miloy or Snowy; Summer begins at once (Miloy: 20 blue sheep, 2 snow leopards; Snowy: 25 / 3).
 - **Start Free:** set the starting numbers (default 10 / 2, up to 50 each) and press **Start**.
 
 In the simulation: **Play/Pause**, the **speed** button (1x → 2x → 4x → 8x) and **Reset** at the bottom left; tap an animal to inspect it;
 **View Details** expands the ecosystem overview; **Field Journal** opens over the paused run; **Back** asks before leaving.
-Drag to spin the camera, two fingers to move, pinch to zoom. One game day is 1 real minute at 1x (a 20-day Guided run is 20 minutes, 2.5 at 8x).
+Drag to spin the camera, two fingers to move, pinch to zoom. One game day is 1 real minute at 1x (a 24-day chapter is 24 minutes, 3 at 8x; the full 96-day story is 96 minutes).
 
 The built app starts from the first scene in Build Settings (HomeScreen).
 

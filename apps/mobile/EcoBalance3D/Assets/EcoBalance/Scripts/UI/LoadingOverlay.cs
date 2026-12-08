@@ -40,7 +40,8 @@ public class LoadingOverlay : MonoBehaviour
     {
         // Turned off 26 Nov: the NavMesh is pre-baked now, so the map loads fast enough without a card.
         // Set ShowCard back to true to bring "Building the Himalayas" back.
-        if (!ShowCard) return;
+        // Holiday bug fix: even without the card, an invisible blocker stays on top while the map builds, so
+        // nothing (Ecosystem Overview details, camera buttons, ...) can be tapped half-loaded.
         if (scene.name != ScreenFlow.Simulation) return;
         var b = FindFirstObjectByType<HimalayaWorldBuilder>();
         if (b == null || b.IsReady) return;
@@ -66,8 +67,8 @@ public class LoadingOverlay : MonoBehaviour
         var dim = Panel(transform, "Dim", Vector2.zero, Vector2.one, Vector2.zero, new Color(0f, 0f, 0f, 0.8f));
         // A filling bar says "wait" without reading (ages 7-9); the line under the title is short and changes as it builds.
         var card = Panel(dim.transform, "Card", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1000f, 380f), Color.white);
-        title = Label(card.transform, "Building the Himalayas", 56f, new Vector2(0f, 85f));
-        dots = Label(card.transform, "Growing grass", 34f, new Vector2(0f, 5f));
+        title = Label(card.transform, StoryText.Get("LoadingOverlay.building_the_himalayas", "Building the Himalayas"), 56f, new Vector2(0f, 85f));
+        dots = Label(card.transform, StoryText.Get("LoadingOverlay.growing_grass", "Growing grass"), 34f, new Vector2(0f, 5f));
         var track = Panel(card.transform, "BarTrack", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(760f, 36f), new Color(0.85f, 0.80f, 0.68f));
         ((RectTransform)track.transform).anchoredPosition = new Vector2(0f, 80f);
         var fill = Panel(track.transform, "BarFill", Vector2.zero, new Vector2(0f, 1f), Vector2.zero, new Color(0.24f, 0.51f, 0.30f));
@@ -88,14 +89,15 @@ public class LoadingOverlay : MonoBehaviour
             shown = Mathf.Max(shown, Mathf.Min(target + 0.15f, shown + Time.unscaledDeltaTime * 0.02f));
             shown = Mathf.MoveTowards(shown, Mathf.Max(shown, target), Time.unscaledDeltaTime * 0.8f);
             shown = Mathf.Min(shown, 0.99f);
-            dots.text = (shown < 0.5f ? "Growing grass" : shown < 0.8f ? "Filling the rivers" : "Waking up the animals") + new string('.', n);
+            dots.text = (shown < 0.5f ? StoryText.Get("LoadingOverlay.growing_grass", "Growing grass") : shown < 0.8f ? StoryText.Get("LoadingOverlay.filling_the_rivers", "Filling the rivers") : StoryText.Get("LoadingOverlay.waking_up_the_animals", "Waking up the animals")) + new string('.', n);
             if (bar != null) bar.sizeDelta = new Vector2(760f * shown, 0f);
             // Quick builds: don't flash the card at all; only show it if the map takes longer than this.
-            group.alpha = t - started < ShowAfterSeconds ? 0f : 1f;
+            group.alpha = !ShowCard || t - started < ShowAfterSeconds ? 0f : 1f;   // no card: invisible, still blocks taps
             if (builder == null || builder.IsReady || t - started > MaxSeconds)
             {
-                if (t - started < ShowAfterSeconds) { Destroy(gameObject); return; }   // never shown: just go
+                if (!ShowCard || t - started < ShowAfterSeconds) { Destroy(gameObject); return; }   // never shown: just go
                 fadeFrom = t;
+                Mascot.ShowPendingMenuLine();   // holiday: mascot appears WITH the setup page as the card fades, not after
             }
             return;
         }

@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 public class HeartPop : MonoBehaviour
 {
-    const float Lifetime = 2f;
+    static float Lifetime => GameTuning.Current.heartPopSeconds;   // holiday: tune in Resources/Config/GameTuning
     const float RiseSpeed = 0.8f;
     static readonly Color Pink = new Color(1f, 0.35f, 0.55f, 1f);
 

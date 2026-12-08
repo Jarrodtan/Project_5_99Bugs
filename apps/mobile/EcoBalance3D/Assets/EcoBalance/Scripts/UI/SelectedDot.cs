@@ -1,9 +1,11 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// [AI-GENERATED] Claude Code (Claude Opus 5.5): filled dot inside an option's circle so the picked option reads as a
-/// selected radio button, not only a green tint. Used by the Guided event card and the prediction questions.
-/// The dot sprite is drawn once in code, so no image asset is needed.
+// [AI-GENERATED] Claude Code (Claude Opus 5.5)
+/// <summary>
+/// Filled dot inside an option's circle so the picked option reads as a selected radio button, not only a green
+/// tint. Used by the Guided event card and the prediction questions. The dot sprite is drawn once in code.
+/// </summary>
 public static class SelectedDot
 {
     static Sprite sprite;

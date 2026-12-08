@@ -203,8 +203,8 @@ public class HimalayaResourcePlacer : MonoBehaviour
         }
         // M3 realism: alpine grass at 4,500 m is short, dry and olive, not bright lawn green.
         var grassMat = new Material(shader) { name = "Grass (wind)" };
-        grassMat.SetColor("_BaseColor", new Color(0.18f, 0.25f, 0.11f, 1f));
-        grassMat.SetColor("_TipColor", new Color(0.55f, 0.56f, 0.30f, 1f));
+        grassMat.SetColor("_BaseColor", WeatherVisualController.GrassBase);   // one place for the grass colours
+        grassMat.SetColor("_TipColor", WeatherVisualController.GrassTip);
         GrassMaterial = grassMat;   // the weather dries it to straw in a heatwave (WeatherVisualController)
         return grassMat;
     }

@@ -5,6 +5,9 @@ using UnityEngine.AI;
 
 // Moves to a random point within range and reports Success on arrival - same behavior
 // AnimalBrain.Roam() had, just reframed as a node so it can compete with other goals.
+/// <summary>
+/// Wander: walk to a random point in range; Success on arrival.
+/// </summary>
 public class WanderExecutor : IActionExecutor
 {
     const float wanderRadius = 10f;
@@ -39,6 +42,9 @@ public class WanderExecutor : IActionExecutor
 }
 
 // Stands still for action.duration seconds, then succeeds.
+/// <summary>
+/// Idle: stand still for the action's duration.
+/// </summary>
 public class IdleExecutor : IActionExecutor
 {
     public NodeStatus Execute(BTContext ctx, ActionDefinition action)
@@ -62,6 +68,9 @@ public class IdleExecutor : IActionExecutor
 
 // Runs directly away from the nearest predator (a species this animal's own species
 // has an Eats relationship pointed AT it) for action.duration seconds.
+/// <summary>
+/// Flee: run away from the nearest threat.
+/// </summary>
 public class FleeExecutor : IActionExecutor
 {
     public NodeStatus Execute(BTContext ctx, ActionDefinition action)
@@ -106,6 +115,9 @@ public class FleeExecutor : IActionExecutor
 // Returns Failure when nothing edible is in range - so a goal that lists Wander as its
 // next possibleAction makes the animal roam until it spots food.
 // Patches must sit on (or within 2 units of) the NavMesh.
+/// <summary>
+/// Seek resource: go to the nearest food or water patch and use it, satisfying the related need.
+/// </summary>
 public class SeekResourceExecutor : IActionExecutor
 {
     const float reachDistance = 1.2f;

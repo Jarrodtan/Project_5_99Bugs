@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 173ea79c26d5c8b44a0cd06f8b9b029a, type: 3}
+  m_Name: UiStyle
+  m_EditorClassIdentifier: Assembly-CSharp::UiStyle
+  tagFontSize: 30
+  mainTagColor: {r: 1, g: 0.82, b: 0.25, a: 0.95}
+  mainTagText: {r: 0.12, g: 0.1, b: 0.05, a: 1}
+  tagColor: {r: 1, g: 1, b: 1, a: 1}
+  tagBackground: {r: 0.08, g: 0.1, b: 0.14, a: 0.7}
+  tagGap: 18
+  ringColor: {r: 1, g: 0.82, b: 0.25, a: 0.9}
+  ringScale: 1.4
+  ringMinRadius: 0.6
+  weatherPosition: {x: 48, y: -215}
+  weatherTextScale: 0.8
+  weatherText: {r: 0.22, g: 0.16, b: 0.1, a: 1}
+  weatherPadding: {x: 60, y: 28}
+  terrainPanel: {r: 0.97, g: 0.94, b: 0.87, a: 0.97}
+  terrainButton: {r: 0.9, g: 0.85, b: 0.74, a: 1}
+  terrainActiveButton: {r: 0.2, g: 0.52, b: 0.38, a: 1}
+  terrainText: {r: 0.24, g: 0.17, b: 0.1, a: 1}
+  terrainEdge: {r: 0.45, g: 0.32, b: 0.18, a: 0.8}
+  terrainPanelScale: 1
+  greenButton: {fileID: 6378999819549893624, guid: 87e78a1ad6de1bd46b2a62dacf636d88, type: 3}
+  redButton: {fileID: -2052086386, guid: 87e78a1ad6de1bd46b2a62dacf636d88, type: 3}
+  creamButton: {fileID: -1703753036, guid: 87e78a1ad6de1bd46b2a62dacf636d88, type: 3}
+  roundButton: {fileID: -591230206, guid: 87e78a1ad6de1bd46b2a62dacf636d88, type: 3}

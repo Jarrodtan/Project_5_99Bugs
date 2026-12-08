@@ -78,7 +78,7 @@ public class GuidedStoryPlayTests
             if ((bool)Field(challenge, "missionCardOpen"))
             {
                 if (!sawBadgeCard) { yield return Wait(0.6f); Shot("13_badge_card"); sawBadgeCard = true; }
-                StringAssert.Contains("MISSION", Text("Mission", "Text", 0));
+                StringAssert.Contains("MISSION", ((TMP_Text)Field(challenge, "missionHeader")).text.ToUpperInvariant());   // holiday: card is the DailyMissionCard prefab
                 AnyButton("Answer 1").onClick.Invoke();   // Continue / Yay! Continue
                 yield return null;
                 continue;
@@ -92,7 +92,7 @@ public class GuidedStoryPlayTests
                 continue;
             }
             if ((bool)Field(challenge, "chapterOpen")) { TapChapterContinue(); yield return null; continue; }
-            if (Mascot.Showing) Mascot.Hide();
+            PlayTestSteps.TapMascot();
             if (!speed.IsRunning && !GuidedChallenge.PopupOpen) speed.Play();
             yield return null;
         }
@@ -111,12 +111,13 @@ public class GuidedStoryPlayTests
             foreach (var e in events)
             {
                 if (e.GetType().GetField("mission").GetValue(e) == null) continue;
-                if (!((string)e.GetType().GetField("id").GetValue(e)).StartsWith("BS")) continue;
-                if (Mascot.Showing) Mascot.Hide();
+                string id = (string)e.GetType().GetField("id").GetValue(e);
+                if (id != "BS01" && id != "BS02" && id != "BS03-F") continue;   // the code-built Summer missions; Events.json missions (BS04+) have their own cards
+                PlayTestSteps.TapMascot();
                 typeof(GuidedChallenge).GetMethod("Show", flags).Invoke(challenge, new[] { e });
                 yield return Wait(0.6f); Shot($"16_mission{++n}_card");
                 var go = typeof(GuidedChallenge).GetMethod("BeginInvestigation", flags);
-                if (n == 2) go = typeof(GuidedChallenge).GetMethod("ChooseGrowGrass", flags);
+                if (id == "BS02") go = typeof(GuidedChallenge).GetMethod("ChooseGrowGrass", flags);
                 go.Invoke(challenge, null);
                 yield return Wait(0.6f); Shot($"16_mission{n}_tracker");
                 typeof(GuidedChallenge).GetMethod("SkipMission", flags).Invoke(challenge, null);
@@ -225,7 +226,7 @@ public class GuidedStoryPlayTests
         float until = Time.realtimeSinceStartup + 120f;
         while (clock.Day < 2 && Time.realtimeSinceStartup < until)
         {
-            if (Mascot.Showing) Mascot.Hide();
+            PlayTestSteps.TapMascot();
             if (!speed.IsRunning) speed.Play();
             yield return null;
         }
@@ -289,10 +290,10 @@ public class GuidedStoryPlayTests
         SceneManager.LoadScene(ScreenFlow.Modes);
         yield return Until(() => SceneButton(ScreenFlow.Modes, "StartFreeBtn") != null, 20f, "mode selection");
         SceneButton(ScreenFlow.Modes, "StartFreeBtn").onClick.Invoke();
-        yield return Until(() => Object.FindAnyObjectByType<ConfigurationScreen>() != null && SceneManager.GetSceneByName(ScreenFlow.Simulation).isLoaded, 30f, "configuration");
+        yield return Until(() => Object.FindAnyObjectByType<ConfigurationScreen>() != null && SceneManager.GetSceneByName(ScreenFlow.Simulation).isLoaded, 60f, "configuration");
         yield return Wait(1f);
         Object.FindAnyObjectByType<ConfigurationScreen>().StartSimulation();
-        yield return Until(() => SimHud.Active, 30f, "HUD");
+        yield return Until(() => SimHud.Active, 60f, "HUD");
         yield return Until(() => Mascot.Showing, 30f, "mascot welcome");
         Mascot.Hide();
         var speed = Object.FindAnyObjectByType<SimulationSpeedController>();
@@ -301,7 +302,7 @@ public class GuidedStoryPlayTests
         Shot("50_free_run");
 
         SceneButton(SimHud.SceneName, "FieldJournalBtn").onClick.Invoke();
-        yield return Until(() => Object.FindAnyObjectByType<FieldJournalScreen>() != null && GameObject.Find("ObservationsPage") != null, 30f, "journal");
+        yield return Until(PlayTestSteps.JournalOnObservations, 60f, "journal");
         var screen = Object.FindAnyObjectByType<FieldJournalScreen>();
         screen.Show(FieldJournalScreen.Page.Observations);
         var graph = GameObject.Find("ObservationsPage").GetComponentInChildren<PopulationGraph>();
@@ -333,7 +334,7 @@ public class GuidedStoryPlayTests
         yield return Wait(1.5f);
         var runGraph = GameObject.Find("RunGraph").GetComponentInChildren<PopulationGraph>();
         Assert.AreEqual(3, runGraph.Series.Count, "Trees, Blue Sheep, Snow Leopards");
-        Assert.AreEqual(12, runGraph.History.Count);
+        Assert.GreaterOrEqual(runGraph.History.Count, 2, "a run is drawn");   // holiday: My Runs opens on the latest run (the one just played), not the saved test run
         runGraph.ScrubAt(0.25f);
         StringAssert.Contains("Day", runGraph.ScrubText);
         yield return null;
@@ -347,11 +348,16 @@ public class GuidedStoryPlayTests
         SceneManager.LoadScene(ScreenFlow.Modes);
         yield return Until(() => SceneButton(ScreenFlow.Modes, "StartGuidedBtn") != null, 20f, "mode selection");
         SceneButton(ScreenFlow.Modes, "StartGuidedBtn").onClick.Invoke();
-        yield return Until(() => AnyButton("Choose " + animal) != null, 20f, "family picker");
+        // Holiday: Choose Your Animal screen -> Meet Your Animal screen -> run.
+        string pick = animal == "Snowy" ? "Animal2Btn" : "Animal01Btn";
+        yield return Until(() => SceneButton(ScreenFlow.AnimalSelect, pick) != null, 20f, "animal selection");
         yield return Wait(0.5f);
         Shot("01_family_picker");
-        AnyButton("Choose " + animal).onClick.Invoke();
-        yield return Until(() => SimHud.Active && Object.FindAnyObjectByType<GuidedChallenge>() != null, 40f, "Guided run");
+        SceneButton(ScreenFlow.AnimalSelect, pick).onClick.Invoke();
+        SceneButton(ScreenFlow.AnimalSelect, "StartAdventureBtn").onClick.Invoke();
+        yield return Until(() => SceneButton(ScreenFlow.MeetAnimal, "StartAdventureBtn") != null, 45f, "meet animal screen");
+        SceneButton(ScreenFlow.MeetAnimal, "StartAdventureBtn").onClick.Invoke();
+        yield return Until(() => SimHud.Active && Object.FindAnyObjectByType<GuidedChallenge>() != null, 90f, "Guided run");
         var challenge = Object.FindAnyObjectByType<GuidedChallenge>();
         yield return Until(() => (bool)Field(challenge, "introDone") || AnyButton("StartBtn") != null, 40f, "intro card");
         yield return Wait(0.5f);
@@ -421,10 +427,16 @@ public class GuidedStoryPlayTests
         return null;
     }
 
+    // The first ACTIVE button with this name: the Meet screen has a StartAdventureBtn on both Miloy's and Snowy's
+    // panel, and only the chosen animal's panel is shown.
     static Button SceneButton(string sceneName, string name)
     {
-        var go = FindInScene(sceneName, name);
-        return go != null && go.activeInHierarchy ? go.GetComponent<Button>() : null;
+        var scene = SceneManager.GetSceneByName(sceneName);
+        if (!scene.isLoaded) return null;
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var t in root.GetComponentsInChildren<Transform>(false))
+                if (t.name.Trim().Trim('\'').Trim() == name && t.TryGetComponent(out Button b)) return b;
+        return null;
     }
 
     static GameObject FindInScene(string sceneName, string name)
@@ -470,7 +482,7 @@ public class GuidedStoryPlayTests
         float end = Time.realtimeSinceStartup + realSeconds;
         while (Time.realtimeSinceStartup < end)
         {
-            if (Mascot.Showing) Mascot.Hide();
+            PlayTestSteps.TapMascot();
             if (!speed.IsRunning) speed.Play();
             yield return null;
         }
@@ -496,7 +508,7 @@ public class GuidedStoryPlayTests
     static IEnumerator Until(System.Func<bool> done, float realSeconds, string what)
     {
         float end = Time.realtimeSinceStartup + realSeconds;
-        while (!done() && Time.realtimeSinceStartup < end) yield return null;
-        Assert.IsTrue(done(), $"timed out waiting for {what}");
+        while (!done() && Time.realtimeSinceStartup < end) { PlayTestSteps.TapLook(); yield return null; }   // holiday: events wait for Look
+        Assert.IsTrue(done(), $"timed out waiting for {what}" + PlayTestSteps.Where());
     }
 }

@@ -300,7 +300,7 @@ public class WildlifeChecklist : MonoBehaviour
     void ShowToast(string label)
     {
         if (toastCard == null) return;
-        toastText.text = "You spotted: " + label + "!";
+        toastText.text = StoryText.Get("WildlifeChecklist.you_spotted", "You spotted: ") + label + "!";
         toastCard.gameObject.SetActive(true);
         toastGroup.alpha = 1f;
         toastHideAt = Time.unscaledTime + ToastSeconds;
@@ -326,13 +326,6 @@ public class WildlifeChecklist : MonoBehaviour
         if (AudioManager.Instance != null && AudioManager.Instance.sfx != null)
             clickSource.outputAudioMixerGroup = AudioManager.Instance.sfx.outputAudioMixerGroup;
         clickSource.PlayOneShot(clickClip);
-    }
-
-    void ToggleExpand()
-    {
-        expanded = !expanded;
-        if (body != null) body.gameObject.SetActive(expanded);
-        ResizePanel();
     }
 
     void ResizePanel()
@@ -374,6 +367,8 @@ public class WildlifeChecklist : MonoBehaviour
         panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0f, 1f);
         panel.anchoredPosition = new Vector2(36f, -360f);
         panel.sizeDelta = new Vector2(PanelWidth, HeaderHeight);
+        // Holiday: folds into a round button like the weather one (it overlapped the weather tab in Free).
+        HudIconTab.Create("ChecklistTab", "Checklist", UiStyle.Current.checklistTabPosition, panel);
 
         var header = Panel(panel, "Header", new Color(0f, 0f, 0f, 0f));
         header.anchorMin = new Vector2(0f, 1f);
@@ -381,13 +376,14 @@ public class WildlifeChecklist : MonoBehaviour
         header.pivot = new Vector2(0.5f, 1f);
         header.anchoredPosition = Vector2.zero;
         header.sizeDelta = new Vector2(0f, HeaderHeight);
-        header.gameObject.AddComponent<Button>().onClick.AddListener(ToggleExpand);
+        // Holiday fix: the title bar no longer folds the list. The round Checklist button on the left already
+        // opens and closes it (and it closes itself after UiStyle.tabOpenSeconds), so two toggles was confusing.
 
-        var title = Text(header, "Spot these animals!", 32f, TitleColor, FontStyles.Bold,
+        var title = Text(header, StoryText.Get("WildlifeChecklist.spot_these_animals", "Spot these animals!"), 32f, TitleColor, FontStyles.Bold,
             new Vector2(20f, -12f), new Vector2(340f, 48f));
         title.raycastTarget = false;
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): says how to spot, since ticks only count up close
-        var hint = Text(header, "Zoom in close to watch the animals", 20f, BodyColor, FontStyles.Italic,
+        var hint = Text(header, StoryText.Get("WildlifeChecklist.zoom_in_close_to_watch", "Zoom in close to watch the animals"), 20f, BodyColor, FontStyles.Italic,
             new Vector2(20f, -46f), new Vector2(PanelWidth - 40f, 26f));
         hint.raycastTarget = false;
 
@@ -417,7 +413,7 @@ public class WildlifeChecklist : MonoBehaviour
             rowLabels[i].alignment = TextAlignmentOptions.MidlineLeft;
         }
 
-        celebrationText = Text(body, "You found every behaviour! Try a different ecosystem.", 24f, Green, FontStyles.Bold,
+        celebrationText = Text(body, StoryText.Get("WildlifeChecklist.you_found_every_behaviour_try", "You found every behaviour! Try a different ecosystem."), 24f, Green, FontStyles.Bold,
             new Vector2(18f, -8f - items.Length * RowHeight), new Vector2(PanelWidth - 40f, CelebrationHeight - 8f));
         celebrationText.alignment = TextAlignmentOptions.TopLeft;
         celebrationText.gameObject.SetActive(false);
@@ -462,20 +458,20 @@ public class WildlifeChecklist : MonoBehaviour
     {
         return new[]
         {
-            Item("sheep_eat", "Sheep eats grass", "BlueSheep",
+            Item("sheep_eat", StoryText.Get("WildlifeChecklist.sheep_eats_grass", "Sheep eats grass"), "BlueSheep",
                 a => a.CurrentAction == AnimalBrain.AnimalAction.EatingGrass && a.IsHeadDown),
-            Item("sheep_drink", "Sheep drinks water", "BlueSheep",
+            Item("sheep_drink", StoryText.Get("WildlifeChecklist.sheep_drinks_water", "Sheep drinks water"), "BlueSheep",
                 a => a.CurrentAction == AnimalBrain.AnimalAction.DrinkingWater && a.IsHeadDown),
-            Item("sheep_flee", "Sheep runs away from danger", "BlueSheep",
+            Item("sheep_flee", StoryText.Get("WildlifeChecklist.sheep_runs_away_from_danger", "Sheep runs away from danger"), "BlueSheep",
                 a => a.CurrentAction == AnimalBrain.AnimalAction.Fleeing),
-            Item("leopard_hunt", "Leopard hunts", "SnowLeopard",
+            Item("leopard_hunt", StoryText.Get("WildlifeChecklist.leopard_hunts", "Leopard hunts"), "SnowLeopard",
                 a => a.CurrentAction == AnimalBrain.AnimalAction.Hunting),
-            Item("leopard_drink", "Leopard drinks water", "SnowLeopard",
+            Item("leopard_drink", StoryText.Get("WildlifeChecklist.leopard_drinks_water", "Leopard drinks water"), "SnowLeopard",
                 a => a.CurrentAction == AnimalBrain.AnimalAction.DrinkingWater && a.IsHeadDown),
-            Item("mate", "Two animals mate", null,
+            Item("mate", StoryText.Get("WildlifeChecklist.two_animals_mate", "Two animals mate"), null,
                 a => a.IsMating),
-            Item("hungry", "A hungry animal", null, a => a.curr_hunger < 30f),
-            Item("thirsty", "A thirsty animal", null, a => a.curr_thirst < 30f),
+            Item("hungry", StoryText.Get("WildlifeChecklist.a_hungry_animal", "A hungry animal"), null, a => a.curr_hunger < 30f),
+            Item("thirsty", StoryText.Get("WildlifeChecklist.a_thirsty_animal", "A thirsty animal"), null, a => a.curr_thirst < 30f),
         };
     }
 
@@ -504,6 +500,7 @@ public class WildlifeChecklist : MonoBehaviour
         t.fontSize = size;
         t.color = color;
         t.fontStyle = style;
+        ScreenFlow.UseRealBold(t);
         t.alignment = TextAlignmentOptions.TopLeft;
         t.raycastTarget = false;
         t.textWrappingMode = TextWrappingModes.Normal;

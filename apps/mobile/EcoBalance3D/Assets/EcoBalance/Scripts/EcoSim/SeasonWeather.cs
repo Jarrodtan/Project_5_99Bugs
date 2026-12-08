@@ -19,7 +19,7 @@ public class SeasonWeather : MonoBehaviour
     public enum Weather { Clear, Rain, Snow, Drought }
 
     [Tooltip("Game days in each season (1 game day = 1 real minute at 1x, ClockConfig).")]
-    public int daysPerSeason = 5;
+    public int daysPerSeason = 24;   // PDF p20: 24 simulated days per season (96 = one year)
 
     public static Season CurrentSeason { get; private set; }
     /// <summary>Set by Guided Exploration so every challenge starts the same way (Summer → Autumn → Winter → Spring). Null = follow the live weather.</summary>
@@ -109,7 +109,7 @@ public class SeasonWeather : MonoBehaviour
     void DemoWeatherKey()
     {
         var kb = UnityEngine.InputSystem.Keyboard.current;
-        if (kb == null || !kb.yKey.wasPressedThisFrame || lastDay < 0) return;
+        if (kb == null || !Debug.isDebugBuild || !kb.yKey.wasPressedThisFrame || lastDay < 0) return;   // dev builds only
         CurrentWeather = (Weather)(((int)CurrentWeather + 1) % 4);
         Temperature = CurrentWeather switch { Weather.Rain => 6f, Weather.Snow => -8f, Weather.Drought => 22f, _ => 10f };
         ApplyEffects();
@@ -216,19 +216,19 @@ public class SeasonWeather : MonoBehaviour
 
     static string SeasonLine(Season s) => s switch
     {
-        Season.Spring => "Spring is here! Rain helps the grass grow fast.",
-        Season.Summer => "Summer! Watch out for dry days with no rain.",
-        Season.Autumn => "Autumn. The grass is growing slower now.",
-        _ => "Winter! Snow covers the grass. Can the herds find enough food?",
+        Season.Spring => StoryText.Get("SeasonWeather.spring_is_here_rain_helps", "Spring is here! Rain helps the grass grow fast."),
+        Season.Summer => StoryText.Get("SeasonWeather.summer_watch_out_for_dry", "Summer! Watch out for dry days with no rain."),
+        Season.Autumn => StoryText.Get("SeasonWeather.autumn_the_grass_is_growing", "Autumn. The grass is growing slower now."),
+        _ => StoryText.Get("SeasonWeather.winter_snow_covers_the_grass", "Winter! Snow covers the grass. Can the herds find enough food?"),
     };
 
     static string WeatherLine(Weather w) => w switch
     {
-        Weather.Rain => "It's raining! Grass and rivers fill up.",
-        Weather.Snow => "Snow is falling. Food is harder to find.",
+        Weather.Rain => StoryText.Get("SeasonWeather.it_s_raining_grass_and", "It's raining! Grass and rivers fill up."),
+        Weather.Snow => StoryText.Get("SeasonWeather.snow_is_falling_food_is", "Snow is falling. Food is harder to find."),
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): glacier river - hot drought melts ice, cold drought freezes it
         _ => Temperature >= 5f
-            ? "Heatwave! The grass is drying up, but melting glaciers keep the river flowing."
-            : "Dry and freezing! Little ice melts, so the river is running low.",
+            ? StoryText.Get("SeasonWeather.heatwave_the_grass_is_drying", "Heatwave! The grass is drying up, but melting glaciers keep the river flowing.")
+            : StoryText.Get("SeasonWeather.dry_and_freezing_little_ice", "Dry and freezing! Little ice melts, so the river is running low."),
     };
 }

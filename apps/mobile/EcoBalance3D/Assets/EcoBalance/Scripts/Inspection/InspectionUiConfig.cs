@@ -62,7 +62,7 @@ public class InspectionUiConfig : ScriptableObject
     public float liveRefreshIntervalSeconds = 0.5f;
 
     [Header("Tab")]
-    [Tooltip("Label for the Inspect tab when the panel is hosted by TabbedStatsPanel.")]
+    [Tooltip("Label for the Inspect tab when the panel is hosted in a tabbed panel (the old TabbedStatsPanel was removed).")]
     public string tabLabel = "Inspect";
 
     [Tooltip("Shared labeled-stat list style used when hosted as the Inspect tab, so rows match the Population tab. Empty keeps the overlay styling above.")]

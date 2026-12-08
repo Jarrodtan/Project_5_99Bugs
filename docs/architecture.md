@@ -136,7 +136,7 @@ Owners follow the M1 Technical Deliverable plan. *Primary* owners are listed fir
 | Research numbers + health (M2) | `EcoSim/AnimalBrain` (Fullness, Hydration, HP, breeding), `EcoSim/AnimalData` (live status → starting numbers) | SCRUM-296 | Wei Leong | Done: values from the design research (see section 2.2, Events mode) |
 | Perception (M2) | `EcoSim/AnimalPerception` | T07 | Reginald (Wei Leong: 300° prey vision, stalker and close-sense rules) | Done: vision cone + raycast line of sight, gizmo lines in the Scene view |
 | Hunting, herd alarm, danger memory (M2) | `EcoSim/AnimalBrain` (stalk / sprint), `EcoSim/DangerMemory` | T07 | Yusuf (Wei Leong: research hunt rules, merge) | Done: stalk then sprint, give up and rest, herd alarm calls, sheep avoid places they saw a leopard |
-| Guided Exploration (M2) | `Guided/GuidedChallenge`, `Guided/GuidedEffects` | SCRUM-297 | Wei Leong (design and screens: Shu Min) | Done: 20-day challenge, events GE01–GE08 with pausing 3-choice popups and timed buffs/debuffs, early collapse, 5 endings, Ending Gallery; uses Shu Min's `GuidedExploration` (intro, event, feedback cards), `EndingScreen` and `EndingGallery` scenes (`Guided/GuidedScreens`), code-built popups as fallback |
+| Guided Exploration (M2) | `Guided/GuidedChallenge`, `Guided/GuidedEffects` | SCRUM-297 | Wei Leong (design and screens: Shu Min) | Done: 4 seasonal chapters × 24 days (96 days), events BS/SL from `Resources/Guided/Events.json` (replaced M2 events GE01–GE08) with pausing 3-choice popups and timed buffs/debuffs, early collapse, 5 endings, Ending Gallery; uses Shu Min's `GuidedExploration` (intro, event, feedback cards), `EndingScreen` and `EndingGallery` scenes (`Guided/GuidedScreens`), code-built popups as fallback |
 | Contextual Questions (M2) | `UI/ContextualQuestions` (Shu Min's `ContextualPanel` in `UI.unity`) | SCRUM-46 | Wei Leong (questions: Shu Min, Nomitha) | Done 4 Nov: Free mode, CQ01–CQ05 from the research doc, once per run, queued one at a time; pick a prediction → feedback → the first real outcome (A/B/C) is shown next to the prediction with a reflection; never right/wrong |
 | Mascot Guidance (M2) | `UI/Mascot` (Shu Min's `MascotPanel` / `IntroMascotPanel`) | — | Wei Leong (design, dialogue, placement: Shu Min) | Done 4 Nov: FE-M01–14 and GE-M01–07 from the research doc; intro with Next / Skip / Got It, Help button, 45 s hints with a shared cooldown, animal reactions (birth, stalking, catch, escape) with Watch replace the top banner in Free; lines on Mode Selection and Configuration; never over another popup; voice-over in M3 |
 | Action menu / FAB (prototype) | `UI/ActionMenu/*` | — | Yan De | Not in `HimalayaSimulation` for M2 (Yan De's 4 Nov version, PR #61, emptied the world when merged): the design doesn't let children add animals during a run, and Season / Weather / Hazard do nothing yet. `ScreenFlow` hides a `FAB` if one is added back |
@@ -145,7 +145,7 @@ Owners follow the M1 Technical Deliverable plan. *Primary* owners are listed fir
 | Hunting camouflage (M2) | `EcoSim/TerrainCover` (used by `AnimalPerception`) | T07 | Yusuf | Done: a leopard on rocky or snowy ground is harder for sheep to spot |
 | Terrain editor (M2) | `Terrain/TerrainEditTool` | — | Yusuf | In every build since 3 Nov (was Editor / development only): players sculpt and repaint the terrain, add or remove grass, and and draw or remove streams (drag a line: flowing water with drinking spots, animals swim across; Remove Stream also takes the map's glacier streams, the main river always stays) (3 Nov) while playing; Edit Terrain sits under the HUD's top-right buttons. Known: pink terrain can appear after edits (Yusuf) |
 | Tooltips, action menu, camera (M2) | `UI/Tooltip/*`, `UI/ActionMenu/*`, `Camera/*`, `Terrain/HimalayaBuildProfile` | — | Yan De | Done: tooltip system, FAB action menu preview, flat-grass build profile (PR #51) |
-| IslandPlatform HUD (M2, test scene) | `IslandPlatform/IslandPlatformHud`, `SpeedControlBar`, `SpawnedPopulationSync` | — | Yan De | Done: speed bar, animal info and population sync for the IslandPlatform test scene (PR #54) |
+| IslandPlatform HUD (M2, test scene) | `IslandPlatform/IslandPlatformHud`, `SpawnedPopulationSync` (`SpeedControlBar` removed in holiday work) | — | Yan De | Done: speed bar, animal info and population sync for the IslandPlatform test scene (PR #54) |
 | Weather & seasons (M2) | `EcoSim/SeasonWeather` | T06 | Wei Leong (system), Li Juan (live weather) | Done: 4 seasons of 5 days (1 real minute per day at 1x since 3 Nov; animal timings, breeding and grass regrowth scale with `ClockConfig.dayLengthSeconds`); river refill follows glacier melt (warm = full, freezing = low); heat raises thirst, cold raises hunger; Guided always starts in summer |
 | "Watch!" moments + camera (M2) | `EcoSim/DramaDirector`, `HeartPop`, `Camera/TerrainCameraController` | — | Wei Leong (built), Yan De (camera owner: buttons, touch testing) | Done: banners for hunts / catches / mating / births with a one-tap follow; orbit camera (drag to spin / tilt, two fingers to move, pinch to zoom) kept over the terrain and lifted over hills, third-person follow, POV |
 | Metrics export (CSV) | `SimulationData/DataLogging`, logged from `SimulationClock` each tick | T05 (optional) | Li Juan | Done: one row per tick (tick, Blue Sheep, Snow Leopards, trees), saved when the run ends (Editor: `EcoBalance3D/DataLogging/`, outside Assets so Unity does not import them; device: app data folder). M3: past runs shown in the Field Journal "My Runs" tab with 1–3 stars. Tree column not counted yet (trees are scenery) |
@@ -173,6 +173,21 @@ Owners follow the M1 Technical Deliverable plan. *Primary* owners are listed fir
 | Daily missions + achievements | `Guided/GuidedAchievements.cs` (rules + saved unlocks), `Guided/GuidedDailyMissions.cs` (tracker card, Missions 1–3 are family decisions on Shu Min's event card, badge card; Mission 3 "Keep the Balance" asks how the family's needs affect other species, no right / wrong answer, 29 Nov): Day 1 Resource Explorer, Day 2 Survival Guardian, Day 3 Ecosystem Guardian; unlocks kept across runs, Retry and Restart | Dillon (SCRUM-377), Wei Leong (merge) | Done 28 Nov |
 | Endings + Retry | `Guided/GuidedEndings.cs` (5 endings END01–END05 with the research doc's text, shared by the ending screen and gallery), `Guided/EndingCelebration.cs` (illustration, count-up stats, confetti, or gentle snow if the ending is sad or the focal animal died), Retry / Restart Story; animated population graphs | Dillon (SCRUM-376), Wei Leong (merge) | Done 28 Nov |
 | Card rules | Mission start, finds, completion and badge cards are read, not voiced, and show no mascot (Shu Min's VO script has none); side UI (mission tracker, live weather) hides the frame a card opens, so nothing overlaps it; card text shrinks until it fits its box | Wei Leong (design: Shu Min) | Done 28 Nov |
+
+## 3c. Holiday additions (Dec 2026)
+
+| Component | Key scripts / assets | Status |
+|---|---|---|
+| 96-day story | `Guided/GuidedChapters.cs`: 4 seasons x 24 days; old M2 events GE01-GE08 removed; all 4 chapters use Shu Min's chapter card with the research doc's intro and goal text per story (Miloy / Snowy) | Done |
+| Event Director | `Guided/GuidedChallenge.cs`, `Resources/Guided/Events.json`: 3 slots per season (scheduled, conditional, flexible), fallback events, mascot announces events; designers edit the JSON | Done |
+| New effects | `Guided/GuidedEffects.cs`: detection range, herd cohesion, protected grass (`GuidedProtection`), effects on chosen family members | Done |
+| Look | Day/night fades, readable nights, low-poly flat terrain (`Terrain/LowPolyStyle` asset), softer grass rings that follow the ground, none on water | Done |
+| Bigger world | `HimalayaConfig.asset` 71 km map (2x area), navmesh rebaked; Guided starting animals follow the design doc (Miloy 20 / 2, Snowy 25 / 3) | Done |
+| Stats card | `Guided/GuidedStatsCard.cs`: top right, Guided only; pill (icon, name, food / water / health) opens to bars, action and active effects; hidden while Animal Information is open; Ecosystem Overview's arrow opens / closes it | Done |
+| Editable UI | `UI/UiPrefab.cs` + `Resources/UI/*.prefab`: stats card, mission tracker + complete card, daily tracker + card, chapter card, drama banner, status pill, case toast. `UI/UiStyle.cs` (`Resources/UI/UiStyle.asset`): name tags, ring, weather line, terrain panel. Menu EcoBalance > UI > Make UI Prefabs makes missing ones; scripts find parts by name and fall back to code if a prefab is missing | Done |
+| Pregnancy + birthdays | `EcoSim/AnimalBrain.cs` (research doc, Simulation Logic > M3 Reproduction): mating makes the female pregnant; birth after ~40 days (sheep) / 23-27 days (leopard) only if she survives, 1 baby; her next cycle ~91 / 183-274 days after mating. Animal Information shows "expecting a baby in N days" and "Born on Day N". Saved by `GuidedSave`. The demo mating key still gives an instant baby | Done |
+| Less clutter: weather pill | `UI/SimHud.cs` `CollapsibleWeather`: the live Everest box is a small pill ("Everest -43°C" + overview arrow); tap to open both lines, closes after 8 s; the daily mission tracker moves to sit just under it (`SimHud.PlaceUnderWeather`). The daily mission tracker also collapses to the mission name (tap for the steps, closes after 8 s, opens by itself when a step is ticked). A pregnant animal that is tapped shows a pink badge above her (`ExpectingMark`, `Resources/UI/Icons/Expecting.png`) | Done |
+| Editor | `Editor/PlayFromHome.cs`: Play always starts at HomeScreen (menu EcoBalance > Play From Home Screen to turn off) | Done |
 
 ## 4. Data stores
 
@@ -239,27 +254,33 @@ Project_5_99Bugs/
 │   └── mobile/
 │       └── EcoBalance3D/                  # Unity app (assembly: Assembly-CSharp)
 │           ├── Assets/
-│           │   ├── Scenes/                # HomeScreen → EcosystemSelection → ModeSelection → Guided / Free (ConfigurationScreen) → HimalayaSimulation + UI (Free HUD) / GuidedExploration (Guided HUD) → EndingScreen, EndingGallery; FieldJournalScene; IslandPlatform, T02_Test (test scenes, not built)
+│           │   ├── Scenes/                # HomeScreen → EcosystemSelection → ModeSelection → Guided / Free (ConfigurationScreen) → HimalayaSimulation + UI (Free HUD) / GuidedExploration (Guided HUD) → EndingScreen, EndingGallery; FieldJournalScene; IslandPlatform, AnimalSelectionScene, MeetAnimalScene (old / test scenes, not built)
 │           │   └── EcoBalance/
+│           │       ├── Art & Design/      # UXGD art: UI sprites, icons, fonts, models (UI/Generated = panel image saved by Make UI Prefabs)
 │           │       ├── Audio/             # BGM + SFX
-│           │       ├── Data/              # app assets: AI needs/goals/actions, islands, camera, UI config
+│           │       ├── Data/              # app assets: AI needs/goals/actions, islands, camera, UI config, Terrain/HimalayaTerrain.asset
+│           │       ├── Materials/         # terrain, water, animal materials
 │           │       ├── Prefabs/           # creatures, islands
+│           │       ├── Shaders/           # custom shaders
 │           │       ├── Resources/Cases/   # investigation case assets (Field Journal)
+│           │       ├── Resources/UI/      # designer-editable UI prefabs + UiStyle.asset (holiday)
+│           │       ├── Resources/Guided/  # Events.json (designer-editable Guided events)
 │           │       ├── Resources/Motion/  # motion profiles per species (BlueSheep, SnowLeopard, Default)
 │           │       ├── ScriptableObjects/ # Species (BlueSheep, SnowLeopard), Resources (Grass, Water)
 │           │       ├── Scripts/
 │           │       │   ├── Audio/             # AudioManager
 │           │       │   ├── Behaviourtreecore/ # behaviour tree + action executors (Wander, Seek, Flee, Hunt)
 │           │       │   ├── Camera/            # orbit camera
+│           │       │   ├── Clock/             # game clock, day / night lighting (DayNightLighting)
 │           │       │   ├── Creatures/         # CreatureSpawner
 │           │       │   ├── EcoSim/            # SimulationClock, speed controller, AnimalBrain, AnimalPerception, DangerMemory, SeasonWeather, AnimalMotionBridge
 │           │       │   ├── Guided/            # GuidedChallenge (events, Update loop, endings), GuidedChapters, GuidedSave, GuidedEffects (buffs / debuffs), GuidedFire, GuidedPlant, GuidedMissions (event library), GuidedDailyMissions + GuidedAchievements, GuidedEndings + EndingCelebration, GuidedScreens (Shu Min's ending + gallery scenes), Family/
-│           │       │   ├── Terrain/           # Himalaya world: terrain, river + glacier streams, meadows, TerrainEditTool (dev)
+│           │       │   ├── Terrain/           # Himalaya world: terrain, river + glacier streams, meadows, TerrainEditTool (dev), LowPolyStyle + LowPolyLook (flat colours)
 │           │       │   ├── DevTools/          # SimDebugOverlay + SpatialGridView (Editor/dev builds), HeadlessSoakRunner (-soakDays)
-│           │       │   ├── Editor/            # BuildScript, EcoBalanceCIBuild, AnimalCreator window
+│           │       │   ├── Editor/            # BuildScript, EcoBalanceCIBuild, AnimalCreator window, UiPrefabMaker (Make UI Prefabs), PlayFromHome
 │           │       │   ├── Inspection/        # IInspectable, inspector data
 │           │       │   ├── IslandPlatform/    # IslandManager, island swap
-│           │       │   ├── Resources/         # ResourcePatch
+│           │       │   ├── ResourcePatches/   # ResourcePatch, ResourcePatchSpawner (was Scripts/Resources: a folder named Resources is special in Unity)
 │           │       │   ├── Selection/         # tap-to-select
 │           │       │   ├── SimulationData/    # ISimulationDataProvider (UI read interface)
 │           │       │   └── UI/                # ScreenFlow (menu flow), SimHud (HUD), Configuration, Tooltip, ActionMenu, PopulationCounter, ResourceLevels, EventFeed, InspectorPanel

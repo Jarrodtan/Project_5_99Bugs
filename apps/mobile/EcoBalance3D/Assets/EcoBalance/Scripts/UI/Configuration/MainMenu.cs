@@ -1,6 +1,9 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+/// <summary>
+/// Old main-menu button hooks: switch to simulation music and open the configuration screen.
+/// </summary>
 public class MainMenu : MonoBehaviour
 {
     public void GoToConfiguration()

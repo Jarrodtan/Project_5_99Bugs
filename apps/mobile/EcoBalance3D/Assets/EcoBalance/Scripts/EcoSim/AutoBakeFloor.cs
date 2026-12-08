@@ -22,6 +22,13 @@ public class AutoBakeFloor : MonoBehaviour
     {
         Debug.Log($"[LEVEL GENERATION] Ready to spawn {tree} trees, {river} rivers, {hill} hills, {mud} mud.");
 
+        // Holiday (Free lag): the field was empty in the scene, so this baked a SECOND NavMesh over the whole scene
+        // on top of the world builder's one (371k verts instead of 185k): a long freeze after Start and double
+        // pathfinding work for every animal. Use the scene's world builder when there is one.
+        // Only the counts are used: centring the map on TerrainConfig's point (Everest's summit) needs 30 map tiles
+        // and the build fails ("Area needs 30 tiles"), so the box set in HimalayaConfig stays.
+        if (worldBuilder == null) { worldBuilder = FindAnyObjectByType<HimalayaWorldBuilder>(); hasLocation = false; }
+
         if (worldBuilder != null)
         {
             // The builder downloads data, so it bakes the NavMesh and enables the clock itself when it finishes.

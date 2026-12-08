@@ -7,7 +7,7 @@ using UnityEngine;
 /// </summary>
 public static class AnimalThought
 {
-    public const float NeedThreshold = 40f;
+    public static float NeedThreshold => GameTuning.Current.thoughtNeedThreshold;   // holiday: tune in Resources/Config/GameTuning
 
     public enum Kind
     {
@@ -20,14 +20,14 @@ public static class AnimalThought
     }
 
     // Fixed lines — no per-call string building except the hunting-with-target case.
-    const string LineScared = "I'm scared and running away!";
-    const string LineThirsty = "I'm thirsty, heading to water.";
-    const string LineDrinking = "I'm drinking water now.";
-    const string LineHungryGrass = "I'm hungry, looking for grass.";
-    const string LineEating = "I'm eating grass.";
-    const string LineHungryMeat = "I'm hungry, hunting for meat.";
-    const string LineFamily = "I want to start a family.";
-    const string LineRoam = "I'm just walking around.";
+    static string LineScared => StoryText.Get("AnimalThought.scared", "I'm scared and running away!");
+    static string LineThirsty => StoryText.Get("AnimalThought.thirsty", "I'm thirsty, heading to water.");
+    static string LineDrinking => StoryText.Get("AnimalThought.drinking", "I'm drinking water now.");
+    static string LineHungryGrass => StoryText.Get("AnimalThought.hungrygrass", "I'm hungry, looking for grass.");
+    static string LineEating => StoryText.Get("AnimalThought.eating", "I'm eating grass.");
+    static string LineHungryMeat => StoryText.Get("AnimalThought.hungrymeat", "I'm hungry, hunting for meat.");
+    static string LineFamily => StoryText.Get("AnimalThought.family", "I want to start a family.");
+    static string LineRoam => StoryText.Get("AnimalThought.roam", "I'm just walking around.");
 
     // Per-animal line cache so Update can assign by reference without rebuilding.
     static AnimalBrain lineBrain;
@@ -145,7 +145,7 @@ public static class AnimalThought
             shortName = target.Substring(space + 1).ToLowerInvariant();
         else
             shortName = target.ToLowerInvariant();
-        huntLineText = "I'm hungry, hunting a " + shortName + ".";
+        huntLineText = StoryText.Get("AnimalThought.i_m_hungry_hunting_a", "I'm hungry, hunting a ") + shortName + ".";
         return huntLineText;
     }
 }

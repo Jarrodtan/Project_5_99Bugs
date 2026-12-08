@@ -420,7 +420,7 @@ public class PopulationGraph : MonoBehaviour
         LayOutLegend();
         int n = History?.Count ?? 0;
         emptyText.gameObject.SetActive(n == 0);
-        emptyText.text = History == null ? emptyMessage : "Waiting for the first day...";
+        emptyText.text = History == null ? emptyMessage : StoryText.Get("PopulationGraph.waiting_for_the_first_day", "Waiting for the first day...");
 
         float max = minAxisMax;
         for (int i = 0; i < n; i++)
@@ -533,7 +533,8 @@ public class PopulationGraph : MonoBehaviour
             }
         for (int i = shown; i < markerLabels.Count; i++) markerLabels[i].gameObject.SetActive(false);
 
-        // Day range along the bottom.
+        // Day range along the bottom. Holiday: a label equal to the one before it is hidden (a 1-day run showed "Day 1" three times).
+        string lastLabel = null;
         for (int i = 0; i < 3; i++)
         {
             int idx = n == 0 ? -1 : i == 0 ? 0 : i == 2 ? n - 1 : (n - 1) / 2;
@@ -545,6 +546,8 @@ public class PopulationGraph : MonoBehaviour
             rt.anchorMin = rt.anchorMax = Vector2.zero;
             rt.anchoredPosition = new Vector2(x, PlotBottom - 6f);
             xLabels[i].text = TimeLabel(History[idx].Tick);
+            if (xLabels[i].text == lastLabel) xLabels[i].gameObject.SetActive(false);
+            lastLabel = xLabels[i].text;
         }
 
         Redrawn?.Invoke();

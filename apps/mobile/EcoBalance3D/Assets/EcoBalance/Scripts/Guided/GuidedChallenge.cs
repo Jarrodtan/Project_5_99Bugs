@@ -7,26 +7,28 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Guided Exploration (Shumin's research, "Guided Exploration" tab): a 20-simulated-day survival challenge
-/// on a fixed ecosystem (10 Blue Sheep, 2 Snow Leopards). Events pause the simulation and offer three
+/// Guided Exploration (Shumin's research, "Guided Exploration" tab): a 96-day story in four seasonal chapters
+/// of 24 days, following Miloy (20 Blue Sheep, 2 Snow Leopards) or Snowy (25 / 3). Events pause the simulation and offer three
 /// choices that add temporary buffs or debuffs (<see cref="GuidedEffects"/>); the ending is chosen from the
-/// ecosystem's real state at the end of Day 20, or early if both species die out. Endings are kept in an
+/// ecosystem's real state at the end of Day 96, or early if the focal animal dies. Endings are kept in an
 /// Ending Gallery across restarts. Starts on its own when the simulation scene opens in Guided mode.
 /// </summary>
 public partial class GuidedChallenge : MonoBehaviour
 {
-    public const int ChallengeDays = 20;
-    const float QuietSecondsBetweenEvents = 12f;   // real seconds of watching between two popups
-    const float QuietDaysBetweenEvents = 0.2f;     // ...or this much of a game day if shorter (12 s at 1x; see QuietGapSeconds)
+    public const int ChallengeDays = 96;   // 30 Nov (Shumin, PDF p20): 4 seasons x 24 days, was 20
+    static float QuietSecondsBetweenEvents => GameTuning.Current.quietSecondsBetweenEvents;   // holiday: tune in Resources/Config/GameTuning
+    static float QuietDaysBetweenEvents => GameTuning.Current.quietDaysBetweenEvents;   // holiday: tune in Resources/Config/GameTuning
     public const string GalleryKey = "EcoBalance.GuidedEndings";
 
-    // ---------- Events (GE01-GE06 core, GE07-GE08 additional) ----------
+    // ---------- Events (BS/SL story events: code missions + Resources/Guided/Events.json) ----------
 
     class Choice { public string label, feedback; public Action apply; }
     class GuidedEvent
     {
         public string id, title, text;
         public bool conditionBased;      // shown before scheduled ones when both are waiting
+        /// <summary>Holiday 3c: PDF "Event Slots": 0 scheduled, 1 condition-based, 2 flexible (code-built missions = 0).</summary>
+        public int slot;
         public Func<bool> eligible;
         public Action environment;       // applied whatever the player picks
         public Choice[] choices;
@@ -41,84 +43,17 @@ public partial class GuidedChallenge : MonoBehaviour
 
     void BuildEvents()
     {
-        Choice Nature() => new Choice { label = "Let nature take its course", feedback = "You let nature take its course. Let's watch what happens!", apply = () => { } };
-        events = new List<GuidedEvent>
-        {
-            new GuidedEvent {
-                id = "GE01", title = "Dry Season",
-                text = "The weather has been very dry! The animals are getting thirsty faster than usual. How should we help?",
-                eligible = () => Day >= 3,
-                environment = () => { GuidedEffects.Add(GuidedEffects.Kind.SheepThirst, 1.25f, 3); GuidedEffects.Add(GuidedEffects.Kind.LeopardThirst, 1.25f, 3); },
-                choices = new[] {
-                    new Choice { label = "Help the Blue Sheep", feedback = "The Blue Sheep won't get thirsty faster for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.SheepThirst, 0.8f, 3) },
-                    new Choice { label = "Help the Snow Leopards", feedback = "The Snow Leopards won't get thirsty faster for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.LeopardThirst, 0.8f, 3) },
-                    Nature() } },
-            new GuidedEvent {
-                id = "GE02", title = "Overgrazed Grassland", conditionBased = true,
-                text = "The Blue Sheep have eaten a lot of grass! There isn't much left for them to eat. What should we do?",
-                eligible = () => Vegetation <= 30f && Sheep > 0,
-                choices = new[] {
-                    new Choice { label = "Help the grass recover", feedback = "Grass grows back 50% faster for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, 1.5f, 3) },
-                    new Choice { label = "Give the grass a break", feedback = "Each bite takes 40% less grass for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.Graze, 0.6f, 3) },
-                    Nature() } },
-            new GuidedEvent {
-                id = "GE03", title = "Growing Herd",
-                text = "The Blue Sheep herd is growing! More sheep need more grass to eat. How should we manage the growing herd?",
-                eligible = () => Day >= 10 && Sheep >= 8,
-                choices = new[] {
-                    new Choice { label = "Help the grass grow", feedback = "Grass grows back 50% faster for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, 1.5f, 3) },
-                    new Choice { label = "Help the herd stay fed", feedback = "Blue Sheep get hungry 25% more slowly for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.SheepHunger, 0.75f, 3) },
-                    Nature() } },
-            new GuidedEvent {
-                id = "GE04", title = "Harsh Winter",
-                text = "The weather is getting colder! Grass is growing more slowly, and the Blue Sheep may struggle to find enough food. What should we do?",
-                eligible = () => Day >= 11, chapter = 3,   // its text says winter
-                environment = () => GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, 0.5f, 3),
-                choices = new[] {
-                    new Choice { label = "Help the grass grow", feedback = "Grass keeps growing at its normal speed for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, 2f, 3) },
-                    new Choice { label = "Help the Blue Sheep stay strong", feedback = "Blue Sheep get hungry 25% more slowly for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.SheepHunger, 0.75f, 3) },
-                    Nature() } },
-            new GuidedEvent {
-                id = "GE05", title = "Hungry Snow Leopards", conditionBased = true,
-                text = "The Snow Leopards are very hungry! They need to catch Blue Sheep to survive, but hunting also affects the herd. What should we do?",
-                eligible = () => Sheep > 0 && AnyHungryLeopard(),
-                choices = new[] {
-                    new Choice { label = "Help the Snow Leopards hunt", feedback = "Snow Leopards catch prey more often for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, 0.15f, 3) },
-                    new Choice { label = "Protect the Blue Sheep", feedback = "Blue Sheep escape more often for 3 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.HuntSuccess, -0.15f, 3) },
-                    Nature() } },
-            new GuidedEvent {
-                id = "GE06", title = "Spring Recovery",
-                text = "Spring has arrived! The highlands have a chance to recover as the weather becomes warmer. What would you like to do?",
-                eligible = () => Day >= 16, chapter = 4,   // its text says spring
-                choices = new[] {
-                    new Choice { label = "Help the grass recover", feedback = "The grass grew back a little!", apply = () => { foreach (var p in ResourcePatch.All) if (p != null) p.Restore(15f); } },
-                    new Choice { label = "Support the animals", feedback = "Every animal had a good meal and a drink!", apply = () => { foreach (var a in AnimalBrain.All) if (a != null && !a.IsCaught) a.Refresh(15f, 15f); } },
-                    Nature() } },
-            new GuidedEvent {
-                id = "GE07", title = "Animal Illness",
-                text = "Some animals are becoming sick! They may lose their strength if they don't recover. What should we do?",
-                eligible = () => Day >= 12 && (Sheep > 0 || Leopards > 0),
-                environment = () => { foreach (var a in AnimalBrain.All) if (a != null && !a.IsCaught) a.ChangeHealth(-20f); },
-                choices = new[] {
-                    new Choice { label = "Help the Blue Sheep recover", feedback = "The Blue Sheep got some of their strength back.", apply = () => { foreach (var a in AnimalBrain.All) if (a != null && !a.IsCaught && !a.IsPredatorSpecies) a.ChangeHealth(15f); } },
-                    new Choice { label = "Help the Snow Leopards recover", feedback = "The Snow Leopards got some of their strength back.", apply = () => { foreach (var a in AnimalBrain.All) if (a != null && !a.IsCaught && a.IsPredatorSpecies) a.ChangeHealth(15f); } },
-                    Nature() } },
-            new GuidedEvent {
-                id = "GE08", title = "Heavy Rainfall",
-                text = "Heavy rain has arrived in the highlands! The grass may grow faster with more water. What should we do?",
-                eligible = () => Day >= 18,
-                environment = () => GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, 1.25f, 2),
-                choices = new[] {
-                    new Choice { label = "Encourage grass recovery", feedback = "Grass grows back even faster for 2 days.", apply = () => GuidedEffects.Add(GuidedEffects.Kind.PlantRegen, 1.2f, 2) },
-                    new Choice { label = "Help the animals recover", feedback = "Every animal had a big drink!", apply = () => { foreach (var a in AnimalBrain.All) if (a != null && !a.IsCaught) a.Refresh(0f, 10f); } },
-                    Nature() } },
-        };
+        // 30 Nov (Shumin): all M2 events GE01-GE08 removed; the story events are the doc's BS/SL missions.
+        events = new List<GuidedEvent>();
         AddMissionEvents();   // BS01, BS02, BS03-F (GuidedMissions.cs)
+        AddDataEvents();      // holiday 3a: choice events from Resources/Guided/Events.json (GuidedEventData.cs)
     }
 
     // ---------- Endings: GuidedEndings.cs (doc text, END01-END05, classification) ----------
 
-    int PickEnding() => GuidedEndings.Classify(Sheep, Leopards, Vegetation);
+    int PickEnding() => forcedEnding >= 0 ? forcedEnding : GuidedEndings.Classify(Sheep, Leopards, Vegetation);
+    int forcedEnding = -1;          // test key 5: show this ending instead of the real one
+    static int nextTestEnding;      // key 5 goes through the 5 endings in turn, one per press (across runs)
 
     /// <summary>Miloy or Snowy (the focal animal of the chosen story).</summary>
     public static string FocalName
@@ -132,18 +67,18 @@ public partial class GuidedChallenge : MonoBehaviour
     }
 
     /// <summary>
-    /// The ending screen's line about the focal animal (doc, Ending Presentation: acknowledge whether Milo or Snowy
+    /// The ending screen's line about the focal animal (doc, Ending Presentation: acknowledge whether Miloy or Snowy
     /// survived until the last day or died earlier). Kind words, never blaming the player.
     /// </summary>
     public static string FocalOutcome(string name, bool died, int day, FamilyDeathCause cause, int lastDay)
     {
-        if (!died) return $"{name} made it through all four seasons!";   // 28 Nov: no "20 days" (Shumin dropped the day limit from the UI)
+        if (!died) return StoryText.Format("GuidedChallenge.made_it_through_all_four", "{0} made it through all four seasons!", name);   // 28 Nov: no "20 days" (Shumin dropped the day limit from the UI)
         return cause switch
         {
-            FamilyDeathCause.Caught => $"{name} was caught by a Snow Leopard on Day {day}. The story ended early.",
-            FamilyDeathCause.Hunger => $"{name} could not find enough food and died on Day {day}. The story ended early.",
-            FamilyDeathCause.Thirst => $"{name} could not find enough water and died on Day {day}. The story ended early.",
-            _ => $"{name} did not survive past Day {day}. The story ended early.",
+            FamilyDeathCause.Caught => StoryText.Format("GuidedChallenge.was_caught_by_a_snow", "{0} was caught by a Snow Leopard on Day {1}. The story ended early.", name, day),
+            FamilyDeathCause.Hunger => StoryText.Format("GuidedChallenge.could_not_find_enough_food", "{0} could not find enough food and died on Day {1}. The story ended early.", name, day),
+            FamilyDeathCause.Thirst => StoryText.Format("GuidedChallenge.could_not_find_enough_water", "{0} could not find enough water and died on Day {1}. The story ended early.", name, day),
+            _ => StoryText.Format("GuidedChallenge.did_not_survive_past_day", "{0} did not survive past Day {1}. The story ended early.", name, day),
         };
     }
 
@@ -171,12 +106,6 @@ public partial class GuidedChallenge : MonoBehaviour
     }
     static int Sheep => Count(false);
     static int Leopards => Count(true);
-    static bool AnyHungryLeopard()
-    {
-        foreach (var a in AnimalBrain.All) if (a != null && !a.IsCaught && a.IsPredatorSpecies && a.curr_hunger <= 30f) return true;
-        return false;
-    }
-
     // ---------- Startup ----------
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -224,7 +153,12 @@ public partial class GuidedChallenge : MonoBehaviour
 
     void Update()
     {
-        if (finished) return;
+        // Holiday feedback: Animal Inspection is only for when the player wants to look. While ANY Guided card, event,
+        // chapter card or mission (find-and-tap, planting) is up, a tap on an animal does not open it.
+        bool busy = !finished && (!introDone || showing || missionCardOpen || chapterOpen || mission != null || pending != null);
+        if (busy && !AnimalInfoUI.Suppressed && AnimalInfoUI.Instance != null) AnimalInfoUI.Instance.HidePanel();
+        AnimalInfoUI.Suppressed = busy;
+        if (finished) { GuidedStatsCard.SetVisible(false); return; }   // holiday 15: no stats over the ending
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): until Start, keep the live weather box, name tags, ring and
         // camera buttons hidden: they flashed on load (also while the animals are still spawning) before the intro card.
         IntroPending = !introDone;
@@ -232,6 +166,7 @@ public partial class GuidedChallenge : MonoBehaviour
         bool weatherWanted = introDone && !showing && !chapterOpen && !missionCardOpen && !ScreenFlow.LeaveOpen;   // no weather box behind any card or the Leave box
         if (!weatherWanted) { SimHud.SetWeatherVisible(false); weatherShown = false; }   // every frame: it can appear a moment later
         else if (!weatherShown) { SimHud.SetWeatherVisible(true); weatherShown = true; }
+        GuidedStatsCard.SetVisible(weatherWanted && !ScreenFlow.LeaveOpen);   // holiday 15: focal stats, hidden behind cards like the weather box
         int day = Day;
         if (day != lastDay) { lastDay = day; GuidedEffects.NewDay(day); }
         if (!started)   // wait for the animals to spawn
@@ -245,7 +180,7 @@ public partial class GuidedChallenge : MonoBehaviour
 
         if (FamilyManager.MainAnimalDead) { Finish(); return; }     // doc: Miloy / Snowy died = early ending, evaluated now
         if (Sheep == 0 && Leopards == 0) { Finish(); return; }       // early collapse
-        if (day > ChallengeDays) { Finish(); return; }               // end of Day 20
+        if (day > ChallengeDays) { Finish(); return; }               // end of Day 96
 
         if (!string.IsNullOrEmpty(StoryOverReason)) { Finish(); return; }   // SCRUM-374: e.g. main animal died
 
@@ -258,42 +193,68 @@ public partial class GuidedChallenge : MonoBehaviour
         if (UpdateMission()) return;                                 // M3: a BS/SL event mission is running (GuidedMissions.cs)
         if (Mascot.Showing) return;                                  // 28 Nov: let the mascot finish its line (e.g. the intro) before a new card
         if (UpdateChapters(day)) return;                             // SCRUM-374: new season = chapter card
-        // A story event due today goes first; while it waits out its break, Dillon's cards wait too (they restarted it).
-        var story = showing || missionCardOpen ? null : DueStoryEvent();
-        if (story != null && EventGapOver) { Show(story); return; }
-        if (story == null && UpdateMissionCards()) return;           // a mission decision, badge or question
+        // Holiday 3c, EVENT DIRECTOR (PDF "Event Progression and Priority Rules"): every story event (code-built
+        // BS/SL missions and Events.json) goes through ONE pick: only one at a time, a waiting event holds the queue
+        // (nothing else interrupts) and is re-checked when it is shown, one minimum gap after any card.
+        if (UpdateNotice()) return;                                  // 3c-2b: an event is announced, waiting for Look
+        var next = showing || missionCardOpen ? null : PickNextEvent();
+        if (next != null)
+        {
+            if (EventGapOver && !ScreenFlow.JournalOpen) Notify(next);   // the run keeps going under the Journal: decisions wait for the player
+            return;
+        }
+        if (UpdateMissionCards()) return;                            // daily mission decision, badge or question (lowest priority)
         if (!showing) UpdateFire(day);                               // SCRUM-390: grass fire player action
         if (!showing) UpdatePlanting();                              // player action: plant grass on brown patches
-        // The run keeps going under the Field Journal: decisions wait until the player is back to see them.
-        // ...and wait out Dillon's mission break too, so a due mission card (e.g. Mission 1) comes before GE events.
-        if (showing || !EventGapOver || !MissionGapOver || ScreenFlow.JournalOpen) return;
-        var next = NextEvent(true) ?? NextEvent(false);              // condition-based first, then scheduled
-        if (next != null) Show(next);
     }
 
-    GuidedEvent NextEvent(bool conditionBased)
+    /// <summary>
+    /// The single event pick. Priority (PDF): condition-based, then scheduled, then flexible; inside a slot the
+    /// order in the list (code missions first, then Events.json). Due() re-validates day, season and trigger at
+    /// the moment of showing, so an event whose condition is no longer true is simply not picked.
+    /// </summary>
+    GuidedEvent PickNextEvent()
     {
+        GuidedEvent best = null;
         foreach (var e in events)
-            if (e.conditionBased == conditionBased && Due(e)) return e;
-        return null;
+            if (Due(e) && (best == null || Rank(e) < Rank(best))) best = e;
+        return best;
     }
+
+    // ---------- 3c-2b: event notification (PDF "Event Notification & Audio") ----------
+    // A due event is not opened straight away: the simulation pauses, the mascot says GE-M05 with a Look button,
+    // and the card opens when the player taps Look. Camera and taps on the world keep working meanwhile.
+    GuidedEvent pending;
+
+    void Notify(GuidedEvent e)
+    {
+        if (speed != null) speed.Pause();
+        pending = e;
+        if (!Mascot.EventNotice(OpenPending)) OpenPending();   // no mascot here: open the card directly
+    }
+
+    void OpenPending()
+    {
+        var e = pending;
+        pending = null;
+        if (e != null && !showing && !finished) Show(e);
+    }
+
+    /// <summary>True while an announced event waits for Look. If the bubble was closed some other way, say it again.</summary>
+    bool UpdateNotice()
+    {
+        if (pending == null) return false;
+        if (!Mascot.Showing && !ScreenFlow.JournalOpen) Notify(pending);
+        return true;
+    }
+
+    static int Rank(GuidedEvent e) => e.conditionBased ? 0 : e.slot == 2 ? 2 : 1;
 
     // [AI-GENERATED] Claude Code (Claude Opus 5.5): a season-bound event that didn't fit into its season is skipped
     // (doc: "Invalidated events are skipped"), so "Summer brings plenty..." can't show in Spring.
     bool Due(GuidedEvent e) =>
         !resolved.Contains(e.id) && (e.chapter == 0 || e.chapter == ChapterForDay(Day)) && e.eligible();
 
-    /// <summary>
-    /// A story event (BS/SL mission or season-bound GE event) whose day has come. It goes before Dillon's mission
-    /// cards and the condition-based events, so it shows on its own day at any speed: before, Dillon's cards kept
-    /// restarting the break and at 8x BS01, BS02 and BS03-F all piled up at the end of Summer.
-    /// </summary>
-    GuidedEvent DueStoryEvent()
-    {
-        foreach (var e in events)
-            if (e.chapter != 0 && Due(e)) return e;
-        return null;
-    }
 
     /// <summary>
     /// The break after a card: 12 real seconds, or a fifth of a game day if that is shorter. At 1x that is still
@@ -358,8 +319,12 @@ public partial class GuidedChallenge : MonoBehaviour
 
     // ---------- Ending ----------
 
+    /// <summary>Test key 5: end the story now with the next ending in turn (Collapse, Predator-Free, Disappearing Herd,
+    /// Thriving, Fragile Balance, then round again), so every ending screen can be checked quickly.</summary>
     public void FinishForPresentation()
     {
+        forcedEnding = nextTestEnding;
+        nextTestEnding = (nextTestEnding + 1) % GuidedEndings.Count;
         Finish();
     }
 
@@ -384,8 +349,8 @@ public partial class GuidedChallenge : MonoBehaviour
 
         var e = GuidedEndings.All[i];
         endTitle.text = e.title;
-        endText.text = $"<b>{result.focal}</b>\n\n{e.description}\n\n<i>{e.takeaway}</i>\n\n<size=80%>Blue Sheep {Sheep} · Snow Leopards {Leopards} · Grass {Vegetation:0}%</size>"
-                     + (isNew ? "\n<color=#E0A000>New ending unlocked!</color>" : "");
+        endText.text = StoryText.Format("GuidedChallenge.blue_sheep_snow_leopards_grass", "<b>{0}</b>\n\n{1}\n\n<i>{2}</i>\n\n<size=80%>Blue Sheep {3} · Snow Leopards {4} · Grass {5:0}%</size>", result.focal, e.description, e.takeaway, Sheep, Leopards, Vegetation)
+                     + (isNew ? StoryText.Get("GuidedChallenge.color_e_a_new_ending", "\n<color=#E0A000>New ending unlocked!</color>") : "");
         endPanel.SetActive(true);
     }
 
@@ -408,7 +373,7 @@ public partial class GuidedChallenge : MonoBehaviour
         foreach (int i in GuidedEndings.GalleryOrder)
         {
             var e = GuidedEndings.All[i];
-            sb.Append(GuidedEndings.IsUnlocked(i) ? $"<b>{e.title}</b>\n<size=80%>{e.card}</size>\n\n" : "<b>???</b>\n<size=80%>Not discovered yet. Try different choices!</size>\n\n");
+            sb.Append(GuidedEndings.IsUnlocked(i) ? $"<b>{e.title}</b>\n<size=80%>{e.card}</size>\n\n" : StoryText.Get("GuidedChallenge.ending_locked", "<b>???</b>\n<size=80%>Not discovered yet. Try different choices!</size>\n\n"));
         }
         galleryText.text = GuidedEndings.Progress() + "\n\n" + sb;
         gallery.SetActive(true);
@@ -426,9 +391,9 @@ public partial class GuidedChallenge : MonoBehaviour
         if (root == null || FamilyManager.SelectedStory != FamilyStory.SnowLeopard) return;
         foreach (var t in root.GetComponentsInChildren<TMP_Text>(true))
         {
-            if (string.IsNullOrEmpty(t.text) || !t.text.Contains("Milo")) continue;
+            if (string.IsNullOrEmpty(t.text) || !t.text.Contains("Miloy")) continue;
             t.text = t.text.Replace("Miloy and his herd", "Snowy and her family").Replace("Miloy's", "Snowy's")
-                           .Replace("Miloy", "Snowy").Replace("Milo and his family", "Snowy and her family").Replace("Milo", "Snowy");
+                           .Replace("Miloy", "Snowy").Replace("Miloy and his family", "Snowy and her family").Replace("Miloy", "Snowy");
         }
     }
 
@@ -593,6 +558,7 @@ public partial class GuidedChallenge : MonoBehaviour
                 SetText(t, "AmountTxt", $"x{(card++ == 0 ? Sheep : Leopards)}");
             }
         SetText(Find(introPanel, "GrassCard"), "ValueTxt", $"{Vegetation:0}%");
+        FillShuminChapterCard(1);   // holiday: the doc's Chapter 1 text for this story (Snowy had Miloy's)
         introPanel.gameObject.SetActive(true);
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): only the intro card can be used until Start: dim and
         // block the run behind it (Back still works), and no mascot until the run starts.
@@ -668,7 +634,7 @@ public partial class GuidedChallenge : MonoBehaviour
                 btn.pivot = new Vector2(1f, 1f);
                 btn.rotation = Quaternion.identity;
                 btn.anchoredPosition = new Vector2(flipped ? 10f : -10f, -8f);
-                foreach (var t in btn.GetComponentsInChildren<TMP_Text>(true)) t.text = "Got It";
+                foreach (var t in btn.GetComponentsInChildren<TMP_Text>(true)) t.text = StoryText.Get("GuidedChallenge.got_it", "Got It");
                 btn.gameObject.SetActive(true);
             }
         }
@@ -676,7 +642,7 @@ public partial class GuidedChallenge : MonoBehaviour
         OnClick(introMascot, "GotItBtn", () => { Mascot.StopVoice(); Spotlight.Hide(introMascot); introMascot.gameObject.SetActive(false); });
         introMascot.gameObject.SetActive(true);
         FitIntroMascot();
-        Spotlight.Show(introMascot);
+        Spotlight.Show(introMascot, card: introPanel);   // chapter card stays bright, like the doc wireframe
     }
 
     // 28 Nov visual check: the intro mascot's bubble + Got It sat on the Ecosystem Overview. Done once.
@@ -783,7 +749,9 @@ public partial class GuidedChallenge : MonoBehaviour
         if (d.TryGetComponent(out TMP_Text txt)) txt.verticalAlignment = VerticalAlignmentOptions.Middle;
     }
 
-    void ShowShumin(GuidedEvent e)
+    /// <param name="onDecided">Holiday 3c-2c: missions (BS01, BS02...) use the same card. Given, Confirm calls this
+    /// instead of applying the choice and showing the "Today's effect" card (the mission runs its own flow).</param>
+    void ShowShumin(GuidedEvent e, Action<Choice> onDecided = null)
     {
         Choice picked = null;
         SetText(eventCard, "FeedbackTitleTxt", e.title);
@@ -800,6 +768,14 @@ public partial class GuidedChallenge : MonoBehaviour
         var confirm = Find(eventCard, "ConfirmBtn");
         Button confirmButton = confirm != null ? confirm.GetComponent<Button>() : null;
         if (confirmButton != null) confirmButton.interactable = false;
+        // Holiday 3c-2c: a find-and-tap mission has nothing to choose. No "Choose an Option" and no option boxes:
+        // the goals are in the text and the button itself says "Let's explore!".
+        bool noChoice = e.choices.Length == 0 && onDecided != null;
+        var optionHeading = Find(eventCard, "OptionTxt");
+        if (optionHeading != null) optionHeading.gameObject.SetActive(!noChoice);
+        var confirmLabel = confirm != null ? confirm.GetComponentInChildren<TMP_Text>(true) : null;
+        if (confirmLabel != null) confirmLabel.text = noChoice ? StoryText.Get("GuidedChallenge.lets_explore", "Let's explore!") : StoryText.Get("GuidedChallenge.confirm_choice", "Confirm Choice");
+        if (noChoice && confirmButton != null) confirmButton.interactable = true;
         for (int i = 0; i < 3; i++)
         {
             var box = Find(eventCard, $"OptionBox0{i + 1}");
@@ -829,17 +805,19 @@ public partial class GuidedChallenge : MonoBehaviour
         }
         OnClick(eventCard, "ConfirmBtn", () =>
         {
+            if (noChoice) { eventCard.gameObject.SetActive(false); eventPanel.gameObject.SetActive(false); onDecided(null); return; }
             if (picked == null) return;
             var chosen = picked;
             eventCard.gameObject.SetActive(false);
+            if (onDecided != null) { eventPanel.gameObject.SetActive(false); onDecided(chosen); return; }
             if (feedbackCard == null) { eventPanel.gameObject.SetActive(false); Choose(e, chosen); return; }
             ShowEventMascot(true);   // GE-M06 beside the feedback card
             SetText(feedbackCard, "FeedbackTitleTxt", chosen.label);
             // 28 Nov: the effect was in the middle AND in the box, and the box heading still said "Option Name"
             // (Shumin's placeholder): the middle asks the player to watch, the box holds the effect.
-            const string WatchLine = "Watch the animals and the grass over the next few days. What changes?";
+            string WatchLine = StoryText.Get("GuidedChallenge.watch_line", "Watch the animals and the grass over the next few days. What changes?");
             SetText(feedbackCard, "FeedbackDescriptionTxt", WatchLine);
-            SetText(feedbackCard, "EffectDurationTxt", "Today's effect");
+            SetText(feedbackCard, "EffectDurationTxt", StoryText.Get("GuidedChallenge.todays_effect", "Today's effect"));
             SetText(feedbackCard, "EffectDescriptionTxt (1)", chosen.feedback);
             SetText(feedbackCard, "ObservationDescriptionTxt (1)", WatchLine);
             feedbackCard.gameObject.SetActive(true);
@@ -869,7 +847,7 @@ public partial class GuidedChallenge : MonoBehaviour
 
     void UpdatePill()
     {
-        if (pill != null) pill.text = $"Guided challenge · Day {Day}";   // 28 Nov (Shumin): no "/ 20", the story isn't a fixed day count
+        if (pill != null) pill.text = StoryText.Format("GuidedChallenge.day_pill", "Guided challenge · Day {0}", Day);   // 28 Nov (Shumin): no "/ 20", the story isn't a fixed day count
         if (FindShuminUI())   // Shumin's DayPanel: "Day 12 / 20 | Summer" in the mock-up
         {
             // One line across the whole panel: the season box alone was too narrow to read on a tablet.
@@ -921,15 +899,15 @@ public partial class GuidedChallenge : MonoBehaviour
         var endCard = Box(endPanel.transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200f, 820f), new Color(0.97f, 0.97f, 0.95f, 1f));
         endTitle = Label(endCard.transform, "", 64f, new Color(0.12f, 0.16f, 0.2f), 60f, 40f, 670f, TextAlignmentOptions.Top);
         endText = Label(endCard.transform, "", 36f, new Color(0.2f, 0.24f, 0.28f), 80f, 160f, 170f, TextAlignmentOptions.Top);
-        Button(endCard.transform, "Play again", new Vector2(-370f, 50f), new Color(0.3f, 0.62f, 0.38f), ScreenFlow.RestartGuided);
-        Button(endCard.transform, "Ending Gallery", new Vector2(0f, 50f), new Color(0.28f, 0.5f, 0.75f), ShowGallery);
+        Button(endCard.transform, StoryText.Get("GuidedChallenge.play_again", "Play again"), new Vector2(-370f, 50f), new Color(0.3f, 0.62f, 0.38f), ScreenFlow.RestartGuided);
+        Button(endCard.transform, StoryText.Get("GuidedChallenge.ending_gallery", "Ending Gallery"), new Vector2(0f, 50f), new Color(0.28f, 0.5f, 0.75f), ShowGallery);
         Button(endCard.transform, "Home", new Vector2(370f, 50f), new Color(0.55f, 0.55f, 0.55f), ScreenFlow.GoHome);
         endPanel.SetActive(false);
 
         // Ending Gallery.
         gallery = Dim(root, "Gallery");
         var galCard = Box(gallery.transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200f, 1000f), new Color(0.97f, 0.97f, 0.95f, 1f));
-        Label(galCard.transform, "Ending Gallery", 56f, new Color(0.12f, 0.16f, 0.2f), 60f, 30f, 880f, TextAlignmentOptions.Top);
+        Label(galCard.transform, StoryText.Get("GuidedChallenge.ending_gallery", "Ending Gallery"), 56f, new Color(0.12f, 0.16f, 0.2f), 60f, 30f, 880f, TextAlignmentOptions.Top);
         galleryText = Label(galCard.transform, "", 32f, new Color(0.2f, 0.24f, 0.28f), 80f, 130f, 150f, TextAlignmentOptions.TopLeft);
         Button(galCard.transform, "Back", new Vector2(0f, 30f), new Color(0.55f, 0.55f, 0.55f), () => gallery.SetActive(false));
         gallery.SetActive(false);

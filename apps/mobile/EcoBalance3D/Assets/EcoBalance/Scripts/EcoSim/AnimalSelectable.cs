@@ -1,5 +1,8 @@
 using UnityEngine;
 
+/// <summary>
+/// Makes an animal clickable with the mouse: a click selects its <see cref="AnimalBrain"/> for the inspection panel.
+/// </summary>
 public class AnimalSelectable : MonoBehaviour
 {
     private AnimalBrain animalBrain;

@@ -83,21 +83,22 @@ public class TerrainEditTool : MonoBehaviour
 
     // [AI-GENERATED] Claude Code (Claude Opus 5.5): Shumin's HUD look (28 Nov): cream card, cream buttons,
     // her green for the chosen brush, dark brown ink.
-    static readonly Color PanelColor = new Color(0.97f, 0.94f, 0.87f, 0.97f);
-    static readonly Color ButtonColor = new Color(0.9f, 0.85f, 0.74f, 1f);
-    static readonly Color ActiveColor = new Color(0.2f, 0.52f, 0.38f, 1f);
-    static readonly Color Ink = new Color(0.24f, 0.17f, 0.1f, 1f);
-    static readonly Color EdgeColor = new Color(0.45f, 0.32f, 0.18f, 0.8f);
+    // Holiday: colours come from Resources/UI/UiStyle so UX/GD can change them without code.
+    static Color PanelColor => UiStyle.Current.terrainPanel;
+    static Color ButtonColor => UiStyle.Current.terrainButton;
+    static Color ActiveColor => UiStyle.Current.terrainActiveButton;
+    static Color Ink => UiStyle.Current.terrainText;
+    static Color EdgeColor => UiStyle.Current.terrainEdge;
     readonly Dictionary<Tool, TMP_Text> toolLabels = new Dictionary<Tool, TMP_Text>();
     bool fontApplied;
 
     // [AI-GENERATED BEGIN] Claude Code (Claude Opus 5.5, claude-opus-5-5)
-    // The Edit Terrain button matches Shumin's HUD buttons (Scenes/UI.unity: white rounded, dark grey text, 88 tall)
+    // The Edit Terrain button matches Shumin's HUD buttons (Scenes/FreeExplorationHUD.unity: white rounded, dark grey text, 88 tall)
     // and sits under DramaDirector's season / day / weather / temperature pill (top right, y -170, 84 tall).
     static readonly Color HudTextColor = new Color(0.196f, 0.196f, 0.196f, 1f);
     static readonly Vector2 HudReference = new Vector2(2560f, 1600f);   // same canvas size as the HUD and the pill
     // The panel was laid out for a 1920x1080 canvas; this scale keeps it the same size on screen (match 0.5).
-    static readonly float PanelScale = Mathf.Sqrt(2560f * 1600f / (1920f * 1080f));
+    static float PanelScale => Mathf.Sqrt(2560f * 1600f / (1920f * 1080f)) * UiStyle.Current.terrainPanelScale;
     // [AI-GENERATED END]
 
     public void Init(HimalayaTerrainBuilder tb, HimalayaResourcePlacer placer, NavMeshSurface surface, HimalayaSplatPainter painter = null)
@@ -177,7 +178,7 @@ public class TerrainEditTool : MonoBehaviour
 
         if (pressedThisFrame && editing && !overUi)
         {
-            SetStatus(onGround ? $"{tool}: painting" : $"{tool}: pointer is not over the terrain");
+            SetStatus(onGround ? StoryText.Format("TerrainEditTool.painting", "{0}: painting", tool) : StoryText.Format("TerrainEditTool.not_over_terrain", "{0}: pointer is not over the terrain", tool));
             if (!onGround) Debug.Log($"[TerrainEdit] {tool} stroke started but the pointer ray missed the terrain.", this);
             if (!loggedPointer && cam != null)   // one-off check of the aim
             {
@@ -186,7 +187,7 @@ public class TerrainEditTool : MonoBehaviour
                 Debug.Log($"[TerrainEdit] Pointer {screen} | Screen {Screen.width}x{Screen.height} | hit {hitPoint} ({(usedCollider ? "collider" : "heightmap")}) | heightmap march {marched} | camera {cam.transform.position}", this);
             }
         }
-        if (!down && wasStroking) SetStatus(tool == Tool.Look ? "" : $"{tool}: drag on the ground to paint");
+        if (!down && wasStroking) SetStatus(tool == Tool.Look ? "" : StoryText.Format("TerrainEditTool.drag_to_paint", "{0}: drag on the ground to paint", tool));
         if (!down && wasStroking && tool == Tool.DrawStream) FinishStream();
         wasStroking = stroking;
 
@@ -435,13 +436,13 @@ public class TerrainEditTool : MonoBehaviour
         }
         streamPreview.positionCount = streamUVs.Count;
         streamPreview.SetPosition(streamUVs.Count - 1, p + Vector3.up * 0.4f);
-        SetStatus($"Drawing a stream: {streamUVs.Count * StreamPointSpacing:0} m. Lift your finger to fill it with water.");
+        SetStatus(StoryText.Format("TerrainEditTool.drawing_stream", "Drawing a stream: {0:0} m. Lift your finger to fill it with water.", streamUVs.Count * StreamPointSpacing));
     }
 
     void FinishStream()
     {
         if (streamPreview != null) { Destroy(streamPreview.gameObject); streamPreview = null; }
-        if (streamUVs.Count < 3 || resourcePlacer == null) { streamUVs.Clear(); SetStatus("Drag a longer line to draw a stream."); return; }
+        if (streamUVs.Count < 3 || resourcePlacer == null) { streamUVs.Clear(); SetStatus(StoryText.Get("TerrainEditTool.longer_line", "Drag a longer line to draw a stream.")); return; }
 
         var stream = resourcePlacer.SpawnStreamAlong(terrainBuilder, new List<Vector2>(streamUVs));
         streamUVs.Clear();
@@ -461,7 +462,7 @@ public class TerrainEditTool : MonoBehaviour
             }
         }
         foreach (var patch in wet) Destroy(patch.gameObject);
-        SetStatus("Stream added: animals drink from it and swim across.");
+        SetStatus(StoryText.Get("TerrainEditTool.stream_added", "Stream added: animals drink from it and swim across."));
     }
 
     // Any stream the brush touches: drawn ones and the map's glacier streams (like Remove Grass, which takes
@@ -496,7 +497,7 @@ public class TerrainEditTool : MonoBehaviour
         foreach (var patch in spots) Destroy(patch.gameObject);
         foreach (var s in doomed) Destroy(s.gameObject);   // mesh and no-walk blockers are children
         MarkDirty();   // re-bake walking: where the stream was is now dry ground
-        SetStatus($"Removed {doomed.Count} stream(s). The main river always stays.");
+        SetStatus(StoryText.Format("TerrainEditTool.removed_streams", "Removed {0} stream(s). The main river always stays.", doomed.Count));
     }
 
     bool GrassNear(Vector3 p, float spacing)
@@ -596,7 +597,7 @@ public class TerrainEditTool : MonoBehaviour
             yield break;
         }
         baking = true;
-        SetStatus("Updating where animals can walk...");
+        SetStatus(StoryText.Get("TerrainEditTool.updating_navmesh", "Updating where animals can walk..."));
 
         if (repaintWholeMap && splatPainter != null)
         {
@@ -616,7 +617,7 @@ public class TerrainEditTool : MonoBehaviour
 
         SnapAgentsToNavMesh();
         baking = false;
-        SetStatus(tool == Tool.Look ? "" : $"{tool}: drag on the ground to paint");
+        SetStatus(tool == Tool.Look ? "" : StoryText.Format("TerrainEditTool.drag_to_paint", "{0}: drag on the ground to paint", tool));
         Debug.Log("[TerrainEdit] NavMesh updated for the edited terrain.", this);
     }
 
@@ -711,7 +712,7 @@ public class TerrainEditTool : MonoBehaviour
 
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): toggle button, top right, right under the
         // season / day / weather / temperature pill, styled like the HUD's own buttons.
-        toggleButton = MakeButton(canvasGo.transform, "Edit Terrain", Color.white, TogglePanel, out toggleLabel, out toggleImage);
+        toggleButton = MakeButton(canvasGo.transform, StoryText.Get("TerrainEditTool.edit_terrain", "Edit Terrain"), Color.white, TogglePanel, out toggleLabel, out toggleImage);
         var tr = (RectTransform)toggleButton.transform;
         toggleRect = tr;
         tr.anchorMin = tr.anchorMax = tr.pivot = new Vector2(1f, 1f);
@@ -740,12 +741,12 @@ public class TerrainEditTool : MonoBehaviour
         layout.childForceExpandHeight = false;
         panel.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        MakeLabel(panel, "Brushes", 22f, FontStyles.Bold);
+        MakeLabel(panel, StoryText.Get("TerrainEditTool.brushes", "Brushes"), 22f, FontStyles.Bold);
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): Look (no brush) on its own full-width row, then each
         // add / take-away pair side by side (left adds or shapes, right removes), all the same size.
         var look = NewRect("LookRow", panel);
         look.gameObject.AddComponent<LayoutElement>().preferredHeight = 48f;
-        AddToolButton(look, Tool.Look, "Look (move camera)");
+        AddToolButton(look, Tool.Look, StoryText.Get("TerrainEditTool.look_move_camera", "Look (move camera)"));
         var lookRt = (RectTransform)toolButtons[Tool.Look].transform;
         lookRt.anchorMin = Vector2.zero; lookRt.anchorMax = Vector2.one;
         lookRt.offsetMin = lookRt.offsetMax = Vector2.zero;
@@ -758,22 +759,22 @@ public class TerrainEditTool : MonoBehaviour
         g.constraintCount = 2;
         grid.gameObject.AddComponent<LayoutElement>().preferredHeight = 4 * 48f + 3 * 8f;
 
-        AddToolButton(grid, Tool.Raise, "Raise");
-        AddToolButton(grid, Tool.Lower, "Lower");
-        AddToolButton(grid, Tool.Smooth, "Smooth");
-        AddToolButton(grid, Tool.Flatten, "Flatten");
-        AddToolButton(grid, Tool.AddGrass, "Add Grass");
-        AddToolButton(grid, Tool.RemoveGrass, "Remove Grass");
-        AddToolButton(grid, Tool.DrawStream, "Draw Stream");
-        AddToolButton(grid, Tool.RemoveStream, "Remove Stream");
+        AddToolButton(grid, Tool.Raise, StoryText.Get("TerrainEditTool.raise", "Raise"));
+        AddToolButton(grid, Tool.Lower, StoryText.Get("TerrainEditTool.lower", "Lower"));
+        AddToolButton(grid, Tool.Smooth, StoryText.Get("TerrainEditTool.smooth", "Smooth"));
+        AddToolButton(grid, Tool.Flatten, StoryText.Get("TerrainEditTool.flatten", "Flatten"));
+        AddToolButton(grid, Tool.AddGrass, StoryText.Get("TerrainEditTool.add_grass", "Add Grass"));
+        AddToolButton(grid, Tool.RemoveGrass, StoryText.Get("TerrainEditTool.remove_grass", "Remove Grass"));
+        AddToolButton(grid, Tool.DrawStream, StoryText.Get("TerrainEditTool.draw_stream", "Draw Stream"));
+        AddToolButton(grid, Tool.RemoveStream, StoryText.Get("TerrainEditTool.remove_stream", "Remove Stream"));
 
-        MakeSlider(panel, "Brush Size", brushSizeRange.x, brushSizeRange.y, brushSize, v => brushSize = v, v => $"{v:0}");
-        MakeSlider(panel, "Strength", 0.05f, 1f, strength, v => strength = v, v => $"{v * 100f:0}%");
+        MakeSlider(panel, StoryText.Get("TerrainEditTool.brush_size", "Brush Size"), brushSizeRange.x, brushSizeRange.y, brushSize, v => brushSize = v, v => $"{v:0}");
+        MakeSlider(panel, StoryText.Get("TerrainEditTool.strength", "Strength"), 0.05f, 1f, strength, v => strength = v, v => $"{v * 100f:0}%");
 
-        MakeLabel(panel, "Whole map", 22f, FontStyles.Bold);
-        hillSlider = MakeSlider(panel, "Hill Height", hillHeightRange.x, hillHeightRange.y, hillScale, SetHillScale, v => $"{v:0.00}x");
+        MakeLabel(panel, StoryText.Get("TerrainEditTool.whole_map", "Whole map"), 22f, FontStyles.Bold);
+        hillSlider = MakeSlider(panel, StoryText.Get("TerrainEditTool.hill_height", "Hill Height"), hillHeightRange.x, hillHeightRange.y, hillScale, SetHillScale, v => $"{v:0.00}x");
 
-        MakeLabel(panel, "Paint with left-drag / one finger.\nRight-drag, pinch & wheel still move the camera.", 16f, FontStyles.Italic);
+        MakeLabel(panel, StoryText.Get("TerrainEditTool.paint_with_left_drag", "Paint with left-drag / one finger.\nRight-drag, pinch & wheel still move the camera."), 16f, FontStyles.Italic);
         statusText = MakeLabel(panel, "", 16f, FontStyles.Normal);
         statusText.color = ActiveColor;
 
@@ -786,7 +787,7 @@ public class TerrainEditTool : MonoBehaviour
         bool open = !panel.gameObject.activeSelf;
         panel.gameObject.SetActive(open);
         if (open) Mascot.NoteTerrainEditor();   // FE-M09
-        toggleLabel.text = open ? "Close Editor" : "Edit Terrain";
+        toggleLabel.text = open ? StoryText.Get("TerrainEditTool.close_editor", "Close Editor") : StoryText.Get("TerrainEditTool.edit_terrain", "Edit Terrain");
         if (!open) SelectTool(Tool.Look);
 
         // Distant terrain is drawn simplified (pixel error), so the visible surface can sit a few units off
@@ -841,7 +842,8 @@ public class TerrainEditTool : MonoBehaviour
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): not in Guided (28 Nov): Shumin's Guided design has no
         // terrain editor, and reshaping the land mid-story upsets the chapters; Free keeps it.
         if (ScreenFlow.GuidedMode && panel.gameObject.activeSelf) TogglePanel();
-        bool show = !ConfigurationScreen.Open && styled && !ScreenFlow.GuidedMode &&
+        // Holiday: !SimHud.HudHidden = not while loading or before Start.
+        bool show = !ConfigurationScreen.Open && !SimHud.HudHidden && styled && !ScreenFlow.GuidedMode &&
                     (panel.gameObject.activeSelf || (!cardOpen && !SimHud.RightPanelOpen));
         if (toggleRect.gameObject.activeSelf != show) toggleRect.gameObject.SetActive(show);
     }
@@ -916,7 +918,7 @@ public class TerrainEditTool : MonoBehaviour
     {
         tool = t;
         stroking = false;
-        SetStatus(t == Tool.Look ? "" : $"{t}: drag on the ground to paint");
+        SetStatus(t == Tool.Look ? "" : StoryText.Format("TerrainEditTool.drag_to_paint", "{0}: drag on the ground to paint", t));
         foreach (var kv in toolButtons) kv.Value.color = kv.Key == t ? ActiveColor : ButtonColor;
         foreach (var kv in toolLabels) kv.Value.color = kv.Key == t ? Color.white : Ink;   // white on green, ink on cream
     }

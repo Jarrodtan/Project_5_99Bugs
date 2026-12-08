@@ -13,10 +13,10 @@ using UnityEngine.UI;
 /// Buttons are found by their object names in the scenes (StartBtn, ExploreBtn, StartGuidedBtn...),
 /// so the scenes need no setup; keep those names when restyling. Runs on its own at startup.
 /// </summary>
-public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude Opus 5.5): partial, the family picker is in Guided/Family/FamilyPicker.cs
+public static partial class ScreenFlow   // partial: the Guided animal choice is in Guided/Family/AnimalSelection.cs
 {
     public const string Home = "HomeScreen", Ecosystems = "EcosystemSelectionScreen", Modes = "ModeSelectionScreen",
-        Journal = "FieldJournalScene", Configuration = "ConfigurationScreen", Simulation = "HimalayaSimulation";
+        Journal = "FieldJournalScreen", Configuration = "ConfigurationScreen", Simulation = "HimalayaSimulation";
 
     /// <summary>True when the player picked Guided Exploration (the simulation can ask for predictions).</summary>
     public static bool GuidedMode { get; private set; }
@@ -50,41 +50,20 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
                 list.Add(b);
             }
 
-        void On(string name, UnityAction action)
-        {
-            if (!buttons.TryGetValue(name, out var list)) return;
-            foreach (var b in list)
-            {
-                // Replace whatever the button did before (e.g. Start used to open the configuration screen).
-                // A brand-new click list, because switching the old Inspector actions off didn't always stick.
-                // Click sounds come from UIClickSound (every button), not from the click list.
-                b.onClick = new Button.ButtonClickedEvent();
-                b.onClick.AddListener(action);
-            }
-        }
-
+        // What each button does is set in the Inspector (MenuButton). Only screen set-up that is fixed logic is here.
         switch (scene.name)
         {
-            case Home:
-                On("StartBtn", () => Load(Ecosystems));
-                On("QuitBtn", Quit);
-                On("FieldJournalBtn", OpenJournal);
-                break;
-            case Ecosystems:
-                On("BackBtn", () => Load(Home));
-                On("ExploreBtn", () => Load(Modes));
-                On("FieldJournalBtn", OpenJournal);
-                break;
             case Modes:
                 Mascot.SetMenuLine(scene, Mascot.ModeSelectLine);
-                On("BackBtn", () => Load(Ecosystems));
-                // SCRUM-375 + SCRUM-380: a saved story offers Continue / New Story; a new story picks Milo or Snowy first.
-                On("StartGuidedBtn", () => { if (GuidedChallenge.HasSave) ShowResumeBox(); else ShowFamilyPicker(); });
-                On("StartFreeBtn", () => StartSimulation(false));
-                On("FieldJournalBtn", OpenJournal);
                 break;
             case Configuration:
                 Mascot.SetMenuLine(scene, Mascot.ConfigureLine);
+                break;
+            case AnimalSelect:   // holiday: Guided start, Shu Min's scenes (Guided/Family/AnimalSelection.cs)
+                SetUpAnimalSelect(scene);
+                break;
+            case MeetAnimal:
+                SetUpMeetAnimal(scene);
                 break;
             case Journal:
                 journalLoading = false;
@@ -94,15 +73,27 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
                     SceneManager.UnloadSceneAsync(scene);
                     break;
                 }
-                if (mode == LoadSceneMode.Additive) { SetUpJournalOverlay(scene); On("BackBtn", CloseJournalOverlay); }
-                else On("BackBtn", () => Load(journalReturn));
+                if (mode == LoadSceneMode.Additive) SetUpJournalOverlay(scene);   // Back is a MenuButton (Close Field Journal)
                 FieldJournalScreen.Attach(scene);   // tabs, Investigations and Observations pages
                 break;
             case Simulation:
+                // Holiday (Free lag): Free's setup screen loads the world behind itself, and it ended up loaded TWICE
+                // (two terrains, 1,064 trees, two NavMeshes). Guided loads it once directly. Keep only the first copy.
+                for (int i = 0; i < SceneManager.sceneCount; i++)
+                {
+                    var other = SceneManager.GetSceneAt(i);
+                    if (other != scene && other.name == Simulation && other.isLoaded)
+                    {
+                        Debug.Log("[ScreenFlow] A second HimalayaSimulation was loaded; unloading the copy.");
+                        foreach (var root in scene.GetRootGameObjects()) root.SetActive(false);   // its builder must not start
+                        SceneManager.UnloadSceneAsync(scene);
+                        return;
+                    }
+                }
                 HideActionMenu(scene);
                 FieldJournalInstaller.InstallInSimulation(scene);   // history graph + "New case discovered" popup
                 if (mode == LoadSceneMode.Single) SimHud.Enter();   // Shumin's HUD on top; not when Configuration loads it behind itself
-                else SimHud.HideOldHud(false);                    // Free: hide the old buttons while choosing animals
+                // (Free behind the setup screen: nothing to hide any more; the old button bar is deleted, the weather line starts invisible.)
                 break;
         }
 
@@ -111,7 +102,6 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
             foreach (var b in backs) ButtonCaption.Ensure(b, "‹ Back", 26f);
 
         // The settings square (top right in every screen) has no settings page yet: it opens a volume slider.
-        On("SettingBtn", OpenVolume);
         if (buttons.TryGetValue("SettingBtn", out var settings))
             foreach (var b in settings) ButtonCaption.Ensure(b, "Sound", 20f);
         AudioPrefs.Apply();
@@ -151,27 +141,35 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
 
         var confirm = Rect(canvasGo.transform, "Confirm", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.55f));
         var card = Rect(confirm.transform, "Card", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 420f), new Color(0.97f, 0.97f, 0.95f, 1f));
-        Text(card.transform, GuidedMode ? "Leave the story?\n<size=70%>Save & Exit to continue it later.</size>" : "Leave the simulation?\n<size=70%>Your ecosystem in this run will be lost.</size>", 48f, new Color(0.12f, 0.16f, 0.2f), new Vector2(0f, 60f), new Vector2(820f, 200f));
+        Text(card.transform, GuidedMode ? StoryText.Get("ScreenFlow.leave_the_story_size_save", "Leave the story?\n<size=70%>Save & Exit to continue it later.</size>") : StoryText.Get("ScreenFlow.leave_the_simulation_size_your", "Leave the simulation?\n<size=70%>Your ecosystem in this run will be lost.</size>"), 48f, new Color(0.12f, 0.16f, 0.2f), new Vector2(0f, 60f), new Vector2(820f, 200f));
         var speed = Object.FindFirstObjectByType<SimulationSpeedController>();
         bool wasRunning = false;
         // SCRUM-375: Guided gets a third button, Save & Exit, and a wider card to fit it.
         bool canSave = GuidedMode;
         if (canSave) ((RectTransform)card.transform).sizeDelta = new Vector2(1160f, 420f);
         float x = canSave ? 370f : 200f;
-        Btn(card.transform, "Stay", new Vector2(-x, -110f), new Color(0.3f, 0.62f, 0.38f), () => { confirm.SetActive(false); if (wasRunning && speed != null) speed.Play(); });
-        if (canSave) Btn(card.transform, "Save & Exit", new Vector2(0f, -110f), new Color(0.28f, 0.5f, 0.75f), () => { GuidedChallenge.SaveNow(); Load(Modes); });
-        Btn(card.transform, "Leave", new Vector2(x, -110f), new Color(0.55f, 0.55f, 0.55f), () => Load(Modes));
+        Btn(card.transform, StoryText.Get("ScreenFlow.stay", "Stay"), new Vector2(-x, -110f), new Color(0.3f, 0.62f, 0.38f), () => { confirm.SetActive(false); if (wasRunning && speed != null) speed.Play(); });
+        if (canSave) Btn(card.transform, StoryText.Get("ScreenFlow.save_exit", "Save & Exit"), new Vector2(0f, -110f), new Color(0.28f, 0.5f, 0.75f), () => { GuidedChallenge.SaveNow(); Load(Modes); });
+        Btn(card.transform, StoryText.Get("ScreenFlow.leave", "Leave"), new Vector2(x, -110f), new Color(0.55f, 0.55f, 0.55f), () => Load(Modes));
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): doc, Reset & Replay Rules, "Restart Story": the same story from
         // Day 1 (starting animals, grass, needs, time and season); endings and badges already found are kept.
-        if (canSave)
+        // Holiday: Free gets Start over too: back to the setup screen to pick new numbers (Guided: same story from Day 1).
         {
-            ((RectTransform)card.transform).sizeDelta = new Vector2(1160f, 560f);
-            var restart = Btn(card.transform, "Start over", new Vector2(0f, -225f), new Color(0.95f, 0.55f, 0.2f), RestartGuided);
-            ((RectTransform)restart.transform).sizeDelta = new Vector2(1060f, 90f);
+            ((RectTransform)card.transform).sizeDelta = new Vector2(canSave ? 1160f : 900f, 520f);   // holiday: Start over closer to the row above
+            UnityAction again = canSave ? (UnityAction)RestartGuided : () => Load(Configuration);
+            var restart = Btn(card.transform, StoryText.Get("ScreenFlow.start_over", "Start over"), new Vector2(0f, -195f), new Color(0.95f, 0.55f, 0.2f), again);
+            ((RectTransform)restart.transform).sizeDelta = new Vector2(canSave ? 1060f : 800f, 90f);
             foreach (Transform t in card.transform)
                 if (t != restart.transform && t.TryGetComponent(out RectTransform r)) r.anchoredPosition += new Vector2(0f, 70f);
         }
         StyleLikeShumin(card, "Leave");
+        var restartBtn = card.transform.Find("Start over");
+        if (restartBtn == null) foreach (Transform t in card.transform) if (t.GetComponentInChildren<TMPro.TextMeshProUGUI>(true) is var tx && tx != null && tx.text == StoryText.Get("ScreenFlow.start_over", "Start over")) restartBtn = t;
+        if (restartBtn != null && restartBtn.TryGetComponent(out Image ri))
+        {
+            CreamPanel(ri);   // holiday: Stay = green, Save & Exit = green, Leave = red, Start over = cream (Shu Min's pill)
+            foreach (var tx in restartBtn.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true)) tx.color = Ink;
+        }
         confirm.SetActive(false);
         leaveConfirm = confirm;
         openConfirm = () =>
@@ -186,7 +184,7 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
         };
         if (!ownButton) return;   // Shumin's HUD has its own BackBtn, which calls ShowLeaveConfirm
 
-        var back = Btn(canvasGo.transform, "Back", Vector2.zero, new Color(0.08f, 0.1f, 0.14f, 0.8f), () =>
+        var back = Btn(canvasGo.transform, StoryText.Get("ScreenFlow.back", "Back"), Vector2.zero, new Color(0.08f, 0.1f, 0.14f, 0.8f), () =>
         {
             Mascot.Hide();
             wasRunning = speed != null && speed.IsRunning;
@@ -203,6 +201,70 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
     class LeaveMarker : MonoBehaviour { }
     static System.Action openConfirm;
     static GameObject leaveConfirm;
+
+    // ---------- Holiday: the pause (Leave) screen shows only its card, Back and Settings ----------
+    // Everything else (mascot, animal inspection, mission / event cards, name tags, Edit Terrain, tabs...) is hidden
+    // while it is open, and stays hidden even if it tries to pop up again; it all comes back on Stay.
+    // Kept: the Leave canvas, the Volume (Settings) and Journal overlays, and Back / Settings in the HUD.
+    static readonly List<Canvas> pausedCanvases = new List<Canvas>();
+    static readonly List<(CanvasGroup g, float alpha, bool rays)> pausedGroups = new List<(CanvasGroup, float, bool)>();
+    static float nextPauseScan;
+    static readonly string[] KeepOnPause = { "BackBtn", "SettingBtn" };
+
+    /// <summary>Called every frame by SimHud.</summary>
+    public static void PauseScreenTick()
+    {
+        if (!LeaveOpen) { RestorePaused(); return; }
+        if (Time.unscaledTime < nextPauseScan) return;
+        nextPauseScan = Time.unscaledTime + 0.15f;
+        foreach (var c in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+        {
+            if (c == null || !c.enabled || !c.isRootCanvas || c.renderMode == RenderMode.WorldSpace) continue;
+            if (leaveConfirm != null && leaveConfirm.transform.IsChildOf(c.transform)) continue;
+            string n = c.name;
+            if (n.Contains("Volume") || n.Contains("Journal") || n.Contains("EventSystem")) continue;
+            if (HasKept(c.transform)) { HideAllBut(c.transform); continue; }
+            c.enabled = false;
+            pausedCanvases.Add(c);
+        }
+    }
+
+    static bool HasKept(Transform t)
+    {
+        foreach (var k in KeepOnPause) if (FindDeep(t, k) != null) return true;
+        return false;
+    }
+
+    static Transform FindDeep(Transform t, string name)
+    {
+        if (t.name == name) return t;
+        foreach (Transform c in t) { var f = FindDeep(c, name); if (f != null) return f; }
+        return null;
+    }
+
+    static void HideAllBut(Transform parent)
+    {
+        foreach (Transform child in parent)
+        {
+            if (System.Array.IndexOf(KeepOnPause, child.name) >= 0) continue;
+            if (HasKept(child)) { HideAllBut(child); continue; }
+            if (!child.gameObject.activeInHierarchy) continue;
+            var g = child.GetComponent<CanvasGroup>();
+            if (g == null) g = child.gameObject.AddComponent<CanvasGroup>();
+            if (g.alpha == 0f && !g.blocksRaycasts) continue;
+            pausedGroups.Add((g, g.alpha, g.blocksRaycasts));
+            g.alpha = 0f; g.blocksRaycasts = false;
+        }
+    }
+
+    static void RestorePaused()
+    {
+        if (pausedCanvases.Count == 0 && pausedGroups.Count == 0) return;
+        foreach (var c in pausedCanvases) if (c != null) c.enabled = true;
+        foreach (var (g, a, r) in pausedGroups) if (g != null) { g.alpha = a; g.blocksRaycasts = r; }
+        pausedCanvases.Clear();
+        pausedGroups.Clear();
+    }
     /// <summary>The "Leave the story / simulation?" box is up.</summary>
     public static bool LeaveOpen => leaveConfirm != null && leaveConfirm.activeSelf;
 
@@ -296,13 +358,13 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
         dim.AddComponent<Button>().onClick.AddListener(() => { PlayerPrefs.Save(); Object.Destroy(canvasGo); });   // tap outside to close
         var card = Rect(dim.transform, "Card", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 620f), new Color(0.97f, 0.97f, 0.95f, 1f));
         card.AddComponent<Button>().transition = UnityEngine.UI.Selectable.Transition.None;   // taps on the card don't close it
-        Text(card.transform, "Sound Settings", 48f, new Color(0.12f, 0.16f, 0.2f), new Vector2(0f, 240f), new Vector2(820f, 80f));
+        Text(card.transform, StoryText.Get("ScreenFlow.sound_settings", "Sound Settings"), 48f, new Color(0.12f, 0.16f, 0.2f), new Vector2(0f, 240f), new Vector2(820f, 80f));
 
         VolumeRow(card.transform, "Music", 120f, AudioPrefs.Music, v => AudioPrefs.Music = v);
         VolumeRow(card.transform, "Voice", 10f, AudioPrefs.Voice, v => AudioPrefs.Voice = v);
-        VolumeRow(card.transform, "Sound Effects", -100f, AudioPrefs.Sounds, v => AudioPrefs.Sounds = v);
+        VolumeRow(card.transform, StoryText.Get("ScreenFlow.sound_effects", "Sound Effects"), -100f, AudioPrefs.Sounds, v => AudioPrefs.Sounds = v);
 
-        Btn(card.transform, "Done", new Vector2(0f, -230f), new Color(0.3f, 0.62f, 0.38f), () => { PlayerPrefs.Save(); Object.Destroy(canvasGo); });
+        Btn(card.transform, StoryText.Get("ScreenFlow.done", "Done"), new Vector2(0f, -230f), new Color(0.3f, 0.62f, 0.38f), () => { PlayerPrefs.Save(); Object.Destroy(canvasGo); });
         StyleLikeShumin(card, null);
         foreach (var t in card.GetComponentsInChildren<Slider>(true)) StyleSlider(t);   // after the card style, so the knob keeps its look
     }
@@ -382,21 +444,63 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
         else img.color = new Color(Cream.r, Cream.g, Cream.b, 0.95f);
     }
 
+    // Holiday UI consistency: GameObject.Find only sees ACTIVE objects, so when the HUD was hidden (mission tracker,
+    // ending screen) no button was found and code-built boxes fell back to flat squares. Now: remember every sprite
+    // once seen, and also look at hidden UI.
+    static readonly System.Collections.Generic.Dictionary<string, Sprite> spriteCache = new System.Collections.Generic.Dictionary<string, Sprite>();
+
+    /// <summary>
+    /// The rounded sprite for a kind of button. Comes from UiStyle (set in the Inspector), so code-built boxes look
+    /// the same in every scene; only if UiStyle has none is it borrowed from a button in the open scene.
+    /// </summary>
     internal static Sprite ShuminSprite(params string[] names)
     {
+        var style = UiStyle.Current;
+        if (style != null && names.Length > 0)
+        {
+            string first = names[0];
+            Sprite set = first == GreenButtons[0] ? style.greenButton
+                : first == RedButtons[0] ? style.redButton
+                : first == "SpeedBtn" ? style.creamButton
+                : first == "SettingBtn" ? style.roundButton : null;
+            if (set != null) return set;
+        }
         foreach (var n in names)
         {
             var go = GameObject.Find(n);
-            if (go != null && go.TryGetComponent(out Image i) && i.sprite != null) return i.sprite;
+            if (go != null && go.TryGetComponent(out Image i) && i.sprite != null) { spriteCache[n] = i.sprite; return i.sprite; }
+        }
+        foreach (var n in names)
+            if (spriteCache.TryGetValue(n, out var cached) && cached != null) return cached;
+        string Leaf(string path) { int k = path.LastIndexOf('/'); return k < 0 ? path : path.Substring(k + 1); }
+        foreach (var img in Resources.FindObjectsOfTypeAll<Image>())   // hidden scene UI too
+        {
+            if (img == null || img.sprite == null || !img.gameObject.scene.IsValid()) continue;
+            foreach (var n in names)
+                if (img.name == Leaf(n)) { spriteCache[n] = img.sprite; return img.sprite; }
         }
         return null;
     }
 
     internal static TMPro.TMP_FontAsset ShuminFont(string nameContains)
     {
+        // Holiday fix: "Playpen" alone matched whichever weight loaded first (Regular / Medium / Bold...), so the same
+        // kind of text changed weight between screens. Plain "Playpen" now means the body font, PlaypenSans-Regular.
+        if (nameContains == "Playpen") nameContains = "PlaypenSans-Regular";
         foreach (var f in Resources.FindObjectsOfTypeAll<TMPro.TMP_FontAsset>())
             if (f != null && f.name.Contains(nameContains)) return f;
         return null;
+    }
+
+    /// <summary>Holiday fix: bold text made in code used TMP's fake bold on Playpen Regular, which looks different from
+    /// the real Playpen Bold the scenes use. This swaps in the real Bold font (when loaded) and drops the fake bold.</summary>
+    internal static void UseRealBold(TMPro.TMP_Text t)
+    {
+        if (t == null || (t.fontStyle & TMPro.FontStyles.Bold) == 0 || t.font == null || !t.font.name.Contains("Playpen")) return;
+        var bold = ShuminFont("PlaypenSans-Bold");
+        if (bold == null) return;
+        t.font = bold;
+        t.fontStyle &= ~TMPro.FontStyles.Bold;
     }
     // [AI-GENERATED END]
 
@@ -412,7 +516,8 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
         Load(Journal);
     }
 
-    // Guided starts straight in the world; Free goes through the population setup first.
+    // Guided starts straight in the world; Free goes through the population setup first (it loads the world
+    // behind itself; a second copy is unloaded in OnSceneLoaded).
     static void StartSimulation(bool guided)
     {
         GuidedMode = guided;
@@ -422,14 +527,14 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
     }
 
     // Guided Exploration starts from the chosen story's fixed ecosystem (research doc, Starting Population
-    // Configuration): Milo's story 20 Blue Sheep + 1 Snow Leopard, Snowy's story 25 Blue Sheep + 3 Snow Leopards.
+    // Configuration): Miloy's story 20 Blue Sheep + 1 Snow Leopard, Snowy's story 25 Blue Sheep + 3 Snow Leopards.
     // [AI-GENERATED] Claude Code (Claude Opus 5.5): was 10 + 2 for every run; now set by FamilyManager.SelectedStory.
     static void UseGuidedStart()
     {
         var (sheep, leopards) = FamilyManager.StartingPopulation(FamilyManager.SelectedStory);
         EcosystemSimulator.StartingPopulationOverrides.Clear();
-        foreach (var n in new[] { "BlueSheep", "Blue Sheep" }) EcosystemSimulator.StartingPopulationOverrides[n] = sheep;
-        foreach (var n in new[] { "SnowLeopard", "Snow Leopard" }) EcosystemSimulator.StartingPopulationOverrides[n] = leopards;
+        foreach (var n in new[] { "BlueSheep", StoryText.Get("ScreenFlow.blue_sheep", "Blue Sheep") }) EcosystemSimulator.StartingPopulationOverrides[n] = sheep;
+        foreach (var n in new[] { "SnowLeopard", StoryText.Get("ScreenFlow.snow_leopard", "Snow Leopard") }) EcosystemSimulator.StartingPopulationOverrides[n] = leopards;
     }
 
     // [AI-GENERATED BEGIN] Claude Code (Claude Opus 5.5)
@@ -447,19 +552,19 @@ public static partial class ScreenFlow   // [AI-GENERATED] Claude Code (Claude O
 
         var dim = Rect(canvasGo.transform, "Resume", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.55f));
         var card = Rect(dim.transform, "Card", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1160f, 420f), new Color(0.97f, 0.97f, 0.95f, 1f));
-        Text(card.transform, $"Continue {(GuidedChallenge.SavedStory == FamilyStory.SnowLeopard ? "Snowy" : "Miloy")}'s story?\n<size=70%>You saved on Day {GuidedChallenge.SavedDay}.</size>", 48f, new Color(0.12f, 0.16f, 0.2f), new Vector2(0f, 60f), new Vector2(1080f, 200f));
-        Btn(card.transform, "Continue", new Vector2(-370f, -110f), new Color(0.3f, 0.62f, 0.38f), () =>
+        Text(card.transform, StoryText.Format("ScreenFlow.continue_story", "Continue {0}'s story?\n<size=70%>You saved on Day {1}.</size>", GuidedChallenge.SavedStory == FamilyStory.SnowLeopard ? "Snowy" : "Miloy", GuidedChallenge.SavedDay), 48f, new Color(0.12f, 0.16f, 0.2f), new Vector2(0f, 60f), new Vector2(1080f, 200f));
+        Btn(card.transform, StoryText.Get("ScreenFlow.continue", "Continue"), new Vector2(-370f, -110f), new Color(0.3f, 0.62f, 0.38f), () =>
         {
             if (!GuidedChallenge.PrepareResume(out int sheep, out int leopards)) { StartSimulation(true); return; }
             GuidedMode = true;
             UseGuidedStart();
-            foreach (var n in new[] { "BlueSheep", "Blue Sheep" }) EcosystemSimulator.StartingPopulationOverrides[n] = sheep;
-            foreach (var n in new[] { "SnowLeopard", "Snow Leopard" }) EcosystemSimulator.StartingPopulationOverrides[n] = leopards;
+            foreach (var n in new[] { "BlueSheep", StoryText.Get("ScreenFlow.blue_sheep", "Blue Sheep") }) EcosystemSimulator.StartingPopulationOverrides[n] = sheep;
+            foreach (var n in new[] { "SnowLeopard", StoryText.Get("ScreenFlow.snow_leopard", "Snow Leopard") }) EcosystemSimulator.StartingPopulationOverrides[n] = leopards;
             if (AudioManager.Instance != null) AudioManager.Instance.SwitchToSimu();
             Load(Simulation);
         });
-        Btn(card.transform, "New Story", new Vector2(0f, -110f), new Color(0.28f, 0.5f, 0.75f), () => { GuidedChallenge.DeleteSave(); Object.Destroy(canvasGo); ShowFamilyPicker(); });
-        Btn(card.transform, "Back", new Vector2(370f, -110f), new Color(0.55f, 0.55f, 0.55f), () => Object.Destroy(canvasGo));
+        Btn(card.transform, StoryText.Get("ScreenFlow.new_story", "New Story"), new Vector2(0f, -110f), new Color(0.28f, 0.5f, 0.75f), () => { GuidedChallenge.DeleteSave(); Object.Destroy(canvasGo); Load(AnimalSelect); });
+        Btn(card.transform, StoryText.Get("ScreenFlow.back", "Back"), new Vector2(370f, -110f), new Color(0.55f, 0.55f, 0.55f), () => Object.Destroy(canvasGo));
         StyleLikeShumin(card, "Back");
     }
     // [AI-GENERATED END]

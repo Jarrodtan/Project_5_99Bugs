@@ -41,29 +41,29 @@ public static class GuidedAchievements
     public static readonly Mission[] All =
     {
         new Mission {
-            id = Id.ResourceExplorer, day = 1, name = "Find What You Need", badge = "Resource Explorer",
-            unlockText = "You found out how food and water keep animals alive.",
-            objective = "Resource dependency",
+            id = Id.ResourceExplorer, day = 1, name = StoryText.Get("Mission1.name", "Find What You Need"), badge = StoryText.Get("Mission1.badge", "Resource Explorer"),
+            unlockText = StoryText.Get("Mission1.unlockText", "You found out how food and water keep animals alive."),
+            objective = StoryText.Get("Mission1.objective", "Resource dependency"),
             steps = new[] {
-                new Step(InspectStep, "Tap an animal to check its food and water"),
-                new Step(ResourceDecision, "Choose where the family finds food or water"),
-                new Step(DayDone(1), "Watch the family until the end of Day 1"),
+                new Step(InspectStep, StoryText.Get("Mission1.Step1", "Tap an animal to check its food and water")),
+                new Step(ResourceDecision, StoryText.Get("Mission1.Step2", "Choose where the family finds food or water")),
+                new Step(DayDone(1), StoryText.Get("Mission1.Step3", "Watch the family until the end of Day 1")),
             } },
         new Mission {
-            id = Id.SurvivalGuardian, day = 2, name = "Stay Safe, Stay Strong", badge = "Survival Guardian",
-            unlockText = "You made a survival choice and watched what happened next.",
-            objective = "Predator–prey interactions",
+            id = Id.SurvivalGuardian, day = 2, name = StoryText.Get("Mission2.name", "Stay Safe, Stay Strong"), badge = StoryText.Get("Mission2.badge", "Survival Guardian"),
+            unlockText = StoryText.Get("Mission2.unlockText", "You made a survival choice and watched what happened next."),
+            objective = StoryText.Get("Mission2.objective", "Predator–prey interactions"),
             steps = new[] {
-                new Step(SafetyDecision, "Decide what to do about the hunt"),
-                new Step(DayDone(2), "Watch what happens until the end of Day 2"),
+                new Step(SafetyDecision, StoryText.Get("Mission2.Step1", "Decide what to do about the hunt")),
+                new Step(DayDone(2), StoryText.Get("Mission2.Step2", "Watch what happens until the end of Day 2")),
             } },
         new Mission {
-            id = Id.EcosystemGuardian, day = 3, name = "Keep the Balance", badge = "Ecosystem Guardian",
-            unlockText = "You worked out how one species affects another.",
-            objective = "Ecosystem balance",
+            id = Id.EcosystemGuardian, day = 3, name = StoryText.Get("Mission3.name", "Keep the Balance"), badge = StoryText.Get("Mission3.badge", "Ecosystem Guardian"),
+            unlockText = StoryText.Get("Mission3.unlockText", "You worked out how one species affects another."),
+            objective = StoryText.Get("Mission3.objective", "Ecosystem balance"),
             steps = new[] {
-                new Step(DayDone(3), "Watch the grass, the herd and the hunters until the end of Day 3"),
-                new Step(BalanceQuestion, "Decide how your family shares the valley"),
+                new Step(DayDone(3), StoryText.Get("Mission3.Step1", "Watch the grass, the herd and the hunters until the end of Day 3")),
+                new Step(BalanceQuestion, StoryText.Get("Mission3.Step2", "Decide how your family shares the valley")),
             } },
     };
 
@@ -127,5 +127,5 @@ public static class GuidedAchievements
     }
 
     /// <summary>"2 / 3 Badges Earned".</summary>
-    public static string Progress() => $"{UnlockedCount} / {Count} Badges Earned";
+    public static string Progress() => StoryText.Format("GuidedAchievements.badges_earned", "{0} / {1} Badges Earned", UnlockedCount, Count);
 }

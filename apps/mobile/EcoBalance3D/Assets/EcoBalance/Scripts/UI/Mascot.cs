@@ -18,43 +18,41 @@ public class Mascot : MonoBehaviour
 {
     // ---------- Lines (text from the doc) ----------
 
-    static readonly string[] FreeIntro =
-    {
-        "Welcome to your highlands! Let's see what happens to the animals!",              // FE-M01
-        "Click on a Blue Sheep or Snow Leopard to see what it's doing!",                   // FE-M02
-        "Use the play and speed buttons to watch your ecosystem change!",                  // FE-M03
-        "Keep an eye on the grass and animal populations. What do you think will happen?", // FE-M04
-    };
-    const string FreeHelp = "Need help? Try clicking an animal, checking your Field Journal, or editing the terrain!";   // FE-M05
-    const string HintAny = "Hmm, I wonder what the animals are up to. Let's check on one and see what it's doing.";                                         // FE-M06
-    const string HintJournal = "Don't forget to check your Field Journal! You might discover something new!";              // FE-M07
-    const string HintInspect = "Can you spot a Blue Sheep or a Snow Leopard? Click on one when you spot it!";              // FE-M08
-    const string TerrainIntro = "You can change the highlands too! Try making hills or even add grass!";                   // FE-M09
-    const string SheepBorn = "A new Blue Sheep was born! Our herd has grown! Want to take a closer look?";                 // FE-M10
-    const string LeopardBorn = "A new Snow Leopard was born! Want to take a closer look?";                                 // FE-M11
-    const string Stalking = "Look! A Snow Leopard is stalking a Blue Sheep! Want to see where it is?";                     // FE-M12
-    const string CaughtLine = "A Snow Leopard caught a Blue Sheep! Predators need food to survive too!";                   // FE-M13
-    const string Escaped = "The Blue Sheep escaped! Not every hunt is successful!";                                        // FE-M14
+    static string[] FreeIntro => StoryText.Lines(
+        ("FE-M01", "Welcome to your highlands! Let's see what happens to the animals!"),
+        ("FE-M02", "Click on a Blue Sheep or Snow Leopard to see what it's doing!"),
+        ("FE-M03", "Use the play and speed buttons to watch your ecosystem change!"),
+        ("FE-M04", "Keep an eye on the grass and animal populations. What do you think will happen?"));   // holiday: editable in Resources/Guided/StoryText.json
+    static string FreeHelp => StoryText.Get("FE-M05", "Need help? Try clicking an animal, checking your Field Journal, or editing the terrain!");   // FE-M05
+    static string HintAny => StoryText.Get("FE-M06", "Hmm, I wonder what the animals are up to. Let's check on one and see what it's doing.");   // FE-M06
+    static string HintJournal => StoryText.Get("FE-M07", "Don't forget to check your Field Journal! You might discover something new!");   // FE-M07
+    static string HintInspect => StoryText.Get("FE-M08", "Can you spot a Blue Sheep or a Snow Leopard? Click on one when you spot it!");   // FE-M08
+    static string TerrainIntro => StoryText.Get("FE-M09", "You can change the highlands too! Try making hills or even add grass!");   // FE-M09
+    static string SheepBorn => StoryText.Get("FE-M10", "A new Blue Sheep was born! Our herd has grown! Want to take a closer look?");   // FE-M10
+    static string LeopardBorn => StoryText.Get("FE-M11", "A new Snow Leopard was born! Want to take a closer look?");   // FE-M11
+    static string Stalking => StoryText.Get("FE-M12", "Look! A Snow Leopard is stalking a Blue Sheep! Want to see where it is?");   // FE-M12
+    static string CaughtLine => StoryText.Get("FE-M13", "A Snow Leopard caught a Blue Sheep! Predators need food to survive too!");   // FE-M13
+    static string Escaped => StoryText.Get("FE-M14", "The Blue Sheep escaped! Not every hunt is successful!");   // FE-M14
 
-    static readonly string[] GuidedIntro =
-    {
-        "Here we go! A new adventure awaits! Let's follow our animal friend and see what happens in the highlands.",                // GE-M01
-        "Let's look around. There's so much to see in the highlands. I wonder what we'll discover.",  // GE-M02
-        "Hey, look! Let's click on an animal. We can see how it's feeling and what it's doing.",                           // GE-M03
-    };
-    const string GuidedHelp = "Need a little help? No worries! Click on an animal to see how it's doing, or look around to see what's happening in the highlands.";       // GE-M04
-    public const string EventLine = "Oh, something's happening in the highlands! Let's take a closer look and see what we can do.";         // GE-M05
-    public const string DecisionLine = "You've made your choice. Now, let's see what happens next.";                        // GE-M06
-    const string GuidedHint = "Can you find a Blue Sheep or Snow Leopard? Click on one to learn more!";           // GE-M07
+    static string[] GuidedIntro => StoryText.Lines(
+        ("GE-M01", "Here we go! A new adventure awaits! Let's follow our animal friend and see what happens in the highlands."),
+        ("GE-M02", "Let's look around. There's so much to see in the highlands. I wonder what we'll discover."),
+        ("GE-M03", "Hey, look! Let's click on an animal. We can see how it's feeling and what it's doing."));   // holiday: editable in Resources/Guided/StoryText.json
+    static string GuidedHelp => StoryText.Get("GE-M04", "Need a little help? No worries! Click on an animal to see how it's doing, or look around to see what's happening in the highlands.");   // GE-M04
+    public static string EventLine => StoryText.Get("GE-M05", "Oh, something's happening in the highlands! Let's take a closer look and see what we can do.");   // GE-M05
+    public static string DecisionLine => StoryText.Get("GE-M06", "You've made your choice. Now, let's see what happens next.");   // GE-M06
+    static string GuidedHint => StoryText.Get("GE-M07", "Can you find a Blue Sheep or Snow Leopard? Click on one to learn more!");   // GE-M07
 
-    public const string ModeSelectLine = "Ready to explore the highlands? How would you like to explore today?";
-    public const string ConfigureLine = "Let's build your ecosystem! Choose how many Blue Sheep and Snow Leopards you'd like to start with!";
-    public const string GuidedIntroScreenLine = "Ready for an ecosystem adventure? Let's help the highlands stay in balance!";
+    public static string ModeSelectLine => StoryText.Get("Mascot.ModeSelectLine", "Ready to explore the highlands? How would you like to explore today?");
+    public static string ConfigureLine => StoryText.Get("Mascot.ConfigureLine", "Let's build your ecosystem! Choose how many Blue Sheep and Snow Leopards you'd like to start with!");
+    public static string GuidedIntroScreenLine => StoryText.Get("Mascot.GuidedIntroScreenLine", "Ready for an ecosystem adventure? Let's help the highlands stay in balance!");
 
     // [AI-GENERATED] Claude Code (Claude Opus 5.5) - Discovery activity (doc "Interactive Discovery Activities"), offered from Free Help
-    const string FindButton = "Explore!";
-    const string FoundLine = "You found one! Let's see how it's doing!";
-    static string FindLine(bool leopard) => $"Can you find a {(leopard ? "Snow Leopard" : "Blue Sheep")}? Click on one when you spot it!";
+    static string FindButton => StoryText.Get("Mascot.FindButton", "Explore!");
+    static string FoundLine => StoryText.Get("Mascot.FoundLine", "You found one! Let's see how it's doing!");
+    static string FindLine(bool leopard) => leopard
+        ? StoryText.Get("Mascot.FindLeopard", "Can you find a Snow Leopard? Click on one when you spot it!")
+        : StoryText.Get("Mascot.FindSheep", "Can you find a Blue Sheep? Click on one when you spot it!");
 
     const float HintAfterSeconds = 45f;     // no meaningful interaction for this long
     const float HintCooldown = 90f;         // shared by all hints
@@ -74,10 +72,13 @@ public class Mascot : MonoBehaviour
     bool journalOpened, inspected, terrainSeen, introPlayed;
     string altLabel;                         // second button on the last line instead of Skip (e.g. "Explore!")
     UnityEngine.Events.UnityAction altAction;
+    bool eventNotice;   // holiday 3c-2b: one button only, "Look", which opens the event card
     bool? findLeopard;                       // discovery activity running: which species to find
 
     /// <summary>A mascot line is on screen.</summary>
     public static bool Showing => current != null && current.panel != null && current.panel.activeSelf;
+    /// <summary>Holiday fix: the mascot's opening lines (Next / Skip) are on screen. Pause, Speed and Reset wait until they end.</summary>
+    public static bool IntroShowing => Showing && current.intro;
 
     /// <summary>Adds the mascot to the simulation HUD (does nothing if the HUD has no MascotPanel).</summary>
     public static void Attach(Transform hud)
@@ -113,8 +114,49 @@ public class Mascot : MonoBehaviour
             p.gameObject.SetActive(true);
             var t = Find(p, "DynamicTxt");
             if (t != null && t.TryGetComponent(out TMP_Text tmp)) tmp.text = text;
+            if (scene.name == ScreenFlow.Configuration) AddMenuGotIt(scene, p);
         }
         Speak(text);
+    }
+
+    /// <summary>Holiday: Free setup mascot works like Guided's intro mascot: the screen greys out behind it (Spotlight)
+    /// and a Got It button under the bubble closes it. The button is a copy of the setup screen's Start button
+    /// (same art), with its own click only.</summary>
+    static void AddMenuGotIt(Scene scene, Transform panel)
+    {
+        Transform start = null;
+        foreach (var root in scene.GetRootGameObjects()) { start = Find(root.transform, "StartBtn"); if (start != null) break; }
+        var bubble = Find(panel, "SpeechBubble") ?? panel;
+        var got = Find(bubble, "GotItBtn");
+        if (got == null && start != null)
+        {
+            var btn = (RectTransform)Object.Instantiate(start.gameObject, bubble, false).transform;
+            btn.name = "GotItBtn";
+            bool flipped = bubble.right.x < 0f;   // Shumin's bubble may be turned 180 degrees to mirror its tail
+            btn.anchorMin = btn.anchorMax = new Vector2(flipped ? 0f : 1f, 0f);
+            btn.pivot = new Vector2(1f, 1f);
+            btn.rotation = Quaternion.identity;
+            btn.localScale = Vector3.one;
+            btn.sizeDelta = UiStyle.Current.gotItButtonSize;   // same small pill as Guided's Got It (UiStyle)
+            var off = UiStyle.Current.gotItOffset;
+            btn.anchoredPosition = new Vector2(flipped ? off.x : -off.x, off.y);
+            foreach (var tx in btn.GetComponentsInChildren<TMP_Text>(true))
+            {
+                // The Start button's label had a fixed size: stretch it over the smaller pill so "Got It" reads across, not down.
+                var trt = tx.rectTransform; trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one; trt.offsetMin = trt.offsetMax = Vector2.zero; trt.localScale = Vector3.one;
+                tx.textWrappingMode = TextWrappingModes.NoWrap; tx.enableAutoSizing = true; tx.fontSizeMin = 18f; tx.fontSizeMax = 34f; tx.alignment = TextAlignmentOptions.Center;
+            }
+            foreach (var tx in btn.GetComponentsInChildren<TMP_Text>(true)) tx.text = StoryText.Get("GuidedChallenge.got_it", "Got It");
+            got = btn;
+        }
+        if (got != null && got.TryGetComponent(out UnityEngine.UI.Button b))
+        {
+            b.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();   // drop the copied Start click
+            b.onClick.AddListener(() => { StopVoice(); Spotlight.Hide(panel); panel.gameObject.SetActive(false); });
+            got.gameObject.SetActive(true);
+        }
+        // Holiday: the setup card dims with the rest of the screen (it stayed bright white, unlike Guided's dim).
+        Spotlight.Show(panel);
     }
 
     static Scene pendingScene;
@@ -155,6 +197,8 @@ public class Mascot : MonoBehaviour
 
     public const string VoicePref = "EcoBalance.MascotVoice";
     static AudioSource voice;
+    /// <summary>The voice line's source (AudioManager.MenuPause lets it talk before Start, pauses it on the Leave screen).</summary>
+    public static AudioSource VoiceSource => voice;
 
     /// <summary>Mascot voice on/off (saved). Off stops the current line.</summary>
     public static bool VoiceOn
@@ -227,7 +271,7 @@ public class Mascot : MonoBehaviour
         AddHelpButton();
 
         // Free starts straight away; Guided waits for the challenge card (GuidedChallenge calls PlayGuidedIntro).
-        if (!ScreenFlow.GuidedMode) Invoke(nameof(PlayFreeIntro), 1f);
+        if (!ScreenFlow.GuidedMode) Invoke(nameof(PlayFreeIntro), UiStyle.Current.freeIntroDelay);   // UiStyle.asset (was a fixed 1 s)
     }
 
     void OnDestroy() { if (panel != null) Spotlight.Hide(panel.transform); if (current == this) { current = null; StopVoice(); } }
@@ -249,7 +293,7 @@ public class Mascot : MonoBehaviour
         BehindControlBar();
         PauseSimWhileTalking();
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): the introduction dims the rest of the screen until Got It / Skip.
-        if (intro) Spotlight.Show(panel.transform, ControlBar()); else Spotlight.Hide(panel.transform);
+        if (intro) Spotlight.Show(panel.transform, ControlBar()); else Spotlight.Hide(panel.transform);   // holiday: mascot stays behind the Play bar, but nothing else is tappable until Skip / Got It
         Refresh(intro);
     }
 
@@ -285,9 +329,10 @@ public class Mascot : MonoBehaviour
         if (hideAt > 0f && voice != null && voice.isPlaying)
             hideAt = Mathf.Max(hideAt, Time.unscaledTime + voice.clip.length + 0.5f);
         bool last = index == sequence.Length - 1;
-        if (watchTarget != null) { SetLabel(nextLabel, "Watch"); SetLabel(skipLabel, "Dismiss"); skipBtn?.SetActive(true); }
-        else if (altLabel != null && last) { SetLabel(nextLabel, "Got It"); SetLabel(skipLabel, altLabel); skipBtn?.SetActive(true); }
-        else { SetLabel(nextLabel, last ? "Got It" : "Next"); SetLabel(skipLabel, "Skip"); skipBtn?.SetActive(intro && !last); }
+        if (eventNotice) { SetLabel(nextLabel, StoryText.Get("Mascot.look", "Look")); skipBtn?.SetActive(false); }
+        else if (watchTarget != null) { SetLabel(nextLabel, StoryText.Get("Mascot.watch", "Watch")); SetLabel(skipLabel, StoryText.Get("Mascot.dismiss", "Dismiss")); skipBtn?.SetActive(true); }
+        else if (altLabel != null && last) { SetLabel(nextLabel, StoryText.Get("Mascot.got_it", "Got It")); SetLabel(skipLabel, altLabel); skipBtn?.SetActive(true); }
+        else { SetLabel(nextLabel, last ? StoryText.Get("Mascot.got_it", "Got It") : StoryText.Get("Mascot.next", "Next")); SetLabel(skipLabel, StoryText.Get("Mascot.skip", "Skip")); skipBtn?.SetActive(intro && !last); }
         nextBtn?.SetActive(true);
     }
 
@@ -300,6 +345,13 @@ public class Mascot : MonoBehaviour
 
     void OnNext()
     {
+        if (eventNotice)
+        {
+            var open = altAction;
+            Dismiss();
+            open?.Invoke();
+            return;
+        }
         if (watchTarget != null)
         {
             var cam = FindFirstObjectByType<TerrainCameraController>();
@@ -339,6 +391,7 @@ public class Mascot : MonoBehaviour
         watchTarget = null;
         altLabel = null;
         altAction = null;
+        eventNotice = false;
         hideAt = -1f;
         lastActivity = Time.unscaledTime;
     }
@@ -350,7 +403,10 @@ public class Mascot : MonoBehaviour
 
     void Update()
     {
-        if (Showing && hideAt > 0f && Time.unscaledTime >= hideAt) Dismiss();
+        // Holiday: on the pause (Leave) screen the line's close timer is frozen, so the bubble and its paused voice
+        // are still there after Stay and the voice carries on from where it stopped (it was being cut off).
+        if (ScreenFlow.LeaveOpen) { if (hideAt > 0f) hideAt += Time.unscaledDeltaTime; }
+        else if (Showing && hideAt > 0f && Time.unscaledTime >= hideAt && (voice == null || !voice.isPlaying)) Dismiss();
         if (queuedNews != null && !Showing && !ModalOpen() && (introPlayed || ScreenFlow.GuidedMode)) { string n = queuedNews; queuedNews = null; Say(new[] { n }, false, null, ReactionSeconds); }
 
         // Any tap or click counts as activity (inspecting, playback, camera moves...).
@@ -376,12 +432,17 @@ public class Mascot : MonoBehaviour
 
     // ---------- Triggers called from the rest of the game ----------
 
+    float hudSeenAt = -1f;
     void PlayFreeIntro()
     {
         if (introPlayed) return;
         // Wait: no talking over "Building the Himalayas", or hidden under the Field Journal / a question (the intro
         // pauses the run, so under the journal the graph would just stop).
         if (LoadingOverlay.Active || ModalOpen()) { Invoke(nameof(PlayFreeIntro), 0.5f); return; }
+        // Holiday: after Start, wait until the whole HUD is showing (it appeared a moment after the mascot), then
+        // one short beat so the bottom bar and Ecosystem Overview are drawn before the mascot pops in.
+        if (SimHud.Active && SimHud.HudHidden) { hudSeenAt = -1f; Invoke(nameof(PlayFreeIntro), 0.1f); return; }
+        if (hudSeenAt < 0f) { hudSeenAt = Time.unscaledTime; Invoke(nameof(PlayFreeIntro), UiStyle.Current.freeIntroDelay); return; }
         introPlayed = true;
         Say(FreeIntro, true);
     }
@@ -399,6 +460,17 @@ public class Mascot : MonoBehaviour
     {
         if (current == null) return;
         current.Say(new[] { decided ? DecisionLine : EventLine }, false, null, decided ? ReactionSeconds : -1f);
+    }
+
+    /// <summary>Holiday 3c-2b (PDF "Event Notification & Audio"): a major event is first announced by the mascot
+    /// (GE-M05 line + voice) with a Look button; the event card opens only when the player taps Look.
+    /// False = no mascot in this scene (the caller opens the card straight away).</summary>
+    public static bool EventNotice(UnityEngine.Events.UnityAction onLook)
+    {
+        if (current == null || current.line == null) return false;
+        current.eventNotice = true;   // set first: Say -> Refresh shows only "Look" (no Got It, which closed it and repeated the line)
+        current.Say(new[] { EventLine }, false, null, -1f, null, onLook);
+        return true;
     }
 
     /// <summary>Closes the GE-M05 line when the event card closes.</summary>
@@ -433,7 +505,7 @@ public class Mascot : MonoBehaviour
         if (!sheep && !leopards) { Dismiss(); return; }
         bool leopard = sheep && leopards ? Random.value < 0.5f : leopards;
         findLeopard = leopard;
-        Say(new[] { FindLine(leopard) }, false, null, -1f, "Skip", () => { findLeopard = null; Dismiss(); });
+        Say(new[] { FindLine(leopard) }, false, null, -1f, StoryText.Get("Mascot.skip", "Skip"), () => { findLeopard = null; Dismiss(); });
     }
 
     /// <summary>[AI-GENERATED] Claude Code (Claude Opus 5.5): season and weather news, said by the mascot instead of the
@@ -514,8 +586,8 @@ public class Mascot : MonoBehaviour
             rt.anchoredPosition -= new Vector2(rt.rect.width + 16f, 0f);
         }
         help.gameObject.SetActive(true);
-        foreach (var t in help.GetComponentsInChildren<TMP_Text>(true)) t.text = "Help";
-        if (help.GetComponentInChildren<TMP_Text>(true) == null && help.TryGetComponent(out Button hb)) ButtonCaption.Ensure(hb, "Help", 20f);
+        foreach (var t in help.GetComponentsInChildren<TMP_Text>(true)) t.text = StoryText.Get("Mascot.help", "Help");
+        if (help.GetComponentInChildren<TMP_Text>(true) == null && help.TryGetComponent(out Button hb)) ButtonCaption.Ensure(hb, StoryText.Get("Mascot.help", "Help"), 20f);
         Wire(help.gameObject, () =>
         {
             if (ModalOpen()) return;

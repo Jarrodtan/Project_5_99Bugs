@@ -8,7 +8,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Type-agnostic inspector content view. Binds to <see cref="SelectionContext"/> and paints
 /// <see cref="IInspectable"/> stats. Placement is delegated to <see cref="IOverlayPositioner"/> modules,
-/// unless the panel is hosted as the contextual Inspect tab of <see cref="TabbedStatsPanel"/>; then it sits in
+/// unless the panel is hosted as the contextual Inspect tab of the old tabbed stats panel (removed in the holiday clean-up); then it sits in
 /// the tab content area and its tab is available only while a valid inspectable is selected.
 /// </summary>
 public class InspectorPanel : MonoBehaviour, ITabbedPanelContent

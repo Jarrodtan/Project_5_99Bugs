@@ -25,7 +25,7 @@ public class UIClickSound : MonoBehaviour, IPointerClickHandler
         SceneManager.sceneLoaded -= OnSceneLoaded;   // Enter Play Mode skips domain reload: never hook twice
         SceneManager.sceneLoaded += OnSceneLoaded;
         AddToAll();                                  // the first scene is already loaded
-        // [AI-GENERATED] Claude Code (Claude Opus 5.5): buttons made in code after a scene loads (Milo / Snowy picker,
+        // [AI-GENERATED] Claude Code (Claude Opus 5.5): buttons made in code after a scene loads (Miloy / Snowy picker,
         // camera view bar, chapter card, Continue / Leave boxes...) had no click. Re-check twice a second.
         if (FindFirstObjectByType<UIClickSoundWatcher>() == null)
         {

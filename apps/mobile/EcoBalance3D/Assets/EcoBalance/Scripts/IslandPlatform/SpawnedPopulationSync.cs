@@ -18,7 +18,15 @@ public class SpawnedPopulationSync : MonoBehaviour
 
     void Start() => Apply();
 
-    void Update() => Apply();
+    // Holiday (Free lag): this searched the whole scene and built strings EVERY frame. 4 times a second is plenty
+    // for population numbers, and AnimalBrain.All is the ready-made list of live animals.
+    float nextApply;
+    void Update()
+    {
+        if (Time.unscaledTime < nextApply) return;
+        nextApply = Time.unscaledTime + 0.25f;
+        Apply();
+    }
 
     void OnDisable()
     {
@@ -42,22 +50,16 @@ public class SpawnedPopulationSync : MonoBehaviour
         if (!scene.IsValid())
             return;
 
-        var roots = scene.GetRootGameObjects();
-        for (var r = 0; r < roots.Length; r++)
+        foreach (var brain in AnimalBrain.All)
         {
-            var brains = roots[r].GetComponentsInChildren<AnimalBrain>(true);
-            for (var i = 0; i < brains.Length; i++)
-            {
-                var brain = brains[i];
-                if (brain == null || !brain.gameObject.activeInHierarchy)
-                    continue;
+            if (brain == null || !brain.gameObject.activeInHierarchy || brain.gameObject.scene != scene)
+                continue;
 
-                var species = MatchSpecies(brain);
-                if (species == null)
-                    continue;
+            var species = MatchSpecies(brain);
+            if (species == null)
+                continue;
 
-                simulator.populations[species] = simulator.populations.GetValueOrDefault(species) + 1f;
-            }
+            simulator.populations[species] = simulator.populations.GetValueOrDefault(species) + 1f;
         }
     }
 

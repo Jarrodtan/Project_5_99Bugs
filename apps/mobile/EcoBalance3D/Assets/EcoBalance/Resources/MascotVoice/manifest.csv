@@ -4,7 +4,6 @@ clip,source,text,voice,speed
 98860986,kokoro,Use the play and speed buttons to watch your ecosystem change!,af_heart,0.9
 7429135a,kokoro,Keep an eye on the grass and animal populations. What do you think will happen?,af_heart,0.9
 dfda770b,kokoro,"Need help? Try clicking an animal, checking your Field Journal, or editing the terrain!",af_heart,0.9
-e2edcbc0,kokoro,Not sure what to explore? Try clicking on an animal!,af_heart,0.9
 c2ff7288,kokoro,Don't forget to check your Field Journal! You might discover something new!,af_heart,0.9
 fc1c4b9f,kokoro,Can you spot a Blue Sheep or a Snow Leopard? Click on one when you spot it!,af_heart,0.9
 8eb4a0f7,kokoro,You can change the highlands too! Try making hills or even add grass!,af_heart,0.9
@@ -13,61 +12,16 @@ d966b25a,kokoro,A new Snow Leopard was born! Want to take a closer look?,af_hear
 c36f1d9d,kokoro,Look! A Snow Leopard is stalking a Blue Sheep! Want to see where it is?,af_heart,0.9
 0840bf5b,kokoro,A Snow Leopard caught a Blue Sheep! Predators need food to survive too!,af_heart,0.9
 fcd76d5d,kokoro,The Blue Sheep escaped! Not every hunt is successful!,af_heart,0.9
-ef4dfd73,kokoro,Our adventure has begun! Let's see how the highlands change!,af_heart,0.9
-a488f143,kokoro,"Watch the grass, Blue Sheep, and Snow Leopards. Can you spot any changes?",af_heart,0.9
-48d49465,kokoro,Try clicking on an animal to see how it's doing!,af_heart,0.9
-ff9ee7be,kokoro,Need help? Try inspecting an animal or watching how the ecosystem changes!,af_heart,0.9
-e6fd4b28,kokoro,Something is happening in the highlands! Let's see what we can do!,af_heart,0.9
-5929e4eb,kokoro,Let's see how your choice affects the highlands!,af_heart,0.9
 9b377369,kokoro,Can you find a Blue Sheep or Snow Leopard? Click on one to learn more!,af_heart,0.9
-237977ac,kokoro,Ready to explore the highlands? Choose how you'd like to explore today!,af_heart,0.9
 992faeae,kokoro,Let's build your ecosystem! Choose how many Blue Sheep and Snow Leopards you'd like to start with!,af_heart,0.9
 4870ff69,kokoro,Ready for an ecosystem adventure? Let's help the highlands stay in balance!,af_heart,0.9
 202045fe,kokoro,You found one! Let's see how it's doing!,af_heart,0.9
-4ca0bed7,kokoro,Spring is here! Rain helps the grass grow fast.,af_heart,0.9
-a8883dae,kokoro,Summer! Watch out for dry days with no rain.,af_heart,0.9
-a5769617,kokoro,Autumn. The grass is growing slower now.,af_heart,0.9
-a8336790,kokoro,Winter! Snow covers the grass. Can the herds find enough food?,af_heart,0.9
-a981cbd5,kokoro,It's raining! Grass and rivers fill up.,af_heart,0.9
-acd95021,kokoro,Snow is falling. Food is harder to find.,af_heart,0.9
-8f35d797,kokoro,"Heatwave! The grass is drying up, but melting glaciers keep the river flowing.",af_heart,0.9
-901ee0e2,kokoro,"Dry and freezing! Little ice melts, so the river is running low.",af_heart,0.9
-713d495e,kokoro,You let nature take its course. Let's watch what happens!,af_heart,0.9
-2fc5c291,kokoro,The Blue Sheep won't get thirsty faster for 3 days.,af_heart,0.9
-adc719ed,kokoro,The Snow Leopards won't get thirsty faster for 3 days.,af_heart,0.9
-140779a0,kokoro,Grass grows back 50% faster for 3 days.,af_heart,0.9
-09761bd5,kokoro,Each bite takes 40% less grass for 3 days.,af_heart,0.9
-8f8d7b57,kokoro,Blue Sheep get hungry 25% more slowly for 3 days.,af_heart,0.9
-da22e93e,kokoro,Grass keeps growing at its normal speed for 3 days.,af_heart,0.9
-27b72d5f,kokoro,Snow Leopards catch prey more often for 3 days.,af_heart,0.9
-407c6f77,kokoro,Blue Sheep escape more often for 3 days.,af_heart,0.9
-2ca72d92,kokoro,The grass grew back a little!,af_heart,0.9
-6fd62869,kokoro,Every animal had a good meal and a drink!,af_heart,0.9
-181ba9d6,kokoro,The Blue Sheep got some of their strength back.,af_heart,0.9
-ac0f2b0a,kokoro,The Snow Leopards got some of their strength back.,af_heart,0.9
-73ddbd4b,kokoro,Grass grows back even faster for 2 days.,af_heart,0.9
-b5110425,kokoro,Every animal had a big drink!,af_heart,0.9
-46cca9b4,kokoro,Oh no! A fire in the grass! Tap the flames to spray water before it spreads!,af_heart,0.9
-ed33c8b0,kokoro,You put out the fire! Well done! The burnt grass will grow back slowly.,af_heart,0.9
-7a12384c,kokoro,The grass is getting low! Tap a brown patch to plant new grass for the sheep.,af_heart,0.9
-7b68fabe,kokoro,You have no more helps this season. Watch how the animals manage!,af_heart,0.9
-0ad9c63f,kokoro,New grass planted! The sheep will find food here.,af_heart,0.9
-8b4dca2b,kokoro,New grass planted! That was your last help this season.,af_heart,0.9
 87c2a06f,kokoro,Can you find a Snow Leopard? Click on one when you spot it!,af_heart,0.9
 03103bce,kokoro,Can you find a Blue Sheep? Click on one when you spot it!,af_heart,0.9
+70d4ede5,kokoro,Watch the animals and the grass over the next few days. What changes?,af_heart,0.9
+76024b19,kokoro,Drag a longer line to draw a stream.,af_heart,0.9
 1bcdfd32,kokoro,Two blue sheep are starting a family! ♥,af_heart,0.9
 2889372c,kokoro,Two snow leopards are starting a family! ♥,af_heart,0.9
-28905907,recorded:Mode Selection,Ready to explore the highlands? How would you like to explore today?,team,1
-f444671c,recorded:Intro to Simulation,Here we go! A new adventure awaits! Let's follow our animal friend and see what happens in the highlands.,team,1
-0968235b,recorded:Observation Prompt,Let's look around. There's so much to see in the highlands. I wonder what we'll discover.,team,1
-7ce3b3d1,recorded:Interaction Prompt,"Hey, look! Let's click on an animal. We can see how it's feeling and what it's doing.",team,1
-fdfa1a56,recorded:Help,"Need a little help? No worries! Click on an animal to see how it's doing, or look around to see what's happening in the highlands.",team,1
-7f8fadb0,recorded:Guidance,"Oh, something's happening in the highlands! Let's take a closer look and see what we can do.",team,1
-225eceb5,recorded:Decision Reflection,"You've made your choice. Now, let's see what happens next.",team,1
-9020e163,recorded:Exploration Hint,"Hmm, I wonder what the animals are up to. Let's check on one and see what it's doing.",team,1
-a554c688,recorded:Animal Selection,"Every animal has a story to tell. Would you like to follow Milo the Blue Sheep, or Snowy the Snow Leopard, on their adventure?",team,1
-8b6fbc5a,recorded:Milo the Blue Sheep,"Meet Milo! Follow him and his herd as they explore the highlands, find food, and face new challenges together.",team,1
-1a095848,recorded:Snowy the Snow Leopard,Meet Snowy! Follow her and her family as they explore the highlands and learn what it takes to survive.,team,1
 4ff6028a,kokoro,Can you discover what Miloy needs to grow and stay healthy?,af_heart,0.9
 8a7178d0,kokoro,Can you help Miloy's herd make the most of Summer while keeping the grassland healthy?,af_heart,0.9
 f8ed8c13,kokoro,Can you discover how Blue Sheep and Snow Leopards depend on the highlands?,af_heart,0.9
@@ -94,14 +48,14 @@ ef44000a,kokoro,Blue Sheep and Snow Leopards are connected through the food chai
 fa830065,kokoro,You earned the Survival Guardian badge!,af_heart,0.9
 8b80a8d3,kokoro,You earned the Ecosystem Guardian badge!,af_heart,0.9
 bdb4d28b,kokoro,Mission complete!,af_heart,0.9
-3e0b2e9b,kokoro,The Snow Leopards get thirsty 25% more slowly today. Tap one to watch its Hydration.,af_heart,0.9
-3cf75ce1,kokoro,The Snow Leopards get hungry 25% more slowly today. Tap one to watch its Fullness.,af_heart,0.9
-e5273a50,kokoro,The family will look for food and water on its own. Watch where they go!,af_heart,0.9
-72a5ba92,kokoro,The Snow Leopards catch prey more often today.,af_heart,0.9
-f0c33d1f,kokoro,"The Snow Leopards save energy today, and the herd escapes more often.",af_heart,0.9
-98a1c57f,kokoro,The hunters and the herd are on their own today. Watch what happens!,af_heart,0.9
-b2055e25,kokoro,The Blue Sheep get hungry 25% more slowly today. Tap one to watch its Fullness.,af_heart,0.9
-a45bdc47,kokoro,The Blue Sheep get thirsty 25% more slowly today. Tap one to watch its Hydration.,af_heart,0.9
-253709fd,kokoro,The herd will look for food and water on its own. Watch where they go!,af_heart,0.9
-b2fd62d4,kokoro,The Blue Sheep escape more often today.,af_heart,0.9
-e796a02a,kokoro,The herd and the hunter are on their own today. Watch what happens!,af_heart,0.9
+9020e163,recorded,"Hmm, I wonder what the animals are up to. Let's check on one and see what it's doing.",,
+f444671c,recorded,Here we go! A new adventure awaits! Let's follow our animal friend and see what happens in the highlands.,,
+0968235b,recorded,Let's look around. There's so much to see in the highlands. I wonder what we'll discover.,,
+7ce3b3d1,recorded,"Hey, look! Let's click on an animal. We can see how it's feeling and what it's doing.",,
+fdfa1a56,recorded,"Need a little help? No worries! Click on an animal to see how it's doing, or look around to see what's happening in the highlands.",,
+7f8fadb0,recorded,"Oh, something's happening in the highlands! Let's take a closer look and see what we can do.",,
+225eceb5,recorded,"You've made your choice. Now, let's see what happens next.",,
+28905907,recorded,Ready to explore the highlands? How would you like to explore today?,,
+afd79f8d,recorded,"Every animal has a story to tell. Would you like to follow Miloy the Blue Sheep, or Snowy the Snow Leopard, on their adventure?",,
+a1326400,recorded,"Meet Miloy! Follow him and his herd as they explore the highlands, find food, and face new challenges together!",,
+1a095848,recorded,Meet Snowy! Follow her and her family as they explore the highlands and learn what it takes to survive.,,

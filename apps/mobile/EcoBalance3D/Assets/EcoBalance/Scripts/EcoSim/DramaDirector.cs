@@ -16,9 +16,9 @@ public class DramaDirector : MonoBehaviour
 {
     public enum Moment { Catch = 0, Mating = 1, Birth = 2, Hunt = 3 }   // higher = more exciting
 
-    const float ShowSeconds = 7f;     // banner stays this long (real time)
-    const float QuietSeconds = 6f;    // gap after a banner before the next one
-    const float WatchSeconds = 12f;   // after Watch, no new banners while the player is watching
+    static float ShowSeconds => GameTuning.Current.bannerShowSeconds;   // holiday: tune in Resources/Config/GameTuning
+    static float QuietSeconds => GameTuning.Current.bannerQuietSeconds;   // holiday: tune in Resources/Config/GameTuning
+    static float WatchSeconds => GameTuning.Current.bannerWatchSeconds;   // holiday: tune in Resources/Config/GameTuning
 
     static DramaDirector instance;
 
@@ -144,8 +144,24 @@ public class DramaDirector : MonoBehaviour
         scaler.referenceResolution = new Vector2(2560, 1600);   // same as the game's HUD
         scaler.matchWidthOrHeight = 0.5f;
 
-        banner = new GameObject("Banner", typeof(RectTransform), typeof(Image));
-        banner.transform.SetParent(canvasGo.transform, false);
+        // Holiday: banner and status pill are prefabs designers can edit (Resources/UI/...); see UiPrefab.
+        banner = UiPrefab.LoadOrBuild(BannerPrefab, canvasGo.transform, BuildBanner);
+        caption = UiPrefab.Part<TextMeshProUGUI>(banner, "Caption");
+        watchButton = UiPrefab.OnClick(banner, "Watch", Watch);
+        banner.SetActive(false);
+
+        var pill = UiPrefab.LoadOrBuild(StatusPrefab, canvasGo.transform, BuildStatusPill);
+        status = UiPrefab.Part<TextMeshProUGUI>(pill, "Text");
+    }
+
+    public const string BannerPrefab = "UI/DramaBanner", StatusPrefab = "UI/StatusPill";
+
+    /// <summary>Default "something happened" banner, top centre. Parts: Caption, Watch (button with Label).
+    /// Built for a 2560x1600 canvas (the game's HUD size).</summary>
+    public static GameObject BuildBanner(Transform parent)
+    {
+        var banner = new GameObject("DramaBanner", typeof(RectTransform), typeof(Image));
+        banner.transform.SetParent(parent, false);
         var rt = (RectTransform)banner.transform;
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);   // pinned to the top centre on any screen
         rt.pivot = new Vector2(0.5f, 1f);
@@ -153,7 +169,7 @@ public class DramaDirector : MonoBehaviour
         rt.sizeDelta = new Vector2(1300f, 130f);
         banner.GetComponent<Image>().color = new Color(0.08f, 0.1f, 0.14f, 0.88f);
 
-        caption = new GameObject("Caption", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+        var caption = new GameObject("Caption", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
         caption.transform.SetParent(banner.transform, false);
         var crt = caption.rectTransform;
         crt.anchorMin = new Vector2(0f, 0f); crt.anchorMax = new Vector2(1f, 1f);
@@ -164,7 +180,6 @@ public class DramaDirector : MonoBehaviour
         caption.textWrappingMode = TextWrappingModes.Normal;
 
         var buttonGo = new GameObject("Watch", typeof(RectTransform), typeof(Image), typeof(Button));
-        watchButton = buttonGo;
         buttonGo.transform.SetParent(banner.transform, false);
         var brt = (RectTransform)buttonGo.transform;
         brt.anchorMin = brt.anchorMax = new Vector2(1f, 0.5f);
@@ -172,22 +187,23 @@ public class DramaDirector : MonoBehaviour
         brt.anchoredPosition = new Vector2(-24f, 0f);
         brt.sizeDelta = new Vector2(280f, 96f);               // big enough for small fingers
         buttonGo.GetComponent<Image>().color = new Color(0.98f, 0.72f, 0.2f, 1f);
-        buttonGo.GetComponent<Button>().onClick.AddListener(Watch);
 
         var label = new GameObject("Label", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
         label.transform.SetParent(buttonGo.transform, false);
         var lrt = label.rectTransform;
         lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one; lrt.offsetMin = lrt.offsetMax = Vector2.zero;
-        label.text = "Watch";
+        label.text = StoryText.Get("DramaDirector.watch", "Watch");
         label.fontSize = 50f;
         label.color = new Color(0.2f, 0.12f, 0.02f, 1f);
         label.alignment = TextAlignmentOptions.Center;
+        return banner;
+    }
 
-        banner.SetActive(false);
-
-        // Status pill, top-right corner, above the animal card (bottom-right ran into the speed buttons).
-        var pill = new GameObject("Status", typeof(RectTransform), typeof(Image));
-        pill.transform.SetParent(canvasGo.transform, false);
+    /// <summary>Default status pill, top-right corner (old HUD only). Part: Text.</summary>
+    public static GameObject BuildStatusPill(Transform parent)
+    {
+        var pill = new GameObject("StatusPill", typeof(RectTransform), typeof(Image));
+        pill.transform.SetParent(parent, false);
         var prt = (RectTransform)pill.transform;
         prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(1f, 1f);
         prt.anchoredPosition = new Vector2(-40f, -170f);   // below the Play/Pause/Reset row, so narrow tablets don't overlap
@@ -195,7 +211,7 @@ public class DramaDirector : MonoBehaviour
         pill.GetComponent<Image>().color = new Color(0.08f, 0.1f, 0.14f, 0.75f);
         // display only; on 4:3 tablets the pill overlaps the HUD's Field Journal button and swallowed its taps
         pill.GetComponent<Image>().raycastTarget = false;
-        status = new GameObject("Text", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+        var status = new GameObject("Text", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
         status.raycastTarget = false;
         status.transform.SetParent(pill.transform, false);
         var srt = status.rectTransform;
@@ -205,5 +221,6 @@ public class DramaDirector : MonoBehaviour
         status.fontSizeMin = 24f;
         status.color = Color.white;
         status.alignment = TextAlignmentOptions.Center;
+        return pill;
     }
 }

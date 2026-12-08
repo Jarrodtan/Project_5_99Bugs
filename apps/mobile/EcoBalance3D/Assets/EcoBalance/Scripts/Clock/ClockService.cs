@@ -78,6 +78,19 @@ public class ClockService : MonoBehaviour, IClockProvider
             return;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // Holiday test key (96-day story is long to watch): N = jump to the next day's morning. Editor / dev builds only.
+        // The clock jumps; animals and grass don't live through the skipped hours, so use it to reach events, not to balance.
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        if (kb != null && Debug.isDebugBuild && kb.nKey.wasPressedThisFrame)
+        {
+            _day++;
+            _timeOfDay = Mathf.Clamp01(config.startTimeOfDay);
+            OnDayChanged?.Invoke(_day);
+            Debug.Log($"[Clock] Test skip: now Day {_day}.");
+        }
+#endif
+
         if (!IsEffectivelyRunning())
             return;
 
