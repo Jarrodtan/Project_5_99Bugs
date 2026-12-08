@@ -99,7 +99,9 @@ public class Mascot : MonoBehaviour
         // Free: the world builds behind Configuration. Hide the mascot and keep its line until the loading card is gone.
         // Holiday: Free's setup scene loads BEFORE the world starts loading, so the mascot used to show, hide for the
         // loading, then show again (a flash). Now it waits for the world in the setup scene too: one appearance.
-        if (LoadingOverlay.Active || (scene.name == ScreenFlow.Configuration && !ConfigurationScreen.WorldReady))
+        // Holiday: only a VISIBLE loading card holds the mascot back now; the menu shows at once (like Guided), so the
+        // mascot shows with it in the same frame, one appearance.
+        if (LoadingOverlay.CardShowing)
         {
             pendingScene = scene; pendingText = text;
             foreach (var root in scene.GetRootGameObjects())
@@ -198,6 +200,7 @@ public class Mascot : MonoBehaviour
     // (or with the voice switched off) just shows its text, so new lines never break anything.
 
     public const string VoicePref = "EcoBalance.MascotVoice";
+    static bool? voiceOn;
     static AudioSource voice;
     /// <summary>The voice line's source (AudioManager.MenuPause lets it talk before Start, pauses it on the Leave screen).</summary>
     public static AudioSource VoiceSource => voice;
@@ -205,8 +208,8 @@ public class Mascot : MonoBehaviour
     /// <summary>Mascot voice on/off (saved). Off stops the current line.</summary>
     public static bool VoiceOn
     {
-        get => PlayerPrefs.GetInt(VoicePref, 1) == 1;
-        set { PlayerPrefs.SetInt(VoicePref, value ? 1 : 0); if (!value) StopVoice(); }
+        get => voiceOn ??= PlayerPrefs.GetInt(VoicePref, 1) == 1;   // holiday: read once (PlayerPrefs reads could stall)
+        set { voiceOn = value; PlayerPrefs.SetInt(VoicePref, value ? 1 : 0); if (!value) StopVoice(); }
     }
 
     /// <summary>Clip file name for a line: FNV-1a 32-bit of the trimmed UTF-8 text (same as the Python script).</summary>
@@ -223,6 +226,22 @@ public class Mascot : MonoBehaviour
     {
         SceneManager.sceneUnloaded -= OnSceneUnloaded;   // Enter Play Mode skips domain reload: never hook twice
         SceneManager.sceneUnloaded += OnSceneUnloaded;
+        PreloadVoices();
+    }
+
+    // Holiday (frame spikes): the first time a line was spoken, Unity loaded its audio data right then and the whole game
+    // stopped for 300-500 ms (seen inside whichever script touched audio next). All voice lines are loaded once at
+    // game start instead (in the background, while the menus show), and kept, so speaking never has to load anything.
+    static readonly System.Collections.Generic.List<AudioClip> preloaded = new System.Collections.Generic.List<AudioClip>();
+    static void PreloadVoices()
+    {
+        if (preloaded.Count > 0) return;
+        foreach (var c in Resources.LoadAll<AudioClip>("MascotVoice"))
+        {
+            if (c == null) continue;
+            if (c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData();   // background load (Load In Background is on)
+            preloaded.Add(c);
+        }
     }
     static void OnSceneUnloaded(Scene _) => StopVoice();
 
@@ -231,7 +250,9 @@ public class Mascot : MonoBehaviour
     {
         StopVoice();
         if (!VoiceOn || string.IsNullOrEmpty(text)) return;
-        var clip = Resources.Load<AudioClip>("MascotVoice/" + ClipName(text));
+        AudioClip clip;
+        using (new Unity.Profiling.ProfilerMarker("Mascot.LoadVoice").Auto())   // holiday: shows in CULPRIT if loading the line is slow
+            clip = Resources.Load<AudioClip>("MascotVoice/" + ClipName(text));
         if (clip == null) return;
         if (voice == null)
         {

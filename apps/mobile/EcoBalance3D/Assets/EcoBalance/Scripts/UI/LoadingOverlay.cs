@@ -25,7 +25,11 @@ public class LoadingOverlay : MonoBehaviour
     /// <summary>True while the loading card is up (the mascot waits until it is gone).</summary>
     public static bool Active { get; private set; }
 
-    void OnEnable() { Active = true; Mascot.HoldForLoading(); }
+    /// <summary>True only while the loading card is actually shown (it is turned off: then the mascot never waits).</summary>
+    public static bool CardShowing => Active && ShowCard;
+
+    // Holiday: with the card off, hiding the mascot here made it flash (shown, hidden, shown again). Only hold it for a visible card.
+    void OnEnable() { Active = true; if (ShowCard) Mascot.HoldForLoading(); }
     void OnDestroy() { Active = false; Mascot.ShowPendingMenuLine(); }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

@@ -75,7 +75,7 @@ public class SimulationSpeedController : MonoBehaviour
             foreach (AudioSource audio in audioSources)
             {
                 if (audio != null)
-                    audio.UnPause();
+                    audio.mute = false;   // holiday: mute, not UnPause (stalls streamed clips 300-500 ms)
             }
         }
     }
@@ -100,7 +100,7 @@ public class SimulationSpeedController : MonoBehaviour
             foreach (AudioSource audio in audioSources)
             {
                 if (audio != null)
-                    audio.Pause();
+                    audio.mute = true;   // holiday: mute, not Pause (stalls streamed clips 300-500 ms)
             }
         }
     }
@@ -126,7 +126,7 @@ public class SimulationSpeedController : MonoBehaviour
             foreach (AudioSource audio in audioSources)
             {
                 if (audio != null)
-                    audio.UnPause();
+                    audio.mute = false;   // holiday: mute, not UnPause (stalls streamed clips 300-500 ms)
             }
         }
     }

@@ -284,6 +284,7 @@ public class AnimalAudio : MonoBehaviour
     bool CanCall()
     {
         if (idle == null || idle.Length == 0) { Why("no clips assigned"); return false; }
+        if (AudioPrefs.WorldSoundsMuted) { Why("loading / setup menu"); return false; }   // holiday: only music before Start
         if (source.isPlaying) { Why("already playing"); return false; }
         if (activeVoices >= MaxSimultaneous) { Why("too many voices"); return false; }
         if (Time.time < lastCallTime + personalCooldown) { Why("personal cooldown"); return false; }

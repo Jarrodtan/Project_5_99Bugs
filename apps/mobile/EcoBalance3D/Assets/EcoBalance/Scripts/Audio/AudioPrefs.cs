@@ -11,9 +11,17 @@ public static class AudioPrefs
 
     static float Get(string key) => PlayerPrefs.GetFloat(key, PlayerPrefs.GetFloat(OldKey, 1f));
 
-    public static float Music { get => Get(MusicKey); set { PlayerPrefs.SetFloat(MusicKey, value); Apply(); } }
-    public static float Voice { get => Get(VoiceKey); set { PlayerPrefs.SetFloat(VoiceKey, value); Apply(); } }
-    public static float Sounds { get => Get(SoundsKey); set { PlayerPrefs.SetFloat(SoundsKey, value); Apply(); } }
+    // Holiday (frame spikes): River and Ambient audio read these every frame, and each read went to PlayerPrefs
+    // (the Windows registry), which now and then stalled the game for 300-500 ms. Read once, then kept in memory;
+    // a slider change still saves to PlayerPrefs.
+    static float music = -1f, voice = -1f, sounds = -1f;
+    public static float Music { get => music >= 0f ? music : music = Get(MusicKey); set { music = value; PlayerPrefs.SetFloat(MusicKey, value); Apply(); } }
+    public static float Voice { get => voice >= 0f ? voice : voice = Get(VoiceKey); set { voice = value; PlayerPrefs.SetFloat(VoiceKey, value); Apply(); } }
+    public static float Sounds { get => sounds >= 0f ? sounds : sounds = Get(SoundsKey); set { sounds = value; PlayerPrefs.SetFloat(SoundsKey, value); Apply(); } }
+
+    /// <summary>Holiday (Free start): while the map loads and the Free setup menu is open, only the music plays.
+    /// The world's own sounds (river, animal calls, rain, ambience) wait until Start.</summary>
+    public static bool WorldSoundsMuted => ConfigurationScreen.Open || LoadingOverlay.Active;
 
     // M3 feedback "SFX too loud": quieter mix under the player's sliders (1 = the audio team's original level).
     const float SfxMix = 0.6f, AmbienceMix = 0.8f;

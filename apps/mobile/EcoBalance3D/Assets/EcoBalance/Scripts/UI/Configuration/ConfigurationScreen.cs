@@ -71,7 +71,8 @@ public class ConfigurationScreen : MonoBehaviour
     private void Start()
     {
         Open = configurationUI == null || configurationUI.activeSelf;
-        if (!WorldReady) HideUntilReady();
+        // Holiday: no longer hidden until the world is built (that made Free 1-2 s slower than Guided). Like Guided's card,
+        // the menu shows at once while the map builds behind it; LoadingOverlay's invisible blocker stops taps until ready.
         if (AudioManager.Instance != null)
         {
             AudioManager.Instance.simu.TransitionTo(0f);
