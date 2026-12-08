@@ -711,6 +711,7 @@ public class TerrainEditTool : MonoBehaviour
         // hooks buttons and sliders, and places it under the HUD row.
         bool fromPrefab = Resources.Load<GameObject>(PrefabPath) != null;
         var ui = UiPrefab.LoadOrBuild(PrefabPath, canvasGo.transform, BuildDefault);
+        ui.name = "TerrainEditUi";   // the prefab file is called TerrainEditPanel, like the panel inside it: rename so the parts are found
         toggleButton = UiPrefab.Part<Button>(ui, "EditTerrainBtn");
         toggleRect = (RectTransform)toggleButton.transform;
         toggleImage = toggleButton.GetComponent<Image>();
