@@ -206,6 +206,8 @@ public class HimalayaTerrainBuilder : MonoBehaviour
         if (previous != null && previous != td)
             DestroyImmediate(previous, allowDestroyingAssets: false);
 
+        LodSetup.ApplyTerrain(terrain);   // Apply terrain LOD settings (see LodSettings asset).
+
         IsBuilt = true;
         Debug.Log($"[Himalaya] Terrain built: {MinElevation:0}-{MaxElevation:0} m, {config.worldWidth:0} x {depth:0} units" +
                   (flatten ? " (flat cut)." : "."));

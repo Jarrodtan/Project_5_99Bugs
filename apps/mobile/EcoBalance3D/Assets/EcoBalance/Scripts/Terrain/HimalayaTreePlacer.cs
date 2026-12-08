@@ -164,6 +164,7 @@ public class HimalayaTreePlacer : MonoBehaviour
             vol.area = 1;   // built-in "Not Walkable"
             foreach (var r in go.GetComponentsInChildren<Renderer>())
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;   // tablet: shadows are the costly part
+            LodSetup.AddCull(go, LodSetup.TreeCull);   // Cull trees that are too small on screen to matter.
         }
         Debug.Log($"[Himalaya] Placed {trees.Count - skipped} UXGD tree objects ({skipped} skipped near water or grass).");
     }

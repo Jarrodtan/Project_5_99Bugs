@@ -828,18 +828,16 @@ public class AnimalBrain : MonoBehaviour
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): frees animals that jam in crowded (100-animal) runs.
         if (!TryGetComponent(out AgentUnstick _))
             gameObject.AddComponent<AgentUnstick>();
+        // Render LOD: distant animals are culled; AI LOD then treats them as off screen.
+        LodSetup.AddCull(gameObject, LodSetup.AnimalCull);
     }
 
     // [AI-GENERATED BEGIN] Claude Code (Claude Opus 5.5, claude-opus-5-5) - to be reviewed by Tan Wei Leong
-    // Holiday (tablet performance, "AI LOD"): an animal nobody can see, or one far from the camera, does not need
-    // to think every frame. Near and on screen: every frame. Far: every 2nd frame. Off screen: every 4th frame.
-    // Chasing, fleeing and caught animals always run every frame so hunts stay exact. The time of the skipped
-    // frames is added up (frameDt), so hunger, growing up and timers run at exactly the same speed as before.
-    // The NavMeshAgent keeps walking on its own between thinks; off-screen animals also skip leg animation.
-    const float LodNearMetres = 60f;
-    static int camFrame = -1;
-    static Vector3 camPos;
-    static bool haveCam;
+    // AI LOD: distant or off-screen animals run Think() less often to reduce CPU cost on tablets.
+    // Intervals come from LodSetup.AnimalThinkEvery and are tuned in the LodSettings asset.
+    // Time skipped between updates is accumulated in frameDt, so needs, ageing and timers are unaffected.
+    // Animals are staggered across frame slots (lodSlot) to spread the work evenly. The NavMeshAgent
+    // continues moving between updates, and procedural animation is paused while the animal is not visible.
     float pendingDt, frameDt;
     Renderer[] lodRenderers;
     ProcAnimator lodAnimator;
@@ -868,17 +866,8 @@ public class AnimalBrain : MonoBehaviour
             if (r != null && r.isVisible) { visible = true; break; }
         if (lodAnimator != null) lodAnimator.Culled = !visible;   // no leg animation nobody sees
 
-        if (IsCaught || CurrentAction == AnimalAction.Hunting || CurrentAction == AnimalAction.Fleeing) return 1;
-        if (!visible) return 4;
-        if (camFrame != Time.frameCount)
-        {
-            camFrame = Time.frameCount;
-            var cam = Camera.main;
-            haveCam = cam != null;
-            if (haveCam) camPos = cam.transform.position;
-        }
-        if (!haveCam) return 1;
-        return (transform.position - camPos).sqrMagnitude > LodNearMetres * LodNearMetres ? 2 : 1;
+        bool urgent = IsCaught || CurrentAction == AnimalAction.Hunting || CurrentAction == AnimalAction.Fleeing;
+        return LodSetup.AnimalThinkEvery(transform.position, visible, urgent);
     }
 
     void Think()

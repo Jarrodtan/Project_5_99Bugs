@@ -447,6 +447,7 @@ public class HimalayaResourcePlacer : MonoBehaviour
         patch.Configure(def);
         patch.RegrowPerSecond = grassRegrowPerSecond;
         patch.MinEdibleAmount = grassMinEdibleAmount;
+        LodSetup.AddCull(go, LodSetup.GrassCull);   // Render culling only; the patch remains active as a food source.
         spawned.Add(go);
     }
     // [AI-GENERATED END]
