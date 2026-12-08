@@ -131,9 +131,9 @@ public partial class GuidedChallenge : MonoBehaviour
         ResetChapters();
         instance = this;
         // Real animals and real deaths (Events mode), one model per animal so the counts match what children see.
-        var sim = FindFirstObjectByType<EcosystemSimulator>();
+        var sim = FindAnyObjectByType<EcosystemSimulator>();
         if (sim != null) sim.mode = EcosystemSimulator.SimulationMode.Events;
-        foreach (var sp in FindObjectsByType<CreatureSpawner>(FindObjectsSortMode.None)) sp.populationPerVisual = 1f;
+        foreach (var sp in FindObjectsByType<CreatureSpawner>()) sp.populationPerVisual = 1f;
         BuildEvents();
     }
 
@@ -423,7 +423,7 @@ public partial class GuidedChallenge : MonoBehaviour
         var scene = SceneManager.GetSceneByName(SimHud.GuidedSceneName);
         if (!scene.isLoaded) return false;
         foreach (var root in scene.GetRootGameObjects())
-            if (root.GetComponent<Canvas>() != null) shuminRoot = root.transform;
+            if (shuminRoot == null && root.GetComponent<Canvas>() != null && !root.name.StartsWith("[")) shuminRoot = root.transform;   // Shumin's canvas, not one made in code ([WeatherTab] ...)
         if (shuminRoot == null) return false;
         introPanel = Find(shuminRoot, "IntroPanel");
         eventPanel = Find(shuminRoot, "EventPanel");
@@ -488,7 +488,7 @@ public partial class GuidedChallenge : MonoBehaviour
         if (panel is RectTransform prt && prt.sizeDelta.x < 620f)
         {
             float right = prt.anchoredPosition.x + (1f - prt.pivot.x) * prt.sizeDelta.x;
-            if (Find(shuminRoot, "FieldJournalBtn") is RectTransform fj && fj.parent == prt.parent)
+            if (Find(shuminRoot, "FieldJournalBtn") is RectTransform fj && fj.parent == prt.parent && fj.anchorMin == prt.anchorMin)   // same anchor, else the numbers don't compare
                 right = Mathf.Min(right, fj.anchoredPosition.x - fj.pivot.x * fj.sizeDelta.x - 24f);
             prt.pivot = new Vector2(1f, prt.pivot.y);
             prt.sizeDelta = new Vector2(620f, prt.sizeDelta.y);
@@ -868,6 +868,7 @@ public partial class GuidedChallenge : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1200);
         scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         var root = canvasGo.transform;
 
         // Day counter, bottom-right (top is taken by Play/Pause/Reset, the banner and the season pill).

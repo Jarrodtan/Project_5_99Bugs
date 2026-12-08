@@ -205,7 +205,6 @@ public partial class GuidedChallenge
     RectTransform missionMedal;
     Button[] missionButtons;
     TextMeshProUGUI[] missionButtonLabels;
-    bool missionCardStyled;
 
     const float MissionButtonHeight = 95f, MissionButtonStep = 112f, MissionButtonBottom = 36f;
 
@@ -216,8 +215,6 @@ public partial class GuidedChallenge
         PopupOpen = true;
         if (speed != null) speed.Pause();
         Mascot.Hide();
-        if (!missionCardStyled) {   // always Shu Min's card look (rect, slightly rounded), like her event card
-            ScreenFlow.StyleLikeShumin(missionCard, null); missionCardStyled = true; }
         missionHeader.text = header;
         missionTitle.text = title;
         missionBody.text = body;
@@ -415,6 +412,7 @@ public partial class GuidedChallenge
             b.AddComponent<Button>();
             Label(b.transform, "", 34f, Color.white, 20f);
         }
+        ScreenFlow.StyleLikeShumin(cardGo, null);   // Shu Min's card look, baked in here so the prefab carries it and Design can change it in Unity
         return panel;
     }
 }

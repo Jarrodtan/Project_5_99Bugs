@@ -166,6 +166,7 @@ public class CaseDiscoveryToast : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1200);
         scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         // Holiday: the toast is a prefab designers can edit (Resources/UI/CaseDiscoveryToast); see UiPrefab.
         var root = UiPrefab.LoadOrBuild(PrefabPath, canvasGo.transform, BuildDefault);

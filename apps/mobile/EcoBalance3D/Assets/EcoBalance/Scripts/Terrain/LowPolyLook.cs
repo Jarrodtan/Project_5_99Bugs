@@ -82,7 +82,7 @@ public static class LowPolyLook
 
     static void TintWater(LowPolyStyle style)
     {
-        foreach (var mr in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+        foreach (var mr in Object.FindObjectsByType<MeshRenderer>())
         {
             if (mr.gameObject.name != "River" && mr.gameObject.name != "Water") continue;
             var m = mr.material;   // instance copy, the material asset stays unchanged

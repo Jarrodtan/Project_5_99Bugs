@@ -362,6 +362,7 @@ public class WildlifeChecklist : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(2560, 1600);
         scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         panel = Panel(canvasGo.transform, "Panel", CardColor);
         panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0f, 1f);

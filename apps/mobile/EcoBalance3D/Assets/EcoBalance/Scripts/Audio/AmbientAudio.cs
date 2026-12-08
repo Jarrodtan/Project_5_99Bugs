@@ -120,10 +120,14 @@ public class AmbientAudio : MonoBehaviour
     /// <summary>Call when the weather changes (true while it is raining).</summary>
     public void SetRaining(bool on) { raining = on; }
 
+    // Holiday (frame spikes): one Profiler marker per audio call, so a CULPRIT line inside AmbientAudio names the step.
+    static readonly Unity.Profiling.ProfilerMarker MNext = new Unity.Profiling.ProfilerMarker("Ambient.PlayNext"), MVol = new Unity.Profiling.ProfilerMarker("Ambient.Volume"),
+        MStop = new Unity.Profiling.ProfilerMarker("Ambient.Stop"), MRain = new Unity.Profiling.ProfilerMarker("Ambient.Rain"), MFreeze = new Unity.Profiling.ProfilerMarker("Ambient.Freeze");
+
     void Update()
     {
         float dt = Time.unscaledDeltaTime;
-        bool quiet = ConfigurationScreen.Open;   // stay silent behind the Free setup menu
+        bool quiet = AudioPrefs.WorldSoundsMuted;   // stay silent behind the Free setup menu
         if (speed == null) speed = FindAnyObjectByType<SimulationSpeedController>();
         bool paused = speed != null && !speed.IsRunning;
         float simSpeed = speed != null ? Mathf.Max(1f, speed.CurrentSpeed) : 1f;
@@ -131,7 +135,7 @@ public class AmbientAudio : MonoBehaviour
         // Pause: fade the music down, then freeze it so it doesn't move on while the clock is stopped.
         float pauseGoal = paused ? pausedVolume : 1f;
         pauseMul = Mathf.MoveTowards(pauseMul, pauseGoal, dt / Mathf.Max(0.05f, pauseFadeSeconds));
-        SetFrozen(paused && pausedVolume <= 0.001f && pauseMul <= 0.001f);
+        using (MFreeze.Auto()) SetFrozen(paused && pausedVolume <= 0.001f && pauseMul <= 0.001f);
 
         // Follow the day-night clock (it has no day/night event, so check it every frame).
         // The wait shrinks with the sim speed, so at 8x the music still changes with the day.
@@ -143,7 +147,7 @@ public class AmbientAudio : MonoBehaviour
         // Shorter crossfades when time runs fast.
         float fadeSecs = Mathf.Clamp(crossfadeSeconds / simSpeed, 0.75f, Mathf.Max(0.75f, crossfadeSeconds));
 
-        float vol = AudioPrefs.Sounds;   // the player's Sounds slider; ambience belongs to it
+        float vol; using (new Unity.Profiling.ProfilerMarker("Ambient.Prefs").Auto()) vol = AudioPrefs.Sounds;   // the player's Sounds slider; ambience belongs to it
 
         if (!frozen)
         {
@@ -158,7 +162,7 @@ public class AmbientAudio : MonoBehaviour
                     float fade = Mathf.Min(fadeSecs, cur.clip.length * 0.5f);
                     ending = cur.time > 0.5f && cur.clip.length - cur.time <= fade;
                 }
-                if (ending || !cur.isPlaying) PlayNext();
+                if (ending || !cur.isPlaying) using (MNext.Auto()) PlayNext();
             }
 
             float duck = raining ? musicWhileRaining : 1f;
@@ -169,12 +173,13 @@ public class AmbientAudio : MonoBehaviour
                 if (!s.isPlaying) continue;
                 float goal = quiet ? 0f : level[i] * musicVolume * duck * vol;
                 own[i] = Mathf.MoveTowards(own[i], goal, step);
-                s.volume = own[i] * pauseMul;
-                if (level[i] == 0f && own[i] <= 0.001f) s.Stop();
+                using (MVol.Auto()) s.volume = own[i] * pauseMul;
+                if (level[i] == 0f && own[i] <= 0.001f) using (MStop.Auto()) s.Stop();
             }
         }
 
         if (rain.clip != null)
+        using (MRain.Auto())
         {
             float rainGoal = raining && !paused && !quiet ? rainVolume * vol : 0f;
             if (rainGoal > 0f && !rain.isPlaying) rain.Play();
@@ -183,6 +188,7 @@ public class AmbientAudio : MonoBehaviour
         }
 
         if (debugLog && Time.unscaledTime >= nextReport)
+        using (new Unity.Profiling.ProfilerMarker("Ambient.Log").Auto())
         {
             nextReport = Time.unscaledTime + 5f;
             var a = music[active];
@@ -195,11 +201,10 @@ public class AmbientAudio : MonoBehaviour
     {
         if (freeze == frozen) return;
         frozen = freeze;
-        foreach (var s in music)
-        {
-            if (freeze) { if (s.isPlaying) s.Pause(); }
-            else s.UnPause();
-        }
+        // Holiday (frame spikes): Pause() / UnPause() on these long streamed tracks stopped the game for 300-500 ms
+        // every time the mascot paused or resumed the run. Mute instead: the track keeps streaming silently, then
+        // fades back in. Sounds the same to the player.
+        foreach (var s in music) s.mute = freeze;
     }
 
     // Fade the current track out and the next one in.

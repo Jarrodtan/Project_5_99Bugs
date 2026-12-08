@@ -24,9 +24,6 @@ public class CameraModeController : MonoBehaviour
     /// <summary>Species the player follows; Other Species watches the counterpart.</summary>
     public static string MainSpecies = "BlueSheep";
 
-    /// <summary>Top-centre offset in canvas units: one segmented "view" bar just under the Day / season banner.</summary>
-    public static readonly Vector2 BarAnchoredPosition = new Vector2(0f, -225f);
-
     public CameraMode Mode { get; private set; } = CameraMode.Free;
     public event Action<CameraMode> ModeChanged;
 
@@ -45,40 +42,7 @@ public class CameraModeController : MonoBehaviour
     int familyIndex;   // Free: which sheep the sheep button is on (tap again = next)
     bool followArmed;
 
-    GameObject canvasRoot;
-    Image[] modeButtons;
-    TextMeshProUGUI[] modeLabels;
-    static readonly Color IdleColor = new Color(0.08f, 0.1f, 0.14f, 0.88f);
-    static readonly Color ActiveColor = new Color(0.25f, 0.62f, 0.35f, 0.95f);
 
-    // Shu Min's look, borrowed from the simulation UI once it is on screen: cream pill (speed / Field Journal
-    // buttons) when idle, her green pill when active, Chewy font, dark ink text on cream.
-    static readonly Color Ink = new Color(0.22f, 0.16f, 0.1f);
-    Sprite creamSprite, greenSprite;
-    Image barImage;
-    bool styled;
-
-    void TryStyleLikeShumin()
-    {
-        if (styled || modeButtons == null) return;
-        creamSprite = ScreenFlow.ShuminSprite("SpeedBtn", "FieldJournalBtn");
-        greenSprite = ScreenFlow.ShuminSprite(ScreenFlow.GreenButtons);
-        if (creamSprite == null || greenSprite == null) return;   // UI not loaded yet: try again next frame
-        var font = ScreenFlow.ShuminFont("Chewy");
-        barImage.sprite = creamSprite;   // one cream pill holds all three; only the chosen view is green
-        barImage.type = Image.Type.Sliced;
-        barImage.color = Color.white;
-        var edge = barImage.gameObject.AddComponent<Outline>();
-        edge.effectColor = new Color(0.45f, 0.32f, 0.18f, 0.6f);
-        edge.effectDistance = new Vector2(2f, -2f);
-        for (int i = 0; i < modeButtons.Length; i++)
-        {
-            modeButtons[i].type = Image.Type.Sliced;
-            if (font != null) modeLabels[i].font = font;
-        }
-        styled = true;
-        RefreshHighlights();
-    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
@@ -95,9 +59,7 @@ public class CameraModeController : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += OnSceneLoaded;
-        BuildUI();
         EnsureAnchor();
-        SetBarVisible(false);
     }
 
     void OnDestroy()
@@ -112,12 +74,9 @@ public class CameraModeController : MonoBehaviour
         lead = null;
         activeList = null;
         followArmed = false;
-        styled = false;
         sideButtons = null;
         nextSideLookup = 0f;
-        if (freeCanvas != null) { Destroy(freeCanvas); freeCanvas = null; }   // rebuilt for the new scene if it is Free
         Mode = CameraMode.Free;
-        SetBarVisible(false);
         RefreshHighlights();
         UseFamilyStory();
     }
@@ -144,13 +103,8 @@ public class CameraModeController : MonoBehaviour
                     for (int i = 0; i < 3; i++)
                         if (found[i] == null && t.name == SideButtonNames[i]) found[i] = t;
         }
-        if (found[0] == null || found[1] == null || found[2] == null)
-        {
-            // Free's HUD (UI.unity) has no camera buttons: build the same three (sandbox: look around freely).
-            if (ScreenFlow.GuidedMode || !SimHud.Active) return false;
-            found = BuildFreeSideButtons();
-            if (found == null) return false;
-        }
+        // Both HUD scenes (Guided and Free) hold the three buttons; edit them there in Unity.
+        if (found[0] == null || found[1] == null || found[2] == null) return false;
         sideButtons = found;
         Hook(found[0], () => SetMode(CameraMode.Ecosystem));
         // Fixed roles: top = whole map, middle = always your family (Miloy or Snowy), bottom = the other species.
@@ -161,8 +115,8 @@ public class CameraModeController : MonoBehaviour
         SimHud.SetIcon(found[1].Find("Image"), SimHud.AnimalIcon(snowy));
         SimHud.SetIcon(found[2].Find("Image"), SimHud.AnimalIcon(!snowy));
         foreach (var t in found) t.SetAsLastSibling();   // in front of the mascot; hidden anyway while a card is open
-        if (freeCanvas == null)   // Guided: Shumin's buttons sit in her HUD canvas; lift them over the mascot's spotlight (90)
-            foreach (var t in found)
+        // Shumin's buttons sit in the HUD canvas; lift them over the mascot's spotlight (90).
+        foreach (var t in found)
             {
                 if (!t.TryGetComponent(out Canvas c)) c = t.gameObject.AddComponent<Canvas>();
                 c.overrideSorting = true;
@@ -171,58 +125,6 @@ public class CameraModeController : MonoBehaviour
             }
         RefreshHighlights();
         return true;
-    }
-
-    GameObject freeCanvas;
-
-    // Same size, art and place as Shumin's Guided buttons (her canvas is 2560x1600, buttons on the left edge).
-    Transform[] BuildFreeSideButtons()
-    {
-        var round = ScreenFlow.ShuminSprite("SettingBtn", "BackBtn");
-        if (round == null) return null;   // HUD art not there yet: try again shortly
-        if (freeCanvas != null) Destroy(freeCanvas);
-        freeCanvas = new GameObject("[Free Camera Buttons]", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        DontDestroyOnLoad(freeCanvas);   // removed again when the next scene loads (OnSceneLoaded)
-        var canvas = freeCanvas.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 92;   // in front of the mascot's spotlight (90); hidden while cards, journal or Leave are up
-        var scaler = freeCanvas.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(2560f, 1600f);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        var overview = Resources.LoadAll<Sprite>("CameraIcons/Overview");
-        // Holiday: same size and spacing as Guided's 135x144 buttons (the checklist now opens only from its tab,
-        // so it no longer needs this strip; Free's Help sits where Guided's does).
-        var style = UiStyle.Current;   // sizes/places: UiStyle.asset (Free mode camera buttons)
-        float[] ys = style.freeCameraButtonY;
-        var buttonSize = style.freeCameraButtonSize;
-        var iconSize = style.freeCameraIconSize;
-        var result = new Transform[3];
-        for (int i = 0; i < 3; i++)
-        {
-            var b = new GameObject(SideButtonNames[i], typeof(RectTransform), typeof(Image));
-            b.transform.SetParent(freeCanvas.transform, false);
-            var rt = (RectTransform)b.transform;
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(style.freeCameraButtonX, ys[Mathf.Min(i, ys.Length - 1)]);
-            rt.sizeDelta = buttonSize;
-            var bg = b.GetComponent<Image>();
-            bg.sprite = round;
-            bg.preserveAspect = true;
-
-            var icon = new GameObject("Image", typeof(RectTransform), typeof(Image));
-            icon.transform.SetParent(b.transform, false);
-            var irt = (RectTransform)icon.transform;
-            irt.anchorMin = irt.anchorMax = irt.pivot = new Vector2(0.5f, 0.5f);
-            irt.sizeDelta = iconSize;
-            var img = icon.GetComponent<Image>();
-            img.preserveAspect = true;
-            img.raycastTarget = false;
-            if (i == 0 && overview.Length > 0) img.sprite = overview[0];
-            result[i] = b.transform;
-        }
-        return result;
     }
 
     static void Hook(Transform t, UnityEngine.Events.UnityAction action)
@@ -256,10 +158,6 @@ public class CameraModeController : MonoBehaviour
         bool snowy = ScreenFlow.GuidedMode && FamilyManager.SelectedStory == FamilyStory.SnowLeopard;
         MainSpecies = snowy ? "SnowLeopard" : "BlueSheep";
         FamilySource = FamilyTransforms;
-        if (modeLabels == null) return;
-        bool guided = ScreenFlow.GuidedMode;
-        modeLabels[0].text = guided ? (snowy ? StoryText.Get("CameraModeController.follow_snowy", "Follow Snowy") : StoryText.Get("CameraModeController.follow_miloy", "Follow Miloy")) : (snowy ? StoryText.Get("CameraModeController.follow_leopards", "Follow leopards") : StoryText.Get("CameraModeController.follow_sheep", "Follow sheep"));
-        modeLabels[2].text = snowy ? StoryText.Get("CameraModeController.watch_sheep", "Watch sheep") : StoryText.Get("CameraModeController.watch_leopards", "Watch leopards");
     }
 
     static IReadOnlyList<Transform> FamilyTransforms()
@@ -317,15 +215,11 @@ public class CameraModeController : MonoBehaviour
 
     void Update()
     {
-        // Holiday: Free's camera buttons hide with the rest of the HUD before Start (loading / setup screen),
-        // so only Back and Settings show there, like the doc.
-        if (freeCanvas != null && freeCanvas.TryGetComponent(out Canvas fc) && fc.enabled == SimHud.HudHidden) fc.enabled = !SimHud.HudHidden;
         if (cam == null)
         {
             cam = FindAnyObjectByType<TerrainCameraController>();
             if (cam == null)
             {
-                SetBarVisible(false);
                 if (HookSideButtons()) SetSideVisible(false);   // Shumin's buttons start visible in her scene
                 return;
             }
@@ -337,14 +231,11 @@ public class CameraModeController : MonoBehaviour
         bool popup = ScreenFlow.GuidedMode && ((GuidedChallenge.PopupOpen && !GuidedChallenge.MissionSearching) || GuidedChallenge.IntroPending);   // nothing before Start; back while a mission asks the player to find things
         // Guided, or Free once its HUD is up (28 Nov: Free gets the same three side buttons, sandbox).
         bool show = (ScreenFlow.GuidedMode || (SimHud.Active && !ConfigurationScreen.Open)) && !ScreenFlow.JournalOpen && !ScreenFlow.LeaveOpen
-                    && !popup && !AnimalInfoUI.IsOpen && !SimHud.InspectionOpen;   // the view bar covered the inspection card's title
-        bool side = HookSideButtons();   // Shumin's left-edge buttons replace the top bar when present
+                    && !popup && !SimHud.InspectionOpen;   // the view bar covered the inspection card's title
+        HookSideButtons();
         SetSideVisible(show);
-        bool showBar = show && !side && ScreenFlow.GuidedMode;   // the old top bar never in Free
-        if (canvasRoot != null && canvasRoot.activeSelf != showBar) SetBarVisible(showBar);
         if (!show) return;
 
-        TryStyleLikeShumin();
         HandleHotkeys();
 
         // Animal tap (or DramaDirector / Mascot Follow) during Ecosystem leaves Free with no button lit.
@@ -394,8 +285,8 @@ public class CameraModeController : MonoBehaviour
     void HandleHotkeys()
     {
         var kb = Keyboard.current;
-        if (kb == null) return;
-        // 7/8/9 (not 1/2/3: those are the demo hotkeys in SimulationHotkeys). Numpad 1/2/3 still work.
+        if (kb == null || !Debug.isDebugBuild) return;   // Editor and Development builds only (tablets use the camera buttons)
+        // 7/8/9 (not 1/2/3: those are the test demo keys in SimulationHotkeys). Numpad 1/2/3 still work.
         if (kb.digit7Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame) SetMode(CameraMode.Family);
         if (kb.digit8Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame) SetMode(CameraMode.Ecosystem);
         if (kb.digit9Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame) SetMode(CameraMode.OtherSpecies);
@@ -535,70 +426,6 @@ public class CameraModeController : MonoBehaviour
         return new string(chars, 0, n);
     }
 
-    void BuildUI()
-    {
-        canvasRoot = new GameObject("CameraMode Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        canvasRoot.transform.SetParent(transform, false);
-        var canvas = canvasRoot.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 40;
-        var scaler = canvasRoot.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(2560, 1600);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        var bar = new GameObject("ModeBar", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup));
-        bar.transform.SetParent(canvasRoot.transform, false);
-        var brt = (RectTransform)bar.transform;
-        brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(0.5f, 1f);
-        brt.anchoredPosition = BarAnchoredPosition;
-        brt.sizeDelta = new Vector2(940f, 100f);   // same height as Field Journal / Ending Gallery
-        barImage = bar.GetComponent<Image>();
-        barImage.color = IdleColor;
-        var layout = bar.GetComponent<HorizontalLayoutGroup>();
-        layout.spacing = 4f;
-        layout.padding = new RectOffset(8, 8, 8, 8);
-        layout.childAlignment = TextAnchor.MiddleCenter;
-        layout.childControlWidth = true;
-        layout.childControlHeight = true;
-        layout.childForceExpandWidth = true;
-        layout.childForceExpandHeight = true;
-
-        modeButtons = new Image[3];
-        modeLabels = new TextMeshProUGUI[3];
-        string[] labels = { StoryText.Get("CameraModeController.follow_family", "Follow family"), StoryText.Get("CameraModeController.overview", "Overview"), StoryText.Get("CameraModeController.other_animals", "Other animals") };
-        CameraMode[] modes = { CameraMode.Family, CameraMode.Ecosystem, CameraMode.OtherSpecies };
-        for (int i = 0; i < 3; i++)
-        {
-            int idx = i;
-            var buttonGo = new GameObject(labels[i], typeof(RectTransform), typeof(Image), typeof(Button));
-            buttonGo.transform.SetParent(bar.transform, false);
-            modeButtons[i] = buttonGo.GetComponent<Image>();
-            modeButtons[i].color = IdleColor;
-            var btn = buttonGo.GetComponent<Button>();
-            var captured = modes[idx];
-            btn.onClick.AddListener(() => SetMode(captured));
-
-            var label = new GameObject("Label", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
-            label.transform.SetParent(buttonGo.transform, false);
-            var lrt = label.rectTransform;
-            lrt.anchorMin = Vector2.zero;
-            lrt.anchorMax = Vector2.one;
-            lrt.offsetMin = lrt.offsetMax = Vector2.zero;
-            label.text = labels[i];
-            label.fontSize = 34f;
-            label.color = Color.white;
-            label.alignment = TextAlignmentOptions.Center;
-            modeLabels[i] = label;
-        }
-        RefreshHighlights();
-    }
-
-    void SetBarVisible(bool on)
-    {
-        if (canvasRoot != null) canvasRoot.SetActive(on);
-    }
-
     void RefreshHighlights()
     {
         if (sideButtons != null)
@@ -608,19 +435,6 @@ public class CameraModeController : MonoBehaviour
             for (int i = 0; i < 3; i++)
                 if (sideButtons[i] != null && sideButtons[i].TryGetComponent(out Image img))
                     img.color = on[i] ? Color.white : new Color(1f, 1f, 1f, 0.6f);
-        }
-        if (modeButtons == null) return;
-        CameraMode[] modes = { CameraMode.Family, CameraMode.Ecosystem, CameraMode.OtherSpecies };
-        for (int i = 0; i < modeButtons.Length; i++)
-        {
-            bool on = Mode == modes[i];
-            if (styled)
-            {
-                modeButtons[i].sprite = greenSprite;
-                modeButtons[i].color = on ? Color.white : Color.clear;   // idle segments show the cream bar behind
-                modeLabels[i].color = on ? Color.white : Ink;
-            }
-            else modeButtons[i].color = on ? ActiveColor : IdleColor;
         }
     }
 }

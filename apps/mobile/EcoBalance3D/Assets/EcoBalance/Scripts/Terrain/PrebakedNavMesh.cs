@@ -45,7 +45,7 @@ public class PrebakedNavMesh : ScriptableObject
 
 #if UNITY_EDITOR
     const string AssetPath = "Assets/EcoBalance/Resources/PrebakedNavMesh.asset";
-    const int MaxEntries = 3;   // Guided Miloy, Guided Snowy, Free Exploration; oldest dropped
+    const int MaxEntries = 6;   // Guided Miloy, Guided Snowy, Free (with and without the live tree count) + spare; oldest dropped
 
     /// <summary>Editor only: stores a copy of a freshly baked NavMesh under this key.</summary>
     public static void SaveInEditor(string key, NavMeshData baked)

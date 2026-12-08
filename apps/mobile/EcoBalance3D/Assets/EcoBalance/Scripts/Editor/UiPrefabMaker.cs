@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Holiday: code-built UI becomes prefabs that UX/GD can edit without code.
-/// Menu EcoBalance > UI > Make UI Prefabs saves each code-built panel's default look as a prefab in
+/// Menu EcoBalance > Content > Regenerate UI Prefabs saves each code-built panel's default look as a prefab in
 /// Assets/EcoBalance/Resources/UI/. At runtime the scripts load the prefab if it exists, else build the default.
 /// An existing prefab is never overwritten (a designer may have edited it): delete it first to reset it.
 /// </summary>
@@ -32,6 +32,12 @@ public static class UiPrefabMaker
         made += Make(DramaDirector.StatusPrefab, DramaDirector.BuildStatusPill, null);
         made += Make(CaseDiscoveryToast.PrefabPath, CaseDiscoveryToast.BuildDefault, null);
         made += Make(HudIconTab.PrefabPath, HudIconTab.Build, null);   // holiday: round weather / mission button
+        made += Make(CollapsibleWeather.PrefabPath, CollapsibleWeather.Build, null);   // live weather pill
+        made += Make(ScreenFlow.LeaveBoxPrefab, ScreenFlow.BuildLeaveBox, null);       // Back > Leave? box
+        made += Make(ScreenFlow.VolumeBoxPrefab, ScreenFlow.BuildVolumeBox, null);     // Settings > sound sliders
+        made += Make(ScreenFlow.ResumeBoxPrefab, ScreenFlow.BuildResumeBox, null);     // Guided > Continue saved story?
+        made += Make(TerrainEditTool.PrefabPath, TerrainEditTool.BuildDefault, null);  // Free > Edit Terrain button + panel
+        made += Make(FieldJournalScreen.RowPrefab, FieldJournalScreen.BuildRow, null);    // Field Journal case / run row
 
         // Look settings for UI made while the game runs (name tags, weather line, terrain panel).
         string stylePath = "Assets/EcoBalance/Resources/" + UiStyle.Path + ".asset";

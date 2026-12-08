@@ -17,6 +17,19 @@
 | Lim Yan De | IMGD | Programmer |
 | Yusuf Bin Abdul Rahman Bahajjaj | IMGD | Programmer |
 
+### Who owns what (rule: code = logic, Unity = look)
+
+| Tech (RTIS / IMGD) works in C# | Design (UXGD) works in Unity and data files, no code |
+|---|---|
+| Simulation rules: animal AI, needs, hunting, pregnancy, grass, weather effects | Scenes: menus, HUD layout, cards, camera buttons, mascot placement |
+| Story engine: event director, missions, endings rules, save / load | UI prefabs in `Resources/UI/`: look, size, position, colours, fonts, sprites (keep object names) |
+| Hooking buttons, filling text and numbers into the UI by object name | `UiStyle` (tab positions, name tags, terrain panel colours), `LowPolyStyle` (world colours) |
+| Tools: Regenerate UI Prefabs, NavMesh pre-bake, CI builds, tests, performance | Wording: `Resources/Guided/StoryText.json`; events and choices: `Events.json` |
+| Data-made visuals: graphs, list rows, confetti, river mesh, terrain brush | Balance numbers: `Resources/Config/GameTuning`, animal prefab stats (with Tech) |
+| Reviewing that new UI is a prefab or scene object, not built in code | Art: icons, illustrations, low-poly models, audio clips (drop-in replacements, same names) |
+
+Hand-off: Design changes a prefab / scene / JSON and tests in Play; Tech is only needed when something new must *happen* (new button action, new rule, new kind of data). See "What Design can change without code" in section 12.
+
 ## 2. Title
 
 **EcoBalance** (working title during concept: *EcoLab 3D*)
@@ -126,14 +139,32 @@ Simulation rules follow the research document (Simulation Logic tab); see [archi
 | Text with live numbers ("Day {0}", "{0} is eating grass") | `Resources/Guided/StoryText.json` | Keep the `{0}`, `{1}` markers: the game puts the numbers / names there. |
 | Left round tabs (weather, mission): button look, picture, position, size, seconds open | `Resources/UI/HudIconTab` prefab, `Resources/UI/Icons/Weather.png` / `Mission.png`, `Resources/UI/UiStyle` (Left round tabs) | Same round button as the camera buttons; the panel opens to its right. |
 | All player-facing text: mascot lines (FE-M / GE-M ids), chapters, missions and badges, decision cards and choices, contextual questions, Field Journal (facts, labels, notes), endings and gallery, wildlife checklist, planting, fire, family picker | `Resources/Guided/StoryText.json` (key / text) | Missing key or bad JSON falls back to the doc text. A changed line plays without its recorded voice clip. |
-| Stats card, mission tracker, mission complete, daily tracker + card, chapter card, Watch banner, status pill, case toast | `Assets/EcoBalance/Resources/UI/*.prefab` | Move, resize, recolour, swap sprites and fonts. **Keep object names** (e.g. `Name`, `FullnessFill`): the game finds parts by name |
-| Name tags, ground ring, weather line, Edit Terrain panel | `Resources/UI/UiStyle.asset` | Colours, sizes, positions in the Inspector |
+| Stats card, mission tracker, mission complete, daily tracker + card, chapter card, Watch banner, status pill, case toast, weather pill, Leave box, sound settings, continue-story box, Edit Terrain button + panel | `Assets/EcoBalance/Resources/UI/*.prefab` | Move, resize, recolour, swap sprites and fonts. **Keep object names** (e.g. `Name`, `FullnessFill`): the game finds parts by name |
+| Name tags, ground ring, weather tab position, Edit Terrain panel colours and scale | `Resources/UI/UiStyle.asset` | Colours, sizes, positions in the Inspector |
+| Ending pictures | `Resources/UI/Endings/END01.png` ... `END05.png` (END01 Thriving, END02 Fragile, END03 Predator-Free, END04 Disappearing Herd, END05 Collapse) | Missing file = the code-drawn placeholder. Locked endings show the picture darkened with "?" |
+| Confetti and snow (amount, colours, size, speed, seconds); Field Journal graph (line colours, thickness, dots, grid, label size) | `Resources/UI/UiStyle.asset` (Confetti, Field Journal graph) | The shapes come from the game's numbers; the look is here |
+| Field Journal list rows (Investigations, My Runs) | `Resources/UI/JournalRow.prefab` | Keep names `Title`, `Sub`, `Pill`, `PillText`. Row / pill state colours: the FieldJournalScreen object's Inspector |
 | Terrain and water colours | `Resources/LowPolyStyle.asset` (if missing: right-click > Create > LowPolyStyle in Resources) | Flat colour per layer, snow in Winter |
 | Stats card icons (heart = Health, meat = Snowy's food) | `Resources/UI/Icons/Heart.png`, `Meat.png` | Placeholders drawn by Tech: replace the PNGs, same names. Leaf and drop are Shu Min's (Icons Assets) |
 | Guided events | `Resources/Guided/Events.json` | Text, choices, effects, days |
-| Scene UI (event cards, mascot, endings, gallery, menus) | The scenes themselves | Already Shu Min's UI |
+| Scene UI (event cards, mascot, endings, gallery, menus, camera buttons in both HUD scenes) | The scenes themselves | Already Shu Min's UI |
 
-To reset a prefab to the default look, delete it and run EcoBalance > UI > Make UI Prefabs.
+To reset a prefab to the default look, delete it and run EcoBalance > Content > Regenerate UI Prefabs.
+
+### EcoBalance menu (Unity top bar)
+
+| Menu | What it does | Who |
+|---|---|---|
+| Start Play Mode from Home Screen | Play always starts at HomeScreen; untick to play the open scene | All |
+| Content > Species Creator... | Window to set up a new animal species | Tech / Design |
+| Content > Regenerate UI Prefabs | Makes any missing UI prefab in `Resources/UI` (never overwrites an edited one). Open GuidedExplorationHUD first for Shu Min's look | Tech |
+| Data > Player Text (StoryText.json) | All on-screen wording | Design |
+| Data > Story Events (Events.json) | Guided events, choices, effects, days | Design |
+| Data > Game Balance (GameTuning) | Balance numbers, edit in the Inspector | Design / Tech |
+| Data > UI Layout and Colours (UiStyle) | Tab positions, name tags, confetti, journal graph, terrain panel colours | Design |
+| Data > Validate Story Data | Checks the JSON files for mistakes before Play | Design |
+| Build > Android APK (Release) | Submission build | Tech |
+| Build > Android APK (Development, test keys on) | Tablet test build: test keys N / M / 5, profiler | Tech |
 
 ---
 *Compiled from the team's concept draft, M1 Feature Plan and milestone workbook. Formatted with AI assistance (Claude Code, Claude Opus 5.5) by Tan Wei Leong.*
