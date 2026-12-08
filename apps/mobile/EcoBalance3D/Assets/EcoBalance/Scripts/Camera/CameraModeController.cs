@@ -286,7 +286,7 @@ public class CameraModeController : MonoBehaviour
     {
         var kb = Keyboard.current;
         if (kb == null) return;
-        // 7/8/9 (not 1/2/3: those are the demo hotkeys in SimulationHotkeys). Numpad 1/2/3 still work.
+        // 7/8/9 (not 1/2/3: those are the test demo keys in SimulationHotkeys). Numpad 1/2/3 still work.
         if (kb.digit7Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame) SetMode(CameraMode.Family);
         if (kb.digit8Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame) SetMode(CameraMode.Ecosystem);
         if (kb.digit9Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame) SetMode(CameraMode.OtherSpecies);
