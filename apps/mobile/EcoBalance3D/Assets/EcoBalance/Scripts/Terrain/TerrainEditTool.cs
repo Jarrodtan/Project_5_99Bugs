@@ -718,7 +718,8 @@ public class TerrainEditTool : MonoBehaviour
         toggleLabel = UiPrefab.Part<TMP_Text>(toggleButton.gameObject, "Text");
         toggleLabel.text = StoryText.Get("TerrainEditTool.edit_terrain", "Edit Terrain");
         toggleButton.onClick.AddListener(TogglePanel);
-        if (fromPrefab) hudLookCopied = fontApplied = true;   // the prefab already has the designer's look
+        lookFromPrefab = fromPrefab;
+        if (fromPrefab) fontApplied = true;   // the prefab already has the designer's look
         else StyleLikeHud();
 
         panel = (RectTransform)UiPrefab.PartGo(ui, "TerrainEditPanel").transform;
@@ -938,10 +939,14 @@ public class TerrainEditTool : MonoBehaviour
         toggleLabel.fontSize = 24f;
     }
 
+    bool lookFromPrefab;
+
+    /// <summary>True once the HUD has loaded (the button waits for it, like the rest of the HUD). A prefab keeps its own look.</summary>
     bool CopyHudLook()
     {
         var src = GameObject.Find("FieldJournalBtn");
         if (src == null || !src.TryGetComponent(out Image img) || img.sprite == null) return false;
+        if (lookFromPrefab) return true;
         toggleImage.sprite = img.sprite;
         toggleImage.type = img.type;
         toggleImage.pixelsPerUnitMultiplier = img.pixelsPerUnitMultiplier;
