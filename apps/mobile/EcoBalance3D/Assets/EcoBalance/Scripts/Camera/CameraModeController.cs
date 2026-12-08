@@ -205,8 +205,10 @@ public class CameraModeController : MonoBehaviour
             var b = new GameObject(SideButtonNames[i], typeof(RectTransform), typeof(Image));
             b.transform.SetParent(freeCanvas.transform, false);
             var rt = (RectTransform)b.transform;
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(style.freeCameraButtonX, ys[Mathf.Min(i, ys.Length - 1)]);
+            // pinned to the left edge (like the Guided camera buttons); +1280 turns "from the centre" into "from the left edge"
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(style.freeCameraButtonX + 1280f, ys[Mathf.Min(i, ys.Length - 1)]);
             rt.sizeDelta = buttonSize;
             var bg = b.GetComponent<Image>();
             bg.sprite = round;
