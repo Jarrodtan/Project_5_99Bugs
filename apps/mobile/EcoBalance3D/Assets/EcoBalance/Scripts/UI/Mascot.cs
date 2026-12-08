@@ -377,7 +377,7 @@ public class Mascot : MonoBehaviour
         }
         if (watchTarget != null)
         {
-            var cam = FindFirstObjectByType<TerrainCameraController>();
+            var cam = FindAnyObjectByType<TerrainCameraController>();
             if (cam != null) cam.Follow(watchTarget);
             Dismiss();
             return;
@@ -391,7 +391,7 @@ public class Mascot : MonoBehaviour
     bool pausedSim;
     void PauseSimWhileTalking()
     {
-        var sim = FindFirstObjectByType<SimulationSpeedController>();
+        var sim = FindAnyObjectByType<SimulationSpeedController>();
         if (sim == null || !sim.IsRunning) return;
         sim.Pause();
         pausedSim = true;
@@ -401,7 +401,7 @@ public class Mascot : MonoBehaviour
     {
         if (!pausedSim) return;
         pausedSim = false;
-        var sim = FindFirstObjectByType<SimulationSpeedController>();
+        var sim = FindAnyObjectByType<SimulationSpeedController>();
         if (sim != null && !sim.IsRunning && !ModalOpen()) sim.Play();
     }
 

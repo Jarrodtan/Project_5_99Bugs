@@ -47,7 +47,7 @@ public class LoadingOverlay : MonoBehaviour
         // Holiday bug fix: even without the card, an invisible blocker stays on top while the map builds, so
         // nothing (Ecosystem Overview details, camera buttons, ...) can be tapped half-loaded.
         if (scene.name != ScreenFlow.Simulation) return;
-        var b = FindFirstObjectByType<HimalayaWorldBuilder>();
+        var b = FindAnyObjectByType<HimalayaWorldBuilder>();
         if (b == null || b.IsReady) return;
         var go = new GameObject("[Loading Overlay]");
         SceneManager.MoveGameObjectToScene(go, scene);   // goes away with the scene

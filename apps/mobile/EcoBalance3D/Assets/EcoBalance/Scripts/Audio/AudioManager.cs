@@ -97,7 +97,7 @@ public class AudioManager : MonoBehaviour
         if (duckSources == null || Time.unscaledTime >= nextDuckScan)
         {
             nextDuckScan = Time.unscaledTime + 0.5f;
-            duckSources = Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
+            duckSources = Object.FindObjectsByType<AudioSource>();
         }
         foreach (var src in duckSources)
         {
@@ -126,7 +126,7 @@ public class AudioManager : MonoBehaviour
         if (Time.unscaledTime < nextScan) return;
         nextScan = Time.unscaledTime + 0.2f;
         var voice = Mascot.VoiceSource;
-        foreach (var s in Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+        foreach (var s in Object.FindObjectsByType<AudioSource>())
         {
             if (s == null || !s.isPlaying || IsMusic(s)) continue;
             if (s == voice && !pauseVoice) continue;

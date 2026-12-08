@@ -57,7 +57,8 @@ public class PerfReport : MonoBehaviour
     // Holiday (frame spikes): the Console markers stop at "Update.ScriptRunBehaviourUpdate". The Editor's own Profiler
     // knows which script it was, so PerfReport records with it and, on a spike, walks that frame's call tree and logs
     // "[Perf] CULPRIT ..." with the path of the biggest calls. Editor only; costs a little while recording.
-    const bool FindCulprit = true;
+    // Off for submission: set to true again only while hunting a spike in the Editor.
+    const bool FindCulprit = false;
     int culpritFrame = -1, culpritTries;
     float culpritMs;
 

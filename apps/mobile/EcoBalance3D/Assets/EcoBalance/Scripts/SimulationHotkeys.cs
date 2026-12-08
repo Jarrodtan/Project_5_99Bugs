@@ -19,7 +19,7 @@ public class SimulationHotkeys : MonoBehaviour
         if (scene.name != SimulationScene)
             return;
 
-        if (FindFirstObjectByType<SimulationHotkeys>() != null)
+        if (FindAnyObjectByType<SimulationHotkeys>() != null)
             return;
 
         GameObject controller = new GameObject("[SimulationHotkeys]");
@@ -45,7 +45,7 @@ public class SimulationHotkeys : MonoBehaviour
             return;
 
         GuidedChallenge challenge =
-            FindFirstObjectByType<GuidedChallenge>();
+            FindAnyObjectByType<GuidedChallenge>();
 
         if (challenge == null)
         {

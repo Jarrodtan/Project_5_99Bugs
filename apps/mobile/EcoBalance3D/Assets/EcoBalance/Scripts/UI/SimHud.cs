@@ -46,7 +46,7 @@ public class SimHud : MonoBehaviour
             if (root.GetComponent<EventSystem>() != null)
             {
                 bool another = false;
-                foreach (var es in FindObjectsByType<EventSystem>(FindObjectsSortMode.None)) if (es.gameObject != root) another = true;
+                foreach (var es in FindObjectsByType<EventSystem>()) if (es.gameObject != root) another = true;
                 if (another) root.SetActive(false);
                 continue;
             }
@@ -136,8 +136,8 @@ public class SimHud : MonoBehaviour
             if (!byName.TryGetValue(key, out var l)) byName[key] = l = new List<Transform>();
             l.Add(t);
         }
-        speed = FindFirstObjectByType<SimulationSpeedController>();
-        clock = FindFirstObjectByType<ClockService>();
+        speed = FindAnyObjectByType<SimulationSpeedController>();
+        clock = FindAnyObjectByType<ClockService>();
         Active = true;
         SeeThrough();
 
@@ -401,9 +401,9 @@ public class SimHud : MonoBehaviour
         if (started) return;
         float waited = Time.unscaledTime - hudLoadedAt;
         if (ScreenFlow.GuidedMode)
-            started = FindFirstObjectByType<GuidedChallenge>() != null ? !GuidedChallenge.IntroPending : waited > 3f;
+            started = FindAnyObjectByType<GuidedChallenge>() != null ? !GuidedChallenge.IntroPending : waited > 3f;
         else
-            started = FindFirstObjectByType<ConfigurationScreen>() != null ? !ConfigurationScreen.Open : waited > 3f;
+            started = FindAnyObjectByType<ConfigurationScreen>() != null ? !ConfigurationScreen.Open : waited > 3f;
     }
     public static bool HudHidden => BeforeStart || ScreenFlow.LeaveOpen || ScreenFlow.JournalOpen;   // holiday: round tabs no longer show over the Field Journal
     void HideBeforeStart()
@@ -481,7 +481,7 @@ public class SimHud : MonoBehaviour
         // models didn't match the numbers chosen on the setup screen. Free shows the simulator's real populations.
         if (!ScreenFlow.GuidedMode)
         {
-            var simulator = FindFirstObjectByType<EcosystemSimulator>();
+            var simulator = FindAnyObjectByType<EcosystemSimulator>();
             if (simulator != null && simulator.populations.Count > 0)
             {
                 sheep = leopards = 0;
@@ -930,7 +930,7 @@ public class EcoClock : MonoBehaviour
 
     void Update()
     {
-        if (speed == null && Time.unscaledTime > nextLook) { nextLook = Time.unscaledTime + 1f; speed = FindFirstObjectByType<SimulationSpeedController>(); }
+        if (speed == null && Time.unscaledTime > nextLook) { nextLook = Time.unscaledTime + 1f; speed = FindAnyObjectByType<SimulationSpeedController>(); }
         bool running = (speed == null || speed.IsRunning) && !SimHud.Frozen;   // Pause button / Leave screen / cards pause the controller; holiday: river and grass also still before Start (Guided intro)
         if (running) t += Time.deltaTime;   // scaled time: also stops while timeScale is 0 (setup menu)
         if (t > 10000f) t -= 10000f;   // keep float precision (ripples repeat long before this)

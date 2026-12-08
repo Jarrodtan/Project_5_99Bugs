@@ -158,8 +158,8 @@ public class ContextualQuestions : MonoBehaviour
     void Start()
     {
         BuildQuestions();
-        clock = FindFirstObjectByType<ClockService>();
-        speed = FindFirstObjectByType<SimulationSpeedController>();
+        clock = FindAnyObjectByType<ClockService>();
+        speed = FindAnyObjectByType<SimulationSpeedController>();
         predictionPanel = Find(root, "PredictionPanel");
         confirmPanel = Find(root, "ConfirmPredictionPanel");
         occurredPanel = Find(root, "EventOccuredPanel");

@@ -315,7 +315,7 @@ public class FieldJournalScreen : MonoBehaviour
     /// there was no way back). Now Back first returns to the Ecosystem cards; true when it did that.</summary>
     public static bool BackInside()
     {
-        var j = FindFirstObjectByType<FieldJournalScreen>();
+        var j = FindAnyObjectByType<FieldJournalScreen>();
         if (j == null || j.infoPage == null || !j.infoPage.activeSelf) return false;
         j.Show(Page.Ecosystem);
         return true;

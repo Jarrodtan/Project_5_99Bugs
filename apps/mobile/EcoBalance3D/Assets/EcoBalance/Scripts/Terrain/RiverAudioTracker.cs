@@ -88,7 +88,7 @@ public class RiverAudioTracker : MonoBehaviour
             // Water that appears later (lakes, side streams, online river data) joins in.
             if (Time.unscaledTime >= refindAt) { refindAt = Time.unscaledTime + 10f; FindWater(); }
             // The camera hands its AudioListener to an "ears" point on the ground: always use the enabled one.
-            foreach (var l in FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+            foreach (var l in FindObjectsByType<AudioListener>())
                 if (l.isActiveAndEnabled) { listener = l.transform; break; }
             UpdateTarget();
             yield return new WaitForSeconds(0.2f);
@@ -129,7 +129,7 @@ public class RiverAudioTracker : MonoBehaviour
         foreach (var t in HimalayaRiver.Tributaries) AddLine(t);
         // Holiday (frame spikes): ran every 10 s and listed every Transform in the scene TWICE (thousands of grass
         // tufts and rocks). One pass now.
-        foreach (Transform t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+        foreach (Transform t in FindObjectsByType<Transform>())
         {
             string n = t.name;
             if (n.StartsWith("Lake") || n.StartsWith("Stream") || n.StartsWith("Glacier stream"))

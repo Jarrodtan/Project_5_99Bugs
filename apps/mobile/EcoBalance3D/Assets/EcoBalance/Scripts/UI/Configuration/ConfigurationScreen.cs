@@ -28,7 +28,7 @@ public class ConfigurationScreen : MonoBehaviour
     {
         get
         {
-            var b = FindFirstObjectByType<HimalayaWorldBuilder>();
+            var b = FindAnyObjectByType<HimalayaWorldBuilder>();
             if (b != null) return b.IsReady;
             return SceneManager.GetSceneByName(ScreenFlow.Simulation).isLoaded;   // loaded with no builder: nothing to wait for
         }

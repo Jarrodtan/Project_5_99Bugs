@@ -128,7 +128,7 @@ public class DayNightLighting : MonoBehaviour
         if (!_gradeSearched)
         {
             _gradeSearched = true;
-            var vol = FindFirstObjectByType<UnityEngine.Rendering.Volume>();
+            var vol = FindAnyObjectByType<UnityEngine.Rendering.Volume>();
             if (vol != null && vol.isGlobal && vol.profile.TryGet(out _grade))
             {
                 _dayExposure = _grade.postExposure.overrideState ? _grade.postExposure.value : 0f;
