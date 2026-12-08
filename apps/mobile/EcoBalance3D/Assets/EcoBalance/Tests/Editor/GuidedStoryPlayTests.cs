@@ -188,7 +188,7 @@ public class GuidedStoryPlayTests
         yield return Wait(0.3f);
         Assert.IsTrue(ScreenFlow.LeaveOpen, "Leave box open");
         Shot("40_leave_box");
-        var startOver = AnyButton("Start over");
+        var startOver = AnyButton("RestartBtn");
         Assert.IsNotNull(startOver, "Restart Story in the Leave box");
         startOver.onClick.Invoke();
         yield return Until(() => SimHud.Active && Object.FindAnyObjectByType<GuidedChallenge>() != null && Object.FindAnyObjectByType<GuidedChallenge>() != replay, 40f, "Start over to restart the story");

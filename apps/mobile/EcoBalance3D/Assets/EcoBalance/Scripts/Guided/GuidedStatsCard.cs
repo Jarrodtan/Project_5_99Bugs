@@ -16,7 +16,7 @@ using UnityEngine.UI;
 /// DESIGNERS: the look lives in the prefab Assets/EcoBalance/Resources/UI/GuidedStatsCard.prefab. Open it, move,
 /// resize, recolour, change fonts / sprites / padding, save. Keep the object NAMES (Card, Name, Toggle, Details,
 /// FullnessFill, ...) because the script finds parts by name. Bar colours are read from each Fill's colour.
-/// No prefab = the script builds the default look below. Menu "EcoBalance/UI/Make UI Prefabs" (re)creates it.
+/// No prefab = the script builds the default look below. Menu EcoBalance > Content > Regenerate UI Prefabs (re)creates it.
 /// </summary>
 public class GuidedStatsCard : MonoBehaviour
 {
@@ -244,7 +244,7 @@ public class GuidedStatsCard : MonoBehaviour
         return null;
     }
 
-    // ---------- Default look (also what "Make UI Prefabs" saves as the prefab) ----------
+    // ---------- Default look (also what "Regenerate UI Prefabs" saves as the prefab) ----------
 
     public static GameObject BuildDefault(Transform parent)
     {

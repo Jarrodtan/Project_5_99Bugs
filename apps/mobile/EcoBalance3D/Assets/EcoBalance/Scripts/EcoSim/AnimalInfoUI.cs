@@ -46,9 +46,8 @@ public class AnimalInfoUI : MonoBehaviour
     public void ShowAnimal(AnimalBrain animal)
     {
         if (animal == null || Suppressed) return;
-        bool isNew = animal != selectedAnimal;
         selectedAnimal = animal;
-        if (isNew && popSound != null && uiAudio != null) uiAudio.PlayOneShot(popSound, popVolume * AudioPrefs.Sounds);
+        if (popSound != null && uiAudio != null) uiAudio.PlayOneShot(popSound, popVolume * AudioPrefs.Sounds);   // every tap, as before
     }
 
     /// <summary>Clears the pick (name kept from the old card).</summary>

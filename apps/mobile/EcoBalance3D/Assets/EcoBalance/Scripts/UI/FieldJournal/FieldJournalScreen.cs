@@ -519,26 +519,77 @@ public class FieldJournalScreen : MonoBehaviour
         bool open = cases.IsUnlocked(c);
         bool isNew = seen.IsNew(cases.Journal, c.Key);
 
-        var row = Box(listContent, $"Case_{index + 1}", Vector2.zero, Vector2.zero, index == selected ? RowSelected : Row);
-        var le = row.gameObject.AddComponent<LayoutElement>();
-        le.preferredHeight = 150f;
         int i = index;
-        row.gameObject.AddComponent<Button>().onClick.AddListener(() => Select(i));
+        var (label, color) = isNew ? (StoryText.Get("FieldJournalScreen.new", "NEW"), Orange) : open ? (StoryText.Get("FieldJournalScreen.solved", "SOLVED"), Green) : (StoryText.Get("FieldJournalScreen.locked", "LOCKED"), Grey);
+        MakeRow(listContent, $"Case_{index + 1}", index == selected, () => Select(i),
+            open ? StoryText.Format("FieldJournalScreen.discovery_row", "{0}: {1}", c.Key, c.title) : StoryText.Format("FieldJournalScreen.discovery_row_locked", "{0}: ???", c.Key),
+            open ? Ink : Muted,
+            open ? StoryText.Get("FieldJournalScreen.discovered_tap_to_read_what", "Discovered. Tap to read what happened.") : StoryText.Get("FieldJournalScreen.not_discovered_yet_tap_for", "Not discovered yet. Tap for a clue."),
+            label, color);
+    }
 
-        var title = Text(row, open ? StoryText.Format("FieldJournalScreen.discovery_row", "{0}: {1}", c.Key, c.title) : StoryText.Format("FieldJournalScreen.discovery_row_locked", "{0}: ???", c.Key), 40f, open ? Ink : Muted, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+    // ---------- List rows (Investigations, My Runs): one prefab, Resources/UI/JournalRow ----------
+    // Design edits the row's look in Unity (size, sprite, fonts, where Title / Sub / Pill sit); keep the part names.
+    // Code copies it once per case / run and fills the words; row and pill colours are the state colours set on
+    // this screen in the Inspector (row, rowSelected, green, orange, grey).
+    public const string RowPrefab = "UI/JournalRow";
+
+    void MakeRow(Transform parent, string name, bool isSelected, UnityEngine.Events.UnityAction onTap,
+                 string title, Color titleColor, string sub, string pill, Color pillColor)
+    {
+        var row = UiPrefab.LoadOrBuild(RowPrefab, parent, BuildRow);
+        row.name = name;
+        var bg = row.GetComponent<Image>();
+        if (bg != null) bg.color = isSelected ? RowSelected : Row;
+        UiPrefab.GetOrAdd<Button>(row).onClick.AddListener(onTap);
+        var t = UiPrefab.Part<TMP_Text>(row, "Title"); if (t != null) { t.text = title; t.color = titleColor; }
+        var s2 = UiPrefab.Part<TMP_Text>(row, "Sub"); if (s2 != null) { s2.text = sub; s2.color = Muted; }
+        var p = UiPrefab.Part<Image>(row, "Pill"); if (p != null) p.color = pillColor;
+        var pt = UiPrefab.Part<TMP_Text>(row, "PillText"); if (pt != null) pt.text = pill;
+    }
+
+    /// <summary>Default row look (EcoBalance > Content > Regenerate UI Prefabs, or when the prefab is missing).</summary>
+    public static GameObject BuildRow(Transform parent)
+    {
+        var font = ScreenFlow.ShuminFont("Playpen");
+        TextMeshProUGUI T(Transform p, string n, float size, FontStyles style, TextAlignmentOptions align, Color c)
+        {
+            var t = new GameObject(n, typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            t.transform.SetParent(p, false);
+            if (font != null) t.font = font;
+            t.fontSize = size; t.fontStyle = style; t.alignment = align; t.color = c;
+            ScreenFlow.UseRealBold(t);
+            t.raycastTarget = false; t.richText = true;
+            t.enableAutoSizing = true; t.fontSizeMax = size; t.fontSizeMin = size * 0.55f;
+            return t;
+        }
+        var go = new GameObject("JournalRow", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
+        go.transform.SetParent(parent, false);
+        go.GetComponent<LayoutElement>().preferredHeight = 150f;
+        var rounded = RoundedSprite.Get();
+        var img = go.GetComponent<Image>();
+        img.color = Row;
+        if (rounded != null) { img.sprite = rounded; img.type = Image.Type.Sliced; }
+        var o = go.AddComponent<Outline>(); o.effectColor = Edge; o.effectDistance = new Vector2(2f, -2f);
+
+        var title = T(go.transform, "Title", 40f, FontStyles.Bold, TextAlignmentOptions.MidlineLeft, Ink);
         title.rectTransform.anchorMin = Vector2.zero; title.rectTransform.anchorMax = Vector2.one;
         title.rectTransform.offsetMin = new Vector2(40f, 50f); title.rectTransform.offsetMax = new Vector2(-230f, -16f);
-        var sub = Text(row, open ? StoryText.Get("FieldJournalScreen.discovered_tap_to_read_what", "Discovered. Tap to read what happened.") : StoryText.Get("FieldJournalScreen.not_discovered_yet_tap_for", "Not discovered yet. Tap for a clue."), 28f, Muted, FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
+        var sub = T(go.transform, "Sub", 28f, FontStyles.Normal, TextAlignmentOptions.MidlineLeft, Muted);
         sub.rectTransform.anchorMin = Vector2.zero; sub.rectTransform.anchorMax = new Vector2(1f, 0f);
         sub.rectTransform.pivot = new Vector2(0.5f, 0f);
         sub.rectTransform.offsetMin = new Vector2(40f, 16f); sub.rectTransform.offsetMax = new Vector2(-230f, 60f);
 
-        var (label, color) = isNew ? (StoryText.Get("FieldJournalScreen.new", "NEW"), Orange) : open ? (StoryText.Get("FieldJournalScreen.solved", "SOLVED"), Green) : (StoryText.Get("FieldJournalScreen.locked", "LOCKED"), Grey);
-        var pill = Box(row, "Pill", Vector2.zero, new Vector2(180f, 56f), color);
+        var pill = new GameObject("Pill", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+        pill.SetParent(go.transform, false);
         pill.anchorMin = pill.anchorMax = pill.pivot = new Vector2(1f, 0.5f);
         pill.anchoredPosition = new Vector2(-32f, 0f);
-        var pt = Text(pill, label, 28f, Color.white, FontStyles.Bold, TextAlignmentOptions.Center);
+        pill.sizeDelta = new Vector2(180f, 56f);
+        var pimg = pill.GetComponent<Image>(); pimg.color = Green;
+        if (rounded != null) { pimg.sprite = rounded; pimg.type = Image.Type.Sliced; }
+        var pt = T(pill, "PillText", 28f, FontStyles.Bold, TextAlignmentOptions.Center, Color.white);
         Fill(pt.rectTransform);
+        return go;
     }
 
     void Select(int index)
@@ -608,7 +659,6 @@ public class FieldJournalScreen : MonoBehaviour
         inner.anchorMin = Vector2.zero; inner.anchorMax = Vector2.one;
         inner.offsetMin = new Vector2(24f, 16f); inner.offsetMax = new Vector2(-24f, hasFood ? -112f : -24f);
         graph = PopulationGraph.Create(inner, subTemplate != null ? subTemplate.font : null);
-        graph.labelSize = 30f;
         graph.textColor = Body;
         graph.pillSprite = RoundedSprite.Get();
 
@@ -941,7 +991,7 @@ public class FieldJournalScreen : MonoBehaviour
         holder.SetParent(detail, false);
         Place(holder, new Vector2(30f, -120f), new Vector2(920f, 380f));
         runGraph = PopulationGraph.Create(holder, subTemplate != null ? subTemplate.font : null);
-        runGraph.labelSize = 26f;
+        runGraph.labelSize = UiStyle.Current.graphLabelSize * 0.87f;   // My Runs graph is smaller
         runGraph.textColor = Body;
         runGraph.pillSprite = RoundedSprite.Get();
         runGraph.emptyMessage = StoryText.Get("FieldJournalScreen.this_run_has_no_saved", "This run has no saved days.");
@@ -985,24 +1035,12 @@ public class FieldJournalScreen : MonoBehaviour
     void RunRow(int index, bool isBest)
     {
         var r = pastRuns[index];
-        var row = Box(runsContent, $"Run_{index + 1}", Vector2.zero, Vector2.zero, index == selectedRun ? RowSelected : Row);
-        row.gameObject.AddComponent<LayoutElement>().preferredHeight = 150f;
         int i = index;
-        row.gameObject.AddComponent<Button>().onClick.AddListener(() => { selectedRun = i; RefreshRuns(); });
-
-        var title = Text(row, RunDate(r), 40f, Ink, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
-        title.rectTransform.anchorMin = Vector2.zero; title.rectTransform.anchorMax = Vector2.one;
-        title.rectTransform.offsetMin = new Vector2(40f, 50f); title.rectTransform.offsetMax = new Vector2(-230f, -16f);
-
-        var sub = Text(row, StoryText.Format("FieldJournalScreen.lasted_days", "{0} · lasted {1} days", r.mode, r.days_survived), 28f, Muted, FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
-        sub.rectTransform.anchorMin = Vector2.zero; sub.rectTransform.anchorMax = new Vector2(1f, 0f);
-        sub.rectTransform.pivot = new Vector2(0.5f, 0f);
-        sub.rectTransform.offsetMin = new Vector2(40f, 16f); sub.rectTransform.offsetMax = new Vector2(-230f, 60f);
-
-        var pill = Box(row, "Pill", Vector2.zero, new Vector2(180f, 56f), isBest ? Orange : Green);
-        pill.anchorMin = pill.anchorMax = pill.pivot = new Vector2(1f, 0.5f);
-        pill.anchoredPosition = new Vector2(-32f, 0f);
-        Fill(Text(pill, isBest ? StoryText.Get("FieldJournalScreen.best", "BEST") : StoryText.Format("FieldJournalScreen.stars", "{0} / 3 stars", r.stars), 28f, Color.white, FontStyles.Bold, TextAlignmentOptions.Center).rectTransform);
+        MakeRow(runsContent, $"Run_{index + 1}", index == selectedRun, () => { selectedRun = i; RefreshRuns(); },
+            RunDate(r), Ink,
+            StoryText.Format("FieldJournalScreen.lasted_days", "{0} · lasted {1} days", r.mode, r.days_survived),
+            isBest ? StoryText.Get("FieldJournalScreen.best", "BEST") : StoryText.Format("FieldJournalScreen.stars", "{0} / 3 stars", r.stars),
+            isBest ? Orange : Green);
     }
 
     void ShowRunDetail()

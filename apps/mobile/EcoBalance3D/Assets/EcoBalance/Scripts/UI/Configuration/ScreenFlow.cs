@@ -140,37 +140,24 @@ public static partial class ScreenFlow   // partial: the Guided animal choice is
         scaler.matchWidthOrHeight = 0.5f;
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
-        var confirm = Rect(canvasGo.transform, "Confirm", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.55f));
-        var card = Rect(confirm.transform, "Card", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 420f), new Color(0.97f, 0.97f, 0.95f, 1f));
-        Text(card.transform, GuidedMode ? StoryText.Get("ScreenFlow.leave_the_story_size_save", "Leave the story?\n<size=70%>Save & Exit to continue it later.</size>") : StoryText.Get("ScreenFlow.leave_the_simulation_size_your", "Leave the simulation?\n<size=70%>Your ecosystem in this run will be lost.</size>"), 48f, new Color(0.12f, 0.16f, 0.2f), new Vector2(0f, 60f), new Vector2(820f, 200f));
+        // Look: prefab Resources/UI/LeaveBox (edit in Unity). Code only fills the words and hooks the buttons.
+        var confirm = UiPrefab.LoadOrBuild(LeaveBoxPrefab, canvasGo.transform, BuildLeaveBox);
+        confirm.name = "Confirm";
         var speed = Object.FindAnyObjectByType<SimulationSpeedController>();
         bool wasRunning = false;
-        // SCRUM-375: Guided gets a third button, Save & Exit, and a wider card to fit it.
-        bool canSave = GuidedMode;
-        if (canSave) ((RectTransform)card.transform).sizeDelta = new Vector2(1160f, 420f);
-        float x = canSave ? 370f : 200f;
-        Btn(card.transform, StoryText.Get("ScreenFlow.stay", "Stay"), new Vector2(-x, -110f), new Color(0.3f, 0.62f, 0.38f), () => { confirm.SetActive(false); if (wasRunning && speed != null) speed.Play(); });
-        if (canSave) Btn(card.transform, StoryText.Get("ScreenFlow.save_exit", "Save & Exit"), new Vector2(0f, -110f), new Color(0.28f, 0.5f, 0.75f), () => { GuidedChallenge.SaveNow(); Load(Modes); });
-        Btn(card.transform, StoryText.Get("ScreenFlow.leave", "Leave"), new Vector2(x, -110f), new Color(0.55f, 0.55f, 0.55f), () => Load(Modes));
-        // [AI-GENERATED] Claude Code (Claude Opus 5.5): doc, Reset & Replay Rules, "Restart Story": the same story from
-        // Day 1 (starting animals, grass, needs, time and season); endings and badges already found are kept.
-        // Holiday: Free gets Start over too: back to the setup screen to pick new numbers (Guided: same story from Day 1).
-        {
-            ((RectTransform)card.transform).sizeDelta = new Vector2(canSave ? 1160f : 900f, 520f);   // holiday: Start over closer to the row above
-            UnityAction again = canSave ? (UnityAction)RestartGuided : () => Load(Configuration);
-            var restart = Btn(card.transform, StoryText.Get("ScreenFlow.start_over", "Start over"), new Vector2(0f, -195f), new Color(0.95f, 0.55f, 0.2f), again);
-            ((RectTransform)restart.transform).sizeDelta = new Vector2(canSave ? 1060f : 800f, 90f);
-            foreach (Transform t in card.transform)
-                if (t != restart.transform && t.TryGetComponent(out RectTransform r)) r.anchoredPosition += new Vector2(0f, 70f);
-        }
-        StyleLikeShumin(card, "Leave");
-        var restartBtn = card.transform.Find("Start over");
-        if (restartBtn == null) foreach (Transform t in card.transform) if (t.GetComponentInChildren<TMPro.TextMeshProUGUI>(true) is var tx && tx != null && tx.text == StoryText.Get("ScreenFlow.start_over", "Start over")) restartBtn = t;
-        if (restartBtn != null && restartBtn.TryGetComponent(out Image ri))
-        {
-            CreamPanel(ri);   // holiday: Stay = green, Save & Exit = green, Leave = red, Start over = cream (Shu Min's pill)
-            foreach (var tx in restartBtn.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true)) tx.color = Ink;
-        }
+        bool canSave = GuidedMode;   // SCRUM-375: Guided only gets Save & Exit
+        SetPartText(confirm, "Message", GuidedMode ? StoryText.Get("ScreenFlow.leave_the_story_size_save", "Leave the story?\n<size=70%>Save & Exit to continue it later.</size>") : StoryText.Get("ScreenFlow.leave_the_simulation_size_your", "Leave the simulation?\n<size=70%>Your ecosystem in this run will be lost.</size>"));
+        SetPartText(confirm, "StayBtn", StoryText.Get("ScreenFlow.stay", "Stay"));
+        SetPartText(confirm, "SaveBtn", StoryText.Get("ScreenFlow.save_exit", "Save & Exit"));
+        SetPartText(confirm, "LeaveBtn", StoryText.Get("ScreenFlow.leave", "Leave"));
+        SetPartText(confirm, "RestartBtn", StoryText.Get("ScreenFlow.start_over", "Start over"));
+        UiPrefab.OnClick(confirm, "StayBtn", () => { confirm.SetActive(false); if (wasRunning && speed != null) speed.Play(); });
+        UiPrefab.OnClick(confirm, "SaveBtn", () => { GuidedChallenge.SaveNow(); Load(Modes); });
+        UiPrefab.OnClick(confirm, "LeaveBtn", () => Load(Modes));
+        // Start over: Guided = same story from Day 1 (endings and badges kept); Free = back to the setup screen.
+        UiPrefab.OnClick(confirm, "RestartBtn", canSave ? (UnityAction)RestartGuided : () => Load(Configuration));
+        var saveBtn = UiPrefab.PartGo(confirm, "SaveBtn");
+        if (saveBtn != null) saveBtn.SetActive(canSave);
         confirm.SetActive(false);
         leaveConfirm = confirm;
         openConfirm = () =>
@@ -356,33 +343,141 @@ public static partial class ScreenFlow   // partial: the Guided animal choice is
         scaler.matchWidthOrHeight = 0.5f;
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
-        var dim = Rect(canvasGo.transform, "Dim", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.55f));
-        dim.AddComponent<Button>().onClick.AddListener(() => { PlayerPrefs.Save(); Object.Destroy(canvasGo); });   // tap outside to close
-        var card = Rect(dim.transform, "Card", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 620f), new Color(0.97f, 0.97f, 0.95f, 1f));
-        card.AddComponent<Button>().transition = UnityEngine.UI.Selectable.Transition.None;   // taps on the card don't close it
-        Text(card.transform, StoryText.Get("ScreenFlow.sound_settings", "Sound Settings"), 48f, new Color(0.12f, 0.16f, 0.2f), new Vector2(0f, 240f), new Vector2(820f, 80f));
+        // Look: prefab Resources/UI/VolumeBox (edit in Unity). Code only reads / saves the three volumes.
+        var box = UiPrefab.LoadOrBuild(VolumeBoxPrefab, canvasGo.transform, BuildVolumeBox);
+        UnityAction close = () => { PlayerPrefs.Save(); Object.Destroy(canvasGo); };
+        UiPrefab.GetOrAdd<Button>(box).onClick.AddListener(close);   // tap outside the card to close
+        UiPrefab.OnClick(box, "DoneBtn", close);
+        SetPartText(box, "Title", StoryText.Get("ScreenFlow.sound_settings", "Sound Settings"));
+        SetPartText(box, "DoneBtn", StoryText.Get("ScreenFlow.done", "Done"));
+        Hook(box, "MusicSlider", AudioPrefs.Music, v => AudioPrefs.Music = v);
+        Hook(box, "VoiceSlider", AudioPrefs.Voice, v => AudioPrefs.Voice = v);
+        Hook(box, "SoundsSlider", AudioPrefs.Sounds, v => AudioPrefs.Sounds = v);
+        SetPartText(box, "SoundsLabel", StoryText.Get("ScreenFlow.sound_effects", "Sound Effects"));
+    }
 
-        VolumeRow(card.transform, "Music", 120f, AudioPrefs.Music, v => AudioPrefs.Music = v);
-        VolumeRow(card.transform, "Voice", 10f, AudioPrefs.Voice, v => AudioPrefs.Voice = v);
-        VolumeRow(card.transform, StoryText.Get("ScreenFlow.sound_effects", "Sound Effects"), -100f, AudioPrefs.Sounds, v => AudioPrefs.Sounds = v);
+    static void Hook(GameObject root, string name, float value, UnityAction<float> changed)
+    {
+        var s = UiPrefab.Part<Slider>(root, name);
+        if (s == null) return;
+        s.minValue = 0f; s.maxValue = 1f; s.SetValueWithoutNotify(value);
+        s.onValueChanged.AddListener(changed);
+    }
 
-        Btn(card.transform, StoryText.Get("ScreenFlow.done", "Done"), new Vector2(0f, -230f), new Color(0.3f, 0.62f, 0.38f), () => { PlayerPrefs.Save(); Object.Destroy(canvasGo); });
-        StyleLikeShumin(card, null);
-        foreach (var t in card.GetComponentsInChildren<Slider>(true)) StyleSlider(t);   // after the card style, so the knob keeps its look
+    static void SetPartText(GameObject root, string name, string text)
+    {
+        var t = UiPrefab.Part<TMPro.TMP_Text>(root, name);
+        if (t != null) t.text = text;
+    }
+
+    // ---------- Popup prefabs (Resources/UI). Build* = the default look, used by EcoBalance > Content >
+    // Regenerate UI Prefabs and when a prefab is missing. Designers edit the prefab; keep the part names. ----------
+    public const string LeaveBoxPrefab = "UI/LeaveBox", VolumeBoxPrefab = "UI/VolumeBox", ResumeBoxPrefab = "UI/ResumeBox";
+
+    static readonly Color Dim = new Color(0f, 0f, 0f, 0.55f), StayGreen = new Color(0.3f, 0.62f, 0.38f), Grey = new Color(0.55f, 0.55f, 0.55f);
+
+    static (GameObject root, GameObject card) PopupShell(Transform parent, string rootName, Vector2 cardSize)
+    {
+        var root = Rect(parent, rootName, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Dim);
+        var card = Rect(root.transform, "Card", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, cardSize, Cream);
+        card.AddComponent<Button>().transition = UnityEngine.UI.Selectable.Transition.None;   // taps on the card don't fall through
+        return (root, card);
+    }
+
+    static GameObject ButtonRow(Transform card, float y, float width)
+    {
+        var row = new GameObject("Buttons", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+        row.transform.SetParent(card, false);
+        var rt = (RectTransform)row.transform;
+        rt.anchoredPosition = new Vector2(0f, y); rt.sizeDelta = new Vector2(width, 100f);
+        var h = row.GetComponent<HorizontalLayoutGroup>();
+        h.spacing = 50f; h.childAlignment = TextAnchor.MiddleCenter;
+        h.childControlWidth = h.childControlHeight = false; h.childForceExpandWidth = h.childForceExpandHeight = false;
+        return row;
+    }
+
+    static GameObject NamedBtn(Transform parent, string name, Vector2 pos, Vector2 size, Color fallback, bool red)
+    {
+        var go = Btn(parent, name, pos, fallback, () => { });
+        go.GetComponent<Button>().onClick.RemoveAllListeners();
+        ((RectTransform)go.transform).sizeDelta = size;
+        var s = red ? (ShuminSprite(RedButtons) ?? ShuminSprite(GreenButtons)) : ShuminSprite(GreenButtons);
+        if (s != null) { var i = go.GetComponent<Image>(); i.sprite = s; i.type = Image.Type.Sliced; i.color = Color.white; }
+        return go;
+    }
+
+    static void StyleCard(GameObject card)
+    {
+        var edge = UiPrefab.GetOrAdd<Outline>(card);
+        edge.effectColor = Brown; edge.effectDistance = new Vector2(6f, -6f);
+        var font = ShuminFont("Chewy");
+        foreach (var t in card.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true))
+        {
+            if (font != null) t.font = font;
+            if (t.GetComponentInParent<Button>() == null || t.transform.parent == card.transform) t.color = Ink;
+        }
+    }
+
+    static GameObject Label(Transform parent, string name, string text, float size, Vector2 pos, Vector2 box)
+    {
+        Text(parent, text, size, Ink, pos, box);
+        var t = parent.GetChild(parent.childCount - 1);
+        t.name = name;
+        return t.gameObject;
+    }
+
+    public static GameObject BuildLeaveBox(Transform parent)
+    {
+        var (root, card) = PopupShell(parent, "Confirm", new Vector2(1160f, 520f));
+        Label(card.transform, "Message", "Leave?", 48f, new Vector2(0f, 130f), new Vector2(1080f, 200f));
+        var row = ButtonRow(card.transform, -40f, 1100f);
+        NamedBtn(row.transform, "StayBtn", Vector2.zero, new Vector2(320f, 100f), StayGreen, false);
+        NamedBtn(row.transform, "SaveBtn", Vector2.zero, new Vector2(320f, 100f), new Color(0.28f, 0.5f, 0.75f), false);
+        NamedBtn(row.transform, "LeaveBtn", Vector2.zero, new Vector2(320f, 100f), Grey, true);
+        var restart = NamedBtn(card.transform, "RestartBtn", new Vector2(0f, -170f), new Vector2(1060f, 90f), Cream, false);
+        CreamPanel(restart.GetComponent<Image>());   // Start over = Shu Min's cream pill
+        StyleCard(card);
+        foreach (var tx in restart.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true)) tx.color = Ink;
+        root.SetActive(false);
+        return root;
+    }
+
+    public static GameObject BuildVolumeBox(Transform parent)
+    {
+        var (root, card) = PopupShell(parent, "Dim", new Vector2(900f, 620f));
+        root.AddComponent<Button>();   // tap outside to close
+        Label(card.transform, "Title", "Sound Settings", 48f, new Vector2(0f, 240f), new Vector2(820f, 80f));
+        VolumeRow(card.transform, "Music", 120f);
+        VolumeRow(card.transform, "Voice", 10f);
+        VolumeRow(card.transform, "Sounds", -100f);
+        NamedBtn(card.transform, "DoneBtn", new Vector2(0f, -230f), new Vector2(320f, 100f), StayGreen, false);
+        StyleCard(card);
+        foreach (var t in card.GetComponentsInChildren<Slider>(true)) StyleSlider(t);
+        return root;
+    }
+
+    public static GameObject BuildResumeBox(Transform parent)
+    {
+        var (root, card) = PopupShell(parent, "Resume", new Vector2(1160f, 420f));
+        Label(card.transform, "Message", "Continue?", 48f, new Vector2(0f, 60f), new Vector2(1080f, 200f));
+        var row = ButtonRow(card.transform, -110f, 1100f);
+        NamedBtn(row.transform, "ContinueBtn", Vector2.zero, new Vector2(320f, 100f), StayGreen, false);
+        NamedBtn(row.transform, "NewStoryBtn", Vector2.zero, new Vector2(320f, 100f), new Color(0.28f, 0.5f, 0.75f), false);
+        NamedBtn(row.transform, "BackBtn", Vector2.zero, new Vector2(320f, 100f), Grey, true);
+        StyleCard(card);
+        return root;
     }
 
     // One labelled slider row (finger-sized knob).
-    static void VolumeRow(Transform card, string label, float y, float value, UnityEngine.Events.UnityAction<float> changed)
+    static void VolumeRow(Transform card, string key, float y)
     {
-        Text(card, label, 32f, new Color(0.22f, 0.16f, 0.1f), new Vector2(-290f, y), new Vector2(250f, 60f));
+        Label(card, key + "Label", key, 32f, new Vector2(-290f, y), new Vector2(250f, 60f));
         var slider = DefaultControls.CreateSlider(new DefaultControls.Resources());
+        slider.name = key + "Slider";
         slider.transform.SetParent(card, false);
         var srt = (RectTransform)slider.transform;
         srt.anchoredPosition = new Vector2(120f, y);
         srt.sizeDelta = new Vector2(520f, 50f);
-        var s = slider.GetComponent<Slider>();
-        s.minValue = 0f; s.maxValue = 1f; s.value = value;
-        s.onValueChanged.AddListener(changed);
     }
 
     // Shu Min's palette: brown track, green fill, round green knob.
@@ -553,10 +648,13 @@ public static partial class ScreenFlow   // partial: the Guided animal choice is
         scaler.matchWidthOrHeight = 0.5f;
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
-        var dim = Rect(canvasGo.transform, "Resume", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.55f));
-        var card = Rect(dim.transform, "Card", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1160f, 420f), new Color(0.97f, 0.97f, 0.95f, 1f));
-        Text(card.transform, StoryText.Format("ScreenFlow.continue_story", "Continue {0}'s story?\n<size=70%>You saved on Day {1}.</size>", GuidedChallenge.SavedStory == FamilyStory.SnowLeopard ? "Snowy" : "Miloy", GuidedChallenge.SavedDay), 48f, new Color(0.12f, 0.16f, 0.2f), new Vector2(0f, 60f), new Vector2(1080f, 200f));
-        Btn(card.transform, StoryText.Get("ScreenFlow.continue", "Continue"), new Vector2(-370f, -110f), new Color(0.3f, 0.62f, 0.38f), () =>
+        // Look: prefab Resources/UI/ResumeBox (edit in Unity).
+        var box = UiPrefab.LoadOrBuild(ResumeBoxPrefab, canvasGo.transform, BuildResumeBox);
+        SetPartText(box, "Message", StoryText.Format("ScreenFlow.continue_story", "Continue {0}'s story?\n<size=70%>You saved on Day {1}.</size>", GuidedChallenge.SavedStory == FamilyStory.SnowLeopard ? "Snowy" : "Miloy", GuidedChallenge.SavedDay));
+        SetPartText(box, "ContinueBtn", StoryText.Get("ScreenFlow.continue", "Continue"));
+        SetPartText(box, "NewStoryBtn", StoryText.Get("ScreenFlow.new_story", "New Story"));
+        SetPartText(box, "BackBtn", StoryText.Get("ScreenFlow.back", "Back"));
+        UiPrefab.OnClick(box, "ContinueBtn", () =>
         {
             if (!GuidedChallenge.PrepareResume(out int sheep, out int leopards)) { StartSimulation(true); return; }
             GuidedMode = true;
@@ -566,9 +664,8 @@ public static partial class ScreenFlow   // partial: the Guided animal choice is
             if (AudioManager.Instance != null) AudioManager.Instance.SwitchToSimu();
             Load(Simulation);
         });
-        Btn(card.transform, StoryText.Get("ScreenFlow.new_story", "New Story"), new Vector2(0f, -110f), new Color(0.28f, 0.5f, 0.75f), () => { GuidedChallenge.DeleteSave(); Object.Destroy(canvasGo); Load(AnimalSelect); });
-        Btn(card.transform, StoryText.Get("ScreenFlow.back", "Back"), new Vector2(370f, -110f), new Color(0.55f, 0.55f, 0.55f), () => Object.Destroy(canvasGo));
-        StyleLikeShumin(card, "Back");
+        UiPrefab.OnClick(box, "NewStoryBtn", () => { GuidedChallenge.DeleteSave(); Object.Destroy(canvasGo); Load(AnimalSelect); });
+        UiPrefab.OnClick(box, "BackBtn", () => Object.Destroy(canvasGo));
     }
     // [AI-GENERATED END]
 

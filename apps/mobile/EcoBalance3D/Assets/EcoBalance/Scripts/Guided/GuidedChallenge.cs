@@ -423,7 +423,7 @@ public partial class GuidedChallenge : MonoBehaviour
         var scene = SceneManager.GetSceneByName(SimHud.GuidedSceneName);
         if (!scene.isLoaded) return false;
         foreach (var root in scene.GetRootGameObjects())
-            if (root.GetComponent<Canvas>() != null) shuminRoot = root.transform;
+            if (shuminRoot == null && root.GetComponent<Canvas>() != null && !root.name.StartsWith("[")) shuminRoot = root.transform;   // Shumin's canvas, not one made in code ([WeatherTab] ...)
         if (shuminRoot == null) return false;
         introPanel = Find(shuminRoot, "IntroPanel");
         eventPanel = Find(shuminRoot, "EventPanel");

@@ -707,29 +707,108 @@ public class TerrainEditTool : MonoBehaviour
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         canvasGo.AddComponent<GraphicRaycaster>();
 
-        // [AI-GENERATED] Claude Code (Claude Opus 5.5): toggle button, top right, right under the
-        // season / day / weather / temperature pill, styled like the HUD's own buttons.
-        toggleButton = MakeButton(canvasGo.transform, StoryText.Get("TerrainEditTool.edit_terrain", "Edit Terrain"), Color.white, TogglePanel, out toggleLabel, out toggleImage);
-        var tr = (RectTransform)toggleButton.transform;
-        toggleRect = tr;
-        tr.anchorMin = tr.anchorMax = tr.pivot = new Vector2(1f, 1f);
-        tr.anchoredPosition = new Vector2(-40f, -170f - 84f - 20f);   // pill top, pill height, gap
-        tr.sizeDelta = new Vector2(330f, 88f);                          // Field Journal button size
-        StyleLikeHud();
+        // Look: prefab Resources/UI/TerrainEditPanel (edit in Unity; keep the part names). Code only fills words,
+        // hooks buttons and sliders, and places it under the HUD row.
+        bool fromPrefab = Resources.Load<GameObject>(PrefabPath) != null;
+        var ui = UiPrefab.LoadOrBuild(PrefabPath, canvasGo.transform, BuildDefault);
+        toggleButton = UiPrefab.Part<Button>(ui, "EditTerrainBtn");
+        toggleRect = (RectTransform)toggleButton.transform;
+        toggleImage = toggleButton.GetComponent<Image>();
+        toggleLabel = UiPrefab.Part<TMP_Text>(toggleButton.gameObject, "Text");
+        toggleLabel.text = StoryText.Get("TerrainEditTool.edit_terrain", "Edit Terrain");
+        toggleButton.onClick.AddListener(TogglePanel);
+        if (fromPrefab) hudLookCopied = fontApplied = true;   // the prefab already has the designer's look
+        else StyleLikeHud();
 
-        // Panel under it.
-        panel = NewRect("TerrainEditPanel", canvasGo.transform);
+        panel = (RectTransform)UiPrefab.PartGo(ui, "TerrainEditPanel").transform;
+        panel.localScale = Vector3.one * PanelScale;
+        foreach (Tool t in System.Enum.GetValues(typeof(Tool)))
+        {
+            var b = UiPrefab.Part<Button>(ui, t + "Btn");
+            if (b == null) continue;
+            var tool = t;
+            b.onClick.AddListener(() => SelectTool(tool));
+            toolButtons[t] = b.GetComponent<Image>();
+            toolLabels[t] = UiPrefab.Part<TMP_Text>(b.gameObject, "Text");
+            if (toolLabels[t] != null) toolLabels[t].text = ToolLabel(t);
+        }
+        SetLabel(ui, "BrushesTitle", StoryText.Get("TerrainEditTool.brushes", "Brushes"));
+        SetLabel(ui, "WholeMapTitle", StoryText.Get("TerrainEditTool.whole_map", "Whole map"));
+        SetLabel(ui, "Help", StoryText.Get("TerrainEditTool.paint_with_left_drag", "Paint with left-drag / one finger.\nRight-drag, pinch & wheel still move the camera."));
+        BindSlider(ui, "BrushSize", StoryText.Get("TerrainEditTool.brush_size", "Brush Size"), brushSizeRange.x, brushSizeRange.y, brushSize, v => brushSize = v, v => $"{v:0}");
+        BindSlider(ui, "Strength", StoryText.Get("TerrainEditTool.strength", "Strength"), 0.05f, 1f, strength, v => strength = v, v => $"{v * 100f:0}%");
+        hillSlider = BindSlider(ui, "HillHeight", StoryText.Get("TerrainEditTool.hill_height", "Hill Height"), hillHeightRange.x, hillHeightRange.y, hillScale, SetHillScale, v => $"{v:0.00}x");
+        statusText = UiPrefab.Part<TMP_Text>(ui, "Status");
+
+        panel.gameObject.SetActive(false);
+        SelectTool(Tool.Look);
+    }
+
+    /// <summary>Prefab: Resources/UI/TerrainEditPanel. Parts: EditTerrainBtn, TerrainEditPanel, &lt;Tool&gt;Btn,
+    /// BrushSize / Strength / HillHeight rows (each with Title, Value and Slider), BrushesTitle, WholeMapTitle, Help, Status.</summary>
+    public const string PrefabPath = "UI/TerrainEditPanel";
+
+    static string ToolLabel(Tool t)
+    {
+        switch (t)
+        {
+            case Tool.Look: return StoryText.Get("TerrainEditTool.look_move_camera", "Look (move camera)");
+            case Tool.Raise: return StoryText.Get("TerrainEditTool.raise", "Raise");
+            case Tool.Lower: return StoryText.Get("TerrainEditTool.lower", "Lower");
+            case Tool.Smooth: return StoryText.Get("TerrainEditTool.smooth", "Smooth");
+            case Tool.Flatten: return StoryText.Get("TerrainEditTool.flatten", "Flatten");
+            case Tool.AddGrass: return StoryText.Get("TerrainEditTool.add_grass", "Add Grass");
+            case Tool.RemoveGrass: return StoryText.Get("TerrainEditTool.remove_grass", "Remove Grass");
+            case Tool.DrawStream: return StoryText.Get("TerrainEditTool.draw_stream", "Draw Stream");
+            default: return StoryText.Get("TerrainEditTool.remove_stream", "Remove Stream");
+        }
+    }
+
+    static void SetLabel(GameObject root, string name, string text)
+    {
+        var t = UiPrefab.Part<TMP_Text>(root, name);
+        if (t != null) t.text = text;
+    }
+
+    static Slider BindSlider(GameObject root, string row, string title, float min, float max, float value,
+                             System.Action<float> onChange, System.Func<float, string> format)
+    {
+        var r = UiPrefab.PartGo(root, row);
+        if (r == null) return null;
+        SetLabel(r, "Title", title);
+        var valueText = UiPrefab.Part<TMP_Text>(r, "Value");
+        var slider = UiPrefab.Part<Slider>(r, "Slider");
+        if (slider == null) return null;
+        slider.minValue = min; slider.maxValue = max;
+        slider.SetValueWithoutNotify(value);
+        if (valueText != null) valueText.text = format(value);
+        slider.onValueChanged.AddListener(v => { onChange(v); if (valueText != null) valueText.text = format(v); });
+        return slider;
+    }
+
+    /// <summary>Default look (EcoBalance > Content > Regenerate UI Prefabs, or when the prefab is missing).</summary>
+    public static GameObject BuildDefault(Transform parent)
+    {
+        var root = NewRect("TerrainEditUi", parent);
+        root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one; root.offsetMin = root.offsetMax = Vector2.zero;
+
+        var toggle = MakeButton(root, "Edit Terrain", Color.white, null, out var toggleText, out var toggleImg);
+        toggle.name = "EditTerrainBtn";
+        toggleImg.sprite = RoundedSprite(); toggleImg.type = Image.Type.Sliced;
+        toggleText.color = HudTextColor; toggleText.fontSize = 24f;
+        var tr = (RectTransform)toggle.transform;
+        tr.anchorMin = tr.anchorMax = tr.pivot = new Vector2(1f, 1f);
+        tr.anchoredPosition = new Vector2(-40f, -195f);
+        tr.sizeDelta = new Vector2(330f, 88f);   // Field Journal button size
+
+        var panel = NewRect("TerrainEditPanel", root);
         panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(1f, 1f);
         panel.anchoredPosition = new Vector2(-40f, tr.anchoredPosition.y - tr.sizeDelta.y - 16f);
-        panel.localScale = Vector3.one * PanelScale;
         panel.sizeDelta = new Vector2(340f, 0f);
         var panelImg = panel.gameObject.AddComponent<Image>();
-        panelImg.color = PanelColor;
-        panelImg.sprite = RoundedSprite();
-        panelImg.type = Image.Type.Sliced;
+        panelImg.color = PanelColor; panelImg.sprite = RoundedSprite(); panelImg.type = Image.Type.Sliced;
         var panelEdge = panel.gameObject.AddComponent<Outline>();
-        panelEdge.effectColor = EdgeColor;
-        panelEdge.effectDistance = new Vector2(2f, -2f);
+        panelEdge.effectColor = EdgeColor; panelEdge.effectDistance = new Vector2(2f, -2f);
         var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
         layout.padding = new RectOffset(14, 14, 14, 14);
         layout.spacing = 8f;
@@ -738,15 +817,13 @@ public class TerrainEditTool : MonoBehaviour
         layout.childForceExpandHeight = false;
         panel.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        MakeLabel(panel, StoryText.Get("TerrainEditTool.brushes", "Brushes"), 22f, FontStyles.Bold);
-        // [AI-GENERATED] Claude Code (Claude Opus 5.5): Look (no brush) on its own full-width row, then each
-        // add / take-away pair side by side (left adds or shapes, right removes), all the same size.
+        MakeLabel(panel, "Brushes", 22f, FontStyles.Bold).name = "BrushesTitle";
+        // Look (no brush) on its own full-width row, then each add / take-away pair side by side.
         var look = NewRect("LookRow", panel);
         look.gameObject.AddComponent<LayoutElement>().preferredHeight = 48f;
-        AddToolButton(look, Tool.Look, StoryText.Get("TerrainEditTool.look_move_camera", "Look (move camera)"));
-        var lookRt = (RectTransform)toolButtons[Tool.Look].transform;
-        lookRt.anchorMin = Vector2.zero; lookRt.anchorMax = Vector2.one;
-        lookRt.offsetMin = lookRt.offsetMax = Vector2.zero;
+        var lookBtn = DefaultToolButton(look, Tool.Look);
+        var lookRt = (RectTransform)lookBtn.transform;
+        lookRt.anchorMin = Vector2.zero; lookRt.anchorMax = Vector2.one; lookRt.offsetMin = lookRt.offsetMax = Vector2.zero;
 
         var grid = NewRect("Tools", panel);
         var g = grid.gameObject.AddComponent<GridLayoutGroup>();
@@ -755,28 +832,28 @@ public class TerrainEditTool : MonoBehaviour
         g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         g.constraintCount = 2;
         grid.gameObject.AddComponent<LayoutElement>().preferredHeight = 4 * 48f + 3 * 8f;
+        foreach (var t in new[] { Tool.Raise, Tool.Lower, Tool.Smooth, Tool.Flatten, Tool.AddGrass, Tool.RemoveGrass, Tool.DrawStream, Tool.RemoveStream })
+            DefaultToolButton(grid, t);
 
-        AddToolButton(grid, Tool.Raise, StoryText.Get("TerrainEditTool.raise", "Raise"));
-        AddToolButton(grid, Tool.Lower, StoryText.Get("TerrainEditTool.lower", "Lower"));
-        AddToolButton(grid, Tool.Smooth, StoryText.Get("TerrainEditTool.smooth", "Smooth"));
-        AddToolButton(grid, Tool.Flatten, StoryText.Get("TerrainEditTool.flatten", "Flatten"));
-        AddToolButton(grid, Tool.AddGrass, StoryText.Get("TerrainEditTool.add_grass", "Add Grass"));
-        AddToolButton(grid, Tool.RemoveGrass, StoryText.Get("TerrainEditTool.remove_grass", "Remove Grass"));
-        AddToolButton(grid, Tool.DrawStream, StoryText.Get("TerrainEditTool.draw_stream", "Draw Stream"));
-        AddToolButton(grid, Tool.RemoveStream, StoryText.Get("TerrainEditTool.remove_stream", "Remove Stream"));
+        MakeSlider(panel, "BrushSize");
+        MakeSlider(panel, "Strength");
+        MakeLabel(panel, "Whole map", 22f, FontStyles.Bold).name = "WholeMapTitle";
+        MakeSlider(panel, "HillHeight");
+        MakeLabel(panel, "Help", 16f, FontStyles.Italic).name = "Help";
+        var status = MakeLabel(panel, "", 16f, FontStyles.Normal);
+        status.name = "Status";
+        status.color = ActiveColor;
+        return root.gameObject;
+    }
 
-        MakeSlider(panel, StoryText.Get("TerrainEditTool.brush_size", "Brush Size"), brushSizeRange.x, brushSizeRange.y, brushSize, v => brushSize = v, v => $"{v:0}");
-        MakeSlider(panel, StoryText.Get("TerrainEditTool.strength", "Strength"), 0.05f, 1f, strength, v => strength = v, v => $"{v * 100f:0}%");
-
-        MakeLabel(panel, StoryText.Get("TerrainEditTool.whole_map", "Whole map"), 22f, FontStyles.Bold);
-        hillSlider = MakeSlider(panel, StoryText.Get("TerrainEditTool.hill_height", "Hill Height"), hillHeightRange.x, hillHeightRange.y, hillScale, SetHillScale, v => $"{v:0.00}x");
-
-        MakeLabel(panel, StoryText.Get("TerrainEditTool.paint_with_left_drag", "Paint with left-drag / one finger.\nRight-drag, pinch & wheel still move the camera."), 16f, FontStyles.Italic);
-        statusText = MakeLabel(panel, "", 16f, FontStyles.Normal);
-        statusText.color = ActiveColor;
-
-        panel.gameObject.SetActive(false);
-        SelectTool(Tool.Look);
+    static Button DefaultToolButton(Transform parent, Tool t)
+    {
+        var b = MakeButton(parent, t.ToString(), ButtonColor, null, out var text, out var img);
+        b.name = t + "Btn";
+        img.sprite = RoundedSprite();
+        img.type = Image.Type.Sliced;
+        text.color = Ink;
+        return b;
     }
 
     void TogglePanel()
@@ -898,18 +975,10 @@ public class TerrainEditTool : MonoBehaviour
         tex.Apply();
         roundedSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0,
             SpriteMeshType.FullRect, new Vector4(r, r, r, r));
+        roundedSprite.name = "Rounded";   // UiPrefabMaker saves it as a real image for the prefab
         return roundedSprite;
     }
     // [AI-GENERATED END]
-
-    void AddToolButton(Transform parent, Tool t, string label)
-    {
-        MakeButton(parent, label, ButtonColor, () => SelectTool(t), out var text, out var img);
-        img.sprite = RoundedSprite();
-        img.type = Image.Type.Sliced;
-        toolButtons[t] = img;
-        toolLabels[t] = text;
-    }
 
     void SelectTool(Tool t)
     {
@@ -956,7 +1025,7 @@ public class TerrainEditTool : MonoBehaviour
         image.color = color;
         var b = r.gameObject.AddComponent<Button>();
         b.targetGraphic = image;
-        b.onClick.AddListener(onClick);
+        if (onClick != null) b.onClick.AddListener(onClick);
 
         var lr = NewRect("Text", r);
         lr.anchorMin = Vector2.zero;
@@ -971,18 +1040,19 @@ public class TerrainEditTool : MonoBehaviour
         return b;
     }
 
-    static Slider MakeSlider(Transform parent, string name, float min, float max, float value,
-                           System.Action<float> onChange, System.Func<float, string> format)
+    static void MakeSlider(Transform parent, string name)
     {
         var row = NewRect(name, parent);
         row.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
 
         var title = MakeLabel(row, name, 18f, FontStyles.Normal);
+        title.name = "Title";
         var trt = (RectTransform)title.transform;
         trt.anchorMin = new Vector2(0f, 1f); trt.anchorMax = new Vector2(1f, 1f); trt.pivot = new Vector2(0.5f, 1f);
         trt.sizeDelta = new Vector2(0f, 26f); trt.anchoredPosition = Vector2.zero;
 
-        var valueText = MakeLabel(row, format(value), 18f, FontStyles.Normal);
+        var valueText = MakeLabel(row, "", 18f, FontStyles.Normal);
+        valueText.name = "Value";
         valueText.alignment = TextAlignmentOptions.Right;
         var vrt = (RectTransform)valueText.transform;
         vrt.anchorMin = trt.anchorMin; vrt.anchorMax = trt.anchorMax; vrt.pivot = trt.pivot;
@@ -1020,10 +1090,5 @@ public class TerrainEditTool : MonoBehaviour
         slider.handleRect = handle;
         slider.targetGraphic = handleImg;
         slider.direction = Slider.Direction.LeftToRight;
-        slider.minValue = min;
-        slider.maxValue = max;
-        slider.SetValueWithoutNotify(value);
-        slider.onValueChanged.AddListener(v => { onChange(v); valueText.text = format(v); });
-        return slider;
     }
 }

@@ -76,6 +76,9 @@ public class PopulationGraph : MonoBehaviour
         rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
         var graph = go.AddComponent<PopulationGraph>();
         graph.font = font;
+        var st = UiStyle.Current;   // look: Resources/UI/UiStyle (Field Journal graph)
+        graph.labelSize = st.graphLabelSize;
+        graph.gridColor = st.graphGridColor;
         return graph;
     }
 
@@ -305,6 +308,10 @@ public class PopulationGraph : MonoBehaviour
         lines = plot.gameObject.AddComponent<PopulationGraphLines>();
         lines.raycastTarget = true;   // the plot catches presses and drags (explore a day)
         lines.gridColor = gridColor;
+        var st = UiStyle.Current;
+        lines.thickness = st.graphLineThickness;
+        lines.dotRadius = st.graphDotRadius;
+        lines.fillAlpha = st.graphFillAlpha;
         plot.gameObject.AddComponent<PopulationGraphTouch>().graph = this;
 
         xLabels = new TextMeshProUGUI[3];
