@@ -27,8 +27,8 @@ public class ConfigurationScreen : MonoBehaviour
             AudioManager.Instance.simu.TransitionTo(0f);
         }
 
-        AddBackButton();
-
+        // AddBackButton();   // Back is now a BackBtn in the scene (MenuButton)
+        
         // Pause the game while the player is configuring the ecosystem.
         Time.timeScale = 0f;
 
