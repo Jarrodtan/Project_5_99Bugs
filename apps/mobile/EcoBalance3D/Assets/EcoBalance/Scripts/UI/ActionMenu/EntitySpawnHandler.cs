@@ -61,7 +61,7 @@ public class EntitySpawnHandler : MonoBehaviour, IActionMenuCategoryHandler, IIs
         yield return null;
         yield return WaitForIslandSurface();
         if (!HasNavMesh())
-            RebuildWalkSurface();
+            yield return RebuildWalkSurface();
         if (TryGetIslandFootprint(out var footprint))
             PlaceAnimalsOnFootprint(footprint);
     }
@@ -255,7 +255,7 @@ public class EntitySpawnHandler : MonoBehaviour, IActionMenuCategoryHandler, IIs
         // removes the surface the builder just added and the agent then fails to create.
         if (!HasNavMesh())
         {
-            RebuildWalkSurface();
+            yield return RebuildWalkSurface();
             yield return null;
         }
 
@@ -385,13 +385,14 @@ public class EntitySpawnHandler : MonoBehaviour, IActionMenuCategoryHandler, IIs
         return _staging;
     }
 
-    void RebuildWalkSurface()
+    // Holiday (frame spikes): a coroutine now. BuildNavMesh() froze the game 0.5-2 s; the bake runs on worker threads.
+    IEnumerator RebuildWalkSurface()
     {
         var surface = FindWalkSurface();
         if (surface == null)
         {
             Debug.LogWarning("[EntitySpawn] No NavMeshSurface found on the active island.", this);
-            return;
+            yield break;
         }
 
         var agents = FindObjectsByType<NavMeshAgent>(FindObjectsInactive.Include);
@@ -412,8 +413,7 @@ public class EntitySpawnHandler : MonoBehaviour, IActionMenuCategoryHandler, IIs
         }
 
         ConfigureWalkSurface(surface);
-        Physics.SyncTransforms();
-        surface.BuildNavMesh();
+        yield return NavBakeAsync.Bake(surface, true);
 
         var verts = NavMesh.CalculateTriangulation().vertices;
         var vertCount = verts != null ? verts.Length : 0;
@@ -424,7 +424,7 @@ public class EntitySpawnHandler : MonoBehaviour, IActionMenuCategoryHandler, IIs
                 "[EntitySpawn] NavMesh bake produced 0 verts — agents cannot activate. " +
                 "Check that Himalaya finished building Terrain + TerrainCollider.",
                 surface);
-            return;
+            yield break;
         }
 
         // Re-enable agents that were already walking; callers place new spawns afterward.
@@ -599,10 +599,14 @@ public class EntitySpawnHandler : MonoBehaviour, IActionMenuCategoryHandler, IIs
         return false;
     }
 
+    // Holiday (frame spikes): this used NavMesh.CalculateTriangulation(), which copies the whole walk map (~185k
+    // verts, several MB) and was called 3-4 times per spawned animal: placing a herd froze the game for 1-2 s.
+    // Asking whether any surface has NavMesh data loaded answers the same question for free.
     static bool HasNavMesh()
     {
-        var triangulation = NavMesh.CalculateTriangulation();
-        return triangulation.vertices != null && triangulation.vertices.Length > 0;
+        foreach (var s in NavMeshSurface.activeSurfaces)
+            if (s != null && s.navMeshData != null) return true;
+        return false;
     }
 
     static void DisableAnimalBrain(GameObject instance)
@@ -699,7 +703,7 @@ public class EntitySpawnHandler : MonoBehaviour, IActionMenuCategoryHandler, IIs
         }
 
         yield return WaitForIslandSurface();
-        RebuildWalkSurface();
+        yield return RebuildWalkSurface();
         if (!TryGetFootprint(islandRoot, out var footprint))
             footprint = new Bounds(islandRoot != null ? islandRoot.position : Vector3.zero, Vector3.one);
 

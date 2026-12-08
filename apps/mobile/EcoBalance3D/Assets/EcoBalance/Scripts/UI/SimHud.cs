@@ -108,7 +108,25 @@ public class SimHud : MonoBehaviour
         b.onClick.AddListener(action);
     }
 
-    void Awake() { started = false; hudLoadedAt = Time.unscaledTime; }
+    void Awake() { started = false; hudLoadedAt = Time.unscaledTime; ShowWholeHud(false); }
+
+    // [AI-GENERATED BEGIN] Claude Code (Claude Opus 5.5, claude-opus-5-5) - to be reviewed by Tan Wei Leong
+    // Holiday (Free start): the HUD's Back / Settings showed on their own over the map before the rest of the HUD.
+    // The whole HUD now stays invisible until its first Update has worked out "started"; in Free it also stays
+    // invisible before Start (the setup screen has its own Back / Settings), so every HUD piece appears together.
+    CanvasGroup wholeHud;
+    void ShowWholeHud(bool show)
+    {
+        if (wholeHud == null)
+        {
+            var c = GetComponentInParent<Canvas>();
+            var root = c != null ? c.rootCanvas.gameObject : gameObject;
+            if (!root.TryGetComponent(out wholeHud)) wholeHud = root.AddComponent<CanvasGroup>();
+        }
+        wholeHud.alpha = show ? 1f : 0f;
+        wholeHud.blocksRaycasts = show;
+    }
+    // [AI-GENERATED END]
 
     void Start()
     {
@@ -416,6 +434,7 @@ public class SimHud : MonoBehaviour
     void Update()
     {
         CheckStarted();
+        ShowWholeHud(ScreenFlow.GuidedMode || !BeforeStart);   // holiday: Free HUD appears all at once after Start
         HideBeforeStart();
         LockControlsDuringIntro();
         // Holiday: the Pause button stops sounds too (animal calls, river, wind), same as before Start; music and

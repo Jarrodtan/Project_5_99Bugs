@@ -19,9 +19,59 @@ public class ConfigurationScreen : MonoBehaviour
     /// keeps its live weather line, season pill, season message and Edit Terrain hidden until Start (the run shows them).</summary>
     public static bool Open { get; private set; }
 
+    // [AI-GENERATED BEGIN] Claude Code (Claude Opus 5.5, claude-opus-5-5) - to be reviewed by Tan Wei Leong
+    // Holiday (Free start): the setup menu, its Back / Settings and the mascot appear together, once, when the world
+    // behind them is built (like Guided). Before that nothing of this scene shows; after Start, Back / Settings go
+    // at once instead of staying ~0.5 s over the bare map while the game HUD loads.
+    /// <summary>True once the world behind the setup menu is built (or there is no world builder to wait for).</summary>
+    public static bool WorldReady
+    {
+        get
+        {
+            var b = FindFirstObjectByType<HimalayaWorldBuilder>();
+            if (b != null) return b.IsReady;
+            return SceneManager.GetSceneByName(ScreenFlow.Simulation).isLoaded;   // loaded with no builder: nothing to wait for
+        }
+    }
+
+    readonly System.Collections.Generic.List<CanvasGroup> hiddenUntilReady = new System.Collections.Generic.List<CanvasGroup>();
+    float hiddenAt;
+
+    void HideUntilReady()
+    {
+        hiddenAt = Time.unscaledTime;
+        foreach (var root in gameObject.scene.GetRootGameObjects())
+            foreach (var c in root.GetComponentsInChildren<Canvas>(true))
+            {
+                if (!c.isRootCanvas) continue;
+                if (!c.TryGetComponent(out CanvasGroup g)) g = c.gameObject.AddComponent<CanvasGroup>();
+                g.alpha = 0f;
+                g.blocksRaycasts = false;
+                hiddenUntilReady.Add(g);
+            }
+    }
+
+    void Update()
+    {
+        if (hiddenUntilReady.Count == 0) return;
+        if (!WorldReady && Time.unscaledTime - hiddenAt < 30f) return;   // 30 s: never stay hidden forever
+        foreach (var g in hiddenUntilReady) if (g != null) { g.alpha = 1f; g.blocksRaycasts = true; }
+        hiddenUntilReady.Clear();
+        Mascot.ShowPendingMenuLine();   // the mascot appears in the same frame as the menu
+    }
+
+    void HideSceneButtons()
+    {
+        foreach (var root in gameObject.scene.GetRootGameObjects())
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                if (t.name == "BackBtn" || t.name == "SettingBtn") t.gameObject.SetActive(false);
+    }
+    // [AI-GENERATED END]
+
     private void Start()
     {
         Open = configurationUI == null || configurationUI.activeSelf;
+        if (!WorldReady) HideUntilReady();
         if (AudioManager.Instance != null)
         {
             AudioManager.Instance.simu.TransitionTo(0f);
@@ -148,6 +198,7 @@ public class ConfigurationScreen : MonoBehaviour
         {
             configurationUI.SetActive(false);
         }
+        HideSceneButtons();   // holiday: the HUD brings its own Back / Settings
         SimHud.Enter();   // [AI-GENERATED] Claude Code (Claude Opus 5.5): Shumin's simulation HUD (with Back) on top
 
         if (AudioManager.Instance != null)

@@ -97,7 +97,9 @@ public class Mascot : MonoBehaviour
     public static void SetMenuLine(Scene scene, string text)
     {
         // Free: the world builds behind Configuration. Hide the mascot and keep its line until the loading card is gone.
-        if (LoadingOverlay.Active)
+        // Holiday: Free's setup scene loads BEFORE the world starts loading, so the mascot used to show, hide for the
+        // loading, then show again (a flash). Now it waits for the world in the setup scene too: one appearance.
+        if (LoadingOverlay.Active || (scene.name == ScreenFlow.Configuration && !ConfigurationScreen.WorldReady))
         {
             pendingScene = scene; pendingText = text;
             foreach (var root in scene.GetRootGameObjects())
@@ -436,6 +438,9 @@ public class Mascot : MonoBehaviour
     void PlayFreeIntro()
     {
         if (introPlayed) return;
+        // Holiday (Free start): the run stays paused from Start until the welcome lines are over, so nothing happens
+        // in the moment before the mascot talks. Dismiss (Got It / Skip) resumes it.
+        PauseSimWhileTalking();
         // Wait: no talking over "Building the Himalayas", or hidden under the Field Journal / a question (the intro
         // pauses the run, so under the journal the graph would just stop).
         if (LoadingOverlay.Active || ModalOpen()) { Invoke(nameof(PlayFreeIntro), 0.5f); return; }

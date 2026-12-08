@@ -608,12 +608,8 @@ public class TerrainEditTool : MonoBehaviour
         RefreshCollider();
         yield return new WaitForFixedUpdate();
 
-        if (navSurface.navMeshData == null) navSurface.BuildNavMesh();
-        else
-        {
-            var op = navSurface.UpdateNavMesh(navSurface.navMeshData);   // background, no hitch
-            while (op != null && !op.isDone) yield return null;
-        }
+        // Holiday (frame spikes): never BuildNavMesh() here (main-thread freeze); updates in the background.
+        yield return NavBakeAsync.Bake(navSurface, false);
 
         SnapAgentsToNavMesh();
         baking = false;
