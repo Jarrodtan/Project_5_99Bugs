@@ -488,7 +488,7 @@ public partial class GuidedChallenge : MonoBehaviour
         if (panel is RectTransform prt && prt.sizeDelta.x < 620f)
         {
             float right = prt.anchoredPosition.x + (1f - prt.pivot.x) * prt.sizeDelta.x;
-            if (Find(shuminRoot, "FieldJournalBtn") is RectTransform fj && fj.parent == prt.parent)
+            if (Find(shuminRoot, "FieldJournalBtn") is RectTransform fj && fj.parent == prt.parent && fj.anchorMin == prt.anchorMin)   // same anchor, else the numbers don't compare
                 right = Mathf.Min(right, fj.anchoredPosition.x - fj.pivot.x * fj.sizeDelta.x - 24f);
             prt.pivot = new Vector2(1f, prt.pivot.y);
             prt.sizeDelta = new Vector2(620f, prt.sizeDelta.y);
