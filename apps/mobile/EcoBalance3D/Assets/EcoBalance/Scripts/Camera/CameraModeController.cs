@@ -340,7 +340,7 @@ public class CameraModeController : MonoBehaviour
         bool popup = ScreenFlow.GuidedMode && ((GuidedChallenge.PopupOpen && !GuidedChallenge.MissionSearching) || GuidedChallenge.IntroPending);   // nothing before Start; back while a mission asks the player to find things
         // Guided, or Free once its HUD is up (28 Nov: Free gets the same three side buttons, sandbox).
         bool show = (ScreenFlow.GuidedMode || (SimHud.Active && !ConfigurationScreen.Open)) && !ScreenFlow.JournalOpen && !ScreenFlow.LeaveOpen
-                    && !popup && !AnimalInfoUI.IsOpen && !SimHud.InspectionOpen;   // the view bar covered the inspection card's title
+                    && !popup && !SimHud.InspectionOpen;   // the view bar covered the inspection card's title
         bool side = HookSideButtons();   // Shumin's left-edge buttons replace the top bar when present
         SetSideVisible(show);
         bool showBar = show && !side && ScreenFlow.GuidedMode;   // the old top bar never in Free

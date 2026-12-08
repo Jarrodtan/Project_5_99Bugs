@@ -442,9 +442,8 @@ public class SimHud : MonoBehaviour
         AudioManager.MenuPause(Frozen || (speed != null && !speed.IsRunning), ScreenFlow.LeaveOpen);
         ScreenFlow.PauseScreenTick();
         if (expanded != null && expanded.activeSelf && Time.unscaledTime > expandedCloseAt) ShowExpanded(false);
-        // The old grey card stays hidden; its selection drives Shumin's inspection panel.
+        // The tapped animal (AnimalInfoUI only remembers it) drives Shumin's inspection panel.
         var info = AnimalInfoUI.Instance;
-        if (info != null && info.panel != null && info.panel.activeSelf) info.panel.SetActive(false);
         var selected = info != null ? info.SelectedAnimal : null;
         if (selected != null && selected.IsCaught) selected = null;
         ExpectingMark.Follow(selected);   // holiday step 9: small icon above a pregnant animal while she is picked
