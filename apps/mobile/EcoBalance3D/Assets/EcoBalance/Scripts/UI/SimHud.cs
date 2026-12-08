@@ -395,7 +395,9 @@ public class SimHud : MonoBehaviour
     void Update()
     {
         CheckStarted();
-        ShowWholeHud(ScreenFlow.GuidedMode || !BeforeStart);   // holiday: Free HUD appears all at once after Start
+        // holiday: Free HUD appears all at once after Start. [AI-GENERATED] Claude Code (Claude Opus 5.5): Guided waits
+        // for the chapter card (PopupOpen) too: while the animals spawned, the HUD's own panels flashed before the card.
+        ShowWholeHud(ScreenFlow.GuidedMode ? GuidedChallenge.PopupOpen || !BeforeStart : !BeforeStart);
         HideBeforeStart();
         LockControlsDuringIntro();
         // Holiday: the Pause button stops sounds too (animal calls, river, wind), same as before Start; music and
