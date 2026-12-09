@@ -119,9 +119,9 @@ public static class EcoBalanceMenu
     [MenuItem("EcoBalance/Build/Android APK (Release)", false, 80)]
     static void BuildRelease() => BuildAndroid(BuildOptions.None, "Build/Android/EcoBalance.apk");
 
-    /// <summary>Development APK: test hotkeys (N, M, 5, B, P, Y) and the debug overlay on. Output: Build/Android/EcoBalance-dev.apk.</summary>
+    /// <summary>Development APK: test hotkeys (N, M, 5, B, P, Y), debug overlay, Profiler auto-connect. Output: Build/Android/EcoBalance-dev.apk.</summary>
     [MenuItem("EcoBalance/Build/Android APK (Development, test keys on)", false, 81)]
-    static void BuildDev() => BuildAndroid(BuildOptions.Development, "Build/Android/EcoBalance-dev.apk");
+    static void BuildDev() => BuildAndroid(BuildOptions.Development | BuildOptions.ConnectWithProfiler, "Build/Android/EcoBalance-dev.apk");   // Profiler auto-connects on launch
 
     /// <summary>Builds every scene enabled in Build Profiles and shows the result. Never closes the Editor.</summary>
     static void BuildAndroid(BuildOptions options, string output)

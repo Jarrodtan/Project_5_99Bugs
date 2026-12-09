@@ -812,6 +812,8 @@ public class CollapsibleWeather : MonoBehaviour
     {
         if (shown == null) return;
         string want = WeatherManager.LiveText;
+        if (!string.IsNullOrEmpty(TerrainConfig.LiveElevationText))   // live elevation from Wikidata, under the weather
+            want += "\n" + TerrainConfig.LiveElevationText;
         if (want == last) return;
         last = want;
         shown.text = want;

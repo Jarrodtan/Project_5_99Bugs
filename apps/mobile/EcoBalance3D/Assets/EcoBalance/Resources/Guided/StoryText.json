@@ -2667,6 +2667,10 @@
     {
       "key": "WeatherManager.live_summit_and_valley",
       "text": "Live Everest summit: {0:0}°C, {1}\nValleys (about 4,500 m): {2:0}°C"
+    },
+    {
+      "key": "TerrainConfig.live_elevation",
+      "text": "Live from Wikidata: Mount Everest {0:N0} m"
     }
   ]
 }

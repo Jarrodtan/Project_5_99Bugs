@@ -808,35 +808,6 @@
       "fromDay": 76,
       "toDay": 78,
       "title": "Spring in the Highlands",
-      "text": "Spring has arrived in the highlands. Snowy's family still needs enough food to survive, while the Blue Sheep population may need time to recover after Winter. Helping Mother catch prey could support the family, but successful hunts may also place additional pressure on the herd.",
-      "choices": [
-        {
-          "label": "Improve Hunting Success",
-          "feedback": "Mother may have a better chance of catching prey. Let's see whether she can find enough food for her family.",
-          "effects": [
-            {
-              "kind": "HuntSuccess",
-              "days": 3,
-              "value": 0.15,
-              "target": "mother"
-            }
-          ]
-        },
-        {
-          "label": "Let Nature Recover",
-          "feedback": "The animals will continue their natural routines. Let's see how Snowy's family and the herd recover.",
-          "effects": []
-        }
-      ],
-      "addNatureChoice": false
-    },
-    {
-      "id": "SL10",
-      "story": "SnowLeopard",
-      "slot": "scheduled",
-      "fromDay": 76,
-      "toDay": 78,
-      "title": "Spring in the Highlands",
       "text": "Spring has arrived in the highlands. Snowy's family still needs enough food to survive, while the Blue Sheep population may need time to recover after Winter. Should you help Snowy's family find their next meal or allow the animals to recover naturally?",
       "choices": [
         {

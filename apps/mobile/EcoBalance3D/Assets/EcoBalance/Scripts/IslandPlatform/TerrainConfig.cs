@@ -20,6 +20,12 @@ public class TerrainConfig : MonoBehaviour
     [Tooltip("Wikidata item to look up. Q513 = Mount Everest. Any mountain with an elevation and coordinates works.")]
     public string wikidataId = "Q513";
 
+    /// <summary>
+    /// Player-facing line with the live elevation (empty until the request succeeds). Shown in the live weather panel
+    /// (SimHud), so the Wikidata answer is visible even though the world is built from cached elevation tiles.
+    /// </summary>
+    public static string LiveElevationText = "";
+
     [System.Serializable] public class TerrainResponse { public TerrainResults results; }
     [System.Serializable] public class TerrainResults { public TerrainBinding[] bindings; }
     [System.Serializable] public class TerrainBinding { public TerrainValue elevation; public TerrainValue coord; }
@@ -84,6 +90,8 @@ public class TerrainConfig : MonoBehaviour
 
                         Debug.Log($"[TERRAIN API] Live Elevation ({everestElevation}m) -> Trees: {spawn_trees}, Rivers: {spawn_rivers}, Hills: {spawn_hills}, Mud: {spawn_mud}");
                         success = true;
+                        LiveElevationText = StoryText.Format("TerrainConfig.live_elevation",
+                            "Live from Wikidata: Mount Everest {0:N0} m", everestElevation);
                     }
                     else
                     {
