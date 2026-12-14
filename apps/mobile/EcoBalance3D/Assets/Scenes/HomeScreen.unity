@@ -2429,6 +2429,7 @@ GameObject:
   - component: {fileID: 1617287641253989595}
   - component: {fileID: 7735458942320880155}
   - component: {fileID: 8927280407629431187}
+  - component: {fileID: 8927280407629431188}
   m_Layer: 0
   m_Name: AudioManager
   m_TagString: Untagged
@@ -2811,6 +2812,26 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &8927280407629431188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 891980778788329838}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f6218cc800d6d440846fd36c681ac1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioSourceTrace
+  ignore:
+  - River
+  - Music_
+  - BGM
+  - AudioManager
+  - MascotVoice
+  - UIClick
+  - Rain
 --- !u!4 &9144646890916857891
 Transform:
   m_ObjectHideFlags: 0

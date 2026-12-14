@@ -54,6 +54,9 @@ public class AnimalAudio : MonoBehaviour
     float lastCallTime = -999f;
     float spawnTime;
 
+    static SimulationSpeedController sim;
+    static float nextSimSearch;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()
     {
@@ -285,6 +288,8 @@ public class AnimalAudio : MonoBehaviour
     {
         if (idle == null || idle.Length == 0) { Why("no clips assigned"); return false; }
         if (AudioPrefs.WorldSoundsMuted) { Why("loading / setup menu"); return false; }   // holiday: only music before Start
+        if (sim == null && Time.time > nextSimSearch) { nextSimSearch = Time.time + 5f; sim = FindAnyObjectByType<SimulationSpeedController>(); }
+        if (sim != null && (!sim.IsRunning || sim.CurrentSpeed > 2f)) { Why("paused or fast-forward"); return false; }
         if (source.isPlaying) { Why("already playing"); return false; }
         if (activeVoices >= MaxSimultaneous) { Why("too many voices"); return false; }
         if (Time.time < lastCallTime + personalCooldown) { Why("personal cooldown"); return false; }

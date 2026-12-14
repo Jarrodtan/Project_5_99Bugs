@@ -14,8 +14,7 @@ using UnityEngine.UI;
 /// </summary>
 public class DramaDirector : MonoBehaviour
 {
-    public enum Moment { Catch = 0, Mating = 1, Birth = 2, Hunt = 3 }   // higher = more exciting
-
+    public enum Moment { Alarm = -1, Catch = 0, Mating = 1, Birth = 2, Hunt = 3 }   // higher = more exciting
     static float ShowSeconds => GameTuning.Current.bannerShowSeconds;   // holiday: tune in Resources/Config/GameTuning
     static float QuietSeconds => GameTuning.Current.bannerQuietSeconds;   // holiday: tune in Resources/Config/GameTuning
     static float WatchSeconds => GameTuning.Current.bannerWatchSeconds;   // holiday: tune in Resources/Config/GameTuning
@@ -83,7 +82,7 @@ public class DramaDirector : MonoBehaviour
         float now = Time.unscaledTime;
         bool announcing = showing && subject == null;
         if (!announcing && (showing ? moment <= current : now < quietUntil)) return;
-        if (Mascot.React(moment, target, text)) { quietUntil = now + QuietSeconds; return; }   // Free: the mascot says it
+        if (moment != Moment.Alarm && Mascot.React(moment, target, text)) { quietUntil = now + QuietSeconds; return; }   // Free: the mascot says it
 
         if (banner == null) BuildUI();
         subject = target;

@@ -226,6 +226,7 @@ public class AnimalBrain : MonoBehaviour
     {
         bool isNew = dangerMemorySeconds > 0f &&
                      danger_memory.Remember(predatorPosition, dangerMemorySeconds, dangerRadius * 0.5f, maxDangerSpots);
+        if (isNew && alarmCall != null) alarmCall.Call();
 
         // Alarm call: at once for a new spot, then about once a second while it stays in view.
         alarm_timer -= dt;
@@ -495,6 +496,7 @@ public class AnimalBrain : MonoBehaviour
 
     /// <summary>This animal's vision (what predators and prey it can see).</summary>
     public AnimalPerception Perception => perception;
+    AnimalAlarmCall alarmCall;
 
     /// <summary>Eating or drinking with its head down, so slower to spot a stalking predator.</summary>
     public bool IsHeadDown =>
@@ -762,6 +764,7 @@ public class AnimalBrain : MonoBehaviour
         }
 
         audio = GetComponent<AudioSource>();
+        alarmCall = GetComponent<AnimalAlarmCall>();
 
         simulationController =
             FindAnyObjectByType<SimulationSpeedController>();
