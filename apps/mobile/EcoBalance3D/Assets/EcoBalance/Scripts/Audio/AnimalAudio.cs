@@ -112,7 +112,7 @@ public class AnimalAudio : MonoBehaviour
     [ContextMenu("Log all playing AudioSources")]
     void LogPlayingSources()
     {
-        AudioSource[] all = FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
+        AudioSource[] all = FindObjectsByType<AudioSource>();
         int playing = 0;
         foreach (AudioSource a in all)
         {
@@ -157,7 +157,7 @@ public class AnimalAudio : MonoBehaviour
 
         AnimalAudio nearest = null;
         float best = float.MaxValue;
-        foreach (AnimalAudio a in FindObjectsByType<AnimalAudio>(FindObjectsSortMode.None))
+        foreach (AnimalAudio a in FindObjectsByType<AnimalAudio>())
         {
             if (!a.isActiveAndEnabled) continue;
             float d = Vector3.Distance(l.position, a.transform.position);
@@ -215,7 +215,7 @@ public class AnimalAudio : MonoBehaviour
         if (listener == null || !listener.TryGetComponent(out AudioListener cur) || !cur.isActiveAndEnabled)
         {
             listener = null;
-            foreach (var l in FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+            foreach (var l in FindObjectsByType<AudioListener>())
                 if (l.isActiveAndEnabled) { listener = l.transform; break; }
         }
         return listener;
@@ -254,7 +254,7 @@ public class AnimalAudio : MonoBehaviour
         if (Time.time < nextAuditTime) return;
         nextAuditTime = Time.time + 8f;
 
-        AudioSource[] all = FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
+        AudioSource[] all = FindObjectsByType<AudioSource>();
         int stray = 0;
         foreach (AudioSource a in all)
         {
@@ -284,6 +284,7 @@ public class AnimalAudio : MonoBehaviour
     bool CanCall()
     {
         if (idle == null || idle.Length == 0) { Why("no clips assigned"); return false; }
+        if (AudioPrefs.WorldSoundsMuted) { Why("loading / setup menu"); return false; }   // holiday: only music before Start
         if (source.isPlaying) { Why("already playing"); return false; }
         if (activeVoices >= MaxSimultaneous) { Why("too many voices"); return false; }
         if (Time.time < lastCallTime + personalCooldown) { Why("personal cooldown"); return false; }

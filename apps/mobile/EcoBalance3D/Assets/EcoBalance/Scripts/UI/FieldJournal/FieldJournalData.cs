@@ -295,15 +295,9 @@ public static class PopulationGraphMath
 {
     // Colour-blind-friendly on the light journal pages. Species and resources use separate sets so
     // animals always read as "blue / orange" and resources as "green / teal".
-    static readonly Color[] SpeciesColors =
-    {
-        new Color32(0x2F, 0x6D, 0xB5, 0xFF), new Color32(0xD9, 0x82, 0x2B, 0xFF),
-        new Color32(0x8E, 0x5B, 0xB5, 0xFF), new Color32(0xC8, 0x46, 0x3D, 0xFF),
-    };
-    static readonly Color[] ResourceColors =
-    {
-        new Color32(0x3E, 0x9B, 0x4F, 0xFF), new Color32(0x2A, 0xA3, 0xB8, 0xFF), new Color32(0x9A, 0x7B, 0x4F, 0xFF),
-    };
+    // Line colours: Resources/UI/UiStyle (Field Journal graph), editable in the Inspector.
+    static Color[] SpeciesColors => UiStyle.Current.graphAnimalColors is { Length: > 0 } c ? c : new[] { Color.blue };
+    static Color[] ResourceColors => UiStyle.Current.graphResourceColors is { Length: > 0 } c ? c : new[] { Color.green };
 
     /// <summary>"BlueSheep" -> "Blue Sheep", "Snow_Leopard" -> "Snow Leopard".</summary>
     public static string Pretty(string raw)

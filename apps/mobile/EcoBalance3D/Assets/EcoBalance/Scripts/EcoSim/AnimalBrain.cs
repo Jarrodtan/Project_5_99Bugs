@@ -830,7 +830,59 @@ public class AnimalBrain : MonoBehaviour
             gameObject.AddComponent<AgentUnstick>();
     }
 
+    // [AI-GENERATED BEGIN] Claude Code (Claude Opus 5.5, claude-opus-5-5) - to be reviewed by Tan Wei Leong
+    // Holiday (tablet performance, "AI LOD"): an animal nobody can see, or one far from the camera, does not need
+    // to think every frame. Near and on screen: every frame. Far: every 2nd frame. Off screen: every 4th frame.
+    // Chasing, fleeing and caught animals always run every frame so hunts stay exact. The time of the skipped
+    // frames is added up (frameDt), so hunger, growing up and timers run at exactly the same speed as before.
+    // The NavMeshAgent keeps walking on its own between thinks; off-screen animals also skip leg animation.
+    const float LodNearMetres = 60f;
+    static int camFrame = -1;
+    static Vector3 camPos;
+    static bool haveCam;
+    float pendingDt, frameDt;
+    Renderer[] lodRenderers;
+    ProcAnimator lodAnimator;
+    int lodSlot = -1;
+
     void Update()
+    {
+        pendingDt += Time.deltaTime;
+        int every = LodEvery();
+        if (every > 1 && (Time.frameCount + lodSlot) % every != 0) return;
+        frameDt = pendingDt;
+        pendingDt = 0f;
+        Think();
+    }
+
+    int LodEvery()
+    {
+        if (lodSlot < 0)
+        {
+            lodSlot = (GetHashCode() & 0x7fffffff) % 4;   // spread the skipped animals over different frames
+            lodRenderers = GetComponentsInChildren<Renderer>();
+            lodAnimator = GetComponentInChildren<ProcAnimator>();
+        }
+        bool visible = false;
+        foreach (var r in lodRenderers)
+            if (r != null && r.isVisible) { visible = true; break; }
+        if (lodAnimator != null) lodAnimator.Culled = !visible;   // no leg animation nobody sees
+
+        if (IsCaught || CurrentAction == AnimalAction.Hunting || CurrentAction == AnimalAction.Fleeing) return 1;
+        if (!visible) return 4;
+        if (camFrame != Time.frameCount)
+        {
+            camFrame = Time.frameCount;
+            var cam = Camera.main;
+            haveCam = cam != null;
+            if (haveCam) camPos = cam.transform.position;
+        }
+        if (!haveCam) return 1;
+        return (transform.position - camPos).sqrMagnitude > LodNearMetres * LodNearMetres ? 2 : 1;
+    }
+
+    void Think()
+    // [AI-GENERATED END]
     {
         // Yande (7bee8ba3): skip while the agent is off the NavMesh, e.g. during an island swap.
         if (agent == null || !agent.enabled || !agent.isOnNavMesh)
@@ -854,7 +906,7 @@ public class AnimalBrain : MonoBehaviour
                 simulationController.CurrentSpeed;
         }
 
-        float dt = Time.deltaTime * speed;
+        float dt = frameDt * speed;
 
         // A caught animal stays still.
         if (IsCaught)
@@ -908,7 +960,7 @@ public class AnimalBrain : MonoBehaviour
         if (agent.velocity.magnitude > 0.1f)
         {
             footstep_timer -=
-                Time.deltaTime;
+                frameDt;
 
             if (footstep_timer <= 0f)
             {
@@ -1774,7 +1826,7 @@ public class AnimalBrain : MonoBehaviour
         if (sprinting)
         {
             SetCrouch(false);
-            sprintTimer += Time.deltaTime * speed;
+            sprintTimer += frameDt * speed;
             if (!presentationHunt && sprintTimer > maxSprintSeconds)
             {
                 // Out of breath: give up and rest before trying again.
@@ -1832,7 +1884,7 @@ public class AnimalBrain : MonoBehaviour
         bool sprinting = sprintTimer > 0f;
         if (sprinting)
         {
-            sprintTimer += Time.deltaTime * speed;
+            sprintTimer += frameDt * speed;
             if (sprintTimer > maxSprintSeconds)
             {
                 DramaDirector.Report(DramaDirector.Moment.Catch, transform,
@@ -2111,7 +2163,7 @@ public class AnimalBrain : MonoBehaviour
 
     void Patrol(float speed)
     {
-        float dt = Time.deltaTime * speed;
+        float dt = frameDt * speed;
 
         if (has_patrol)
         {
@@ -2313,7 +2365,7 @@ public class AnimalBrain : MonoBehaviour
 
         // Simulation speed affects wandering timer.
         wander_timer -=
-            Time.deltaTime * speed;
+            frameDt * speed;
 
         // [AI-GENERATED] Claude Code (Claude Opus 5.5): no standing about. The timer only caps a walk's length;
         // once the animal arrives it picks the next spot straight away.

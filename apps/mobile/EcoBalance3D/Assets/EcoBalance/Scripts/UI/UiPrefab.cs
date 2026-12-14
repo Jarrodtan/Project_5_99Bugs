@@ -8,7 +8,7 @@ using UnityEngine.UI;
 /// Holiday: one pattern for every code-built panel, so UX/GD can restyle it without code.
 /// A panel loads its prefab from Resources (e.g. "UI/MissionTracker") if it exists, else the script builds the
 /// default look. Scripts then find the parts they fill by NAME, so designers can move / resize / recolour
-/// anything but should keep the names. Menu EcoBalance > UI > Make UI Prefabs saves the defaults as prefabs.
+/// anything but should keep the names. Menu EcoBalance > Content > Regenerate UI Prefabs saves the defaults as prefabs.
 /// </summary>
 public static class UiPrefab
 {

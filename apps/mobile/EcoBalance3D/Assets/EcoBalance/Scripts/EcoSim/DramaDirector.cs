@@ -126,7 +126,7 @@ public class DramaDirector : MonoBehaviour
 
     void Watch()
     {
-        var cam = FindFirstObjectByType<TerrainCameraController>();
+        var cam = FindAnyObjectByType<TerrainCameraController>();
         if (cam != null && subject != null) cam.Follow(subject);
         Hide(WatchSeconds);
     }
@@ -143,6 +143,7 @@ public class DramaDirector : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(2560, 1600);   // same as the game's HUD
         scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         // Holiday: banner and status pill are prefabs designers can edit (Resources/UI/...); see UiPrefab.
         banner = UiPrefab.LoadOrBuild(BannerPrefab, canvasGo.transform, BuildBanner);

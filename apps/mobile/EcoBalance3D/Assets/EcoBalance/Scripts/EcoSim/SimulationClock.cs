@@ -86,6 +86,8 @@ public class SimulationClock : MonoBehaviour
     // [AI-GENERATED END]
 
     // Li-Juan: CSV data logging, one row per simulation tick.
+    int treeObjects = -1;   // counted on the first logged tick
+
     void LogTick()
     {
         if (dataLogging == null)
@@ -101,13 +103,22 @@ public class SimulationClock : MonoBehaviour
             treeCount += Terrain.activeTerrain.terrainData.treeInstanceCount;
         }
 
-        GameObject[] allObjects = FindObjectsByType<GameObject>(FindObjectsInactive.Exclude);
-        foreach (GameObject obj in allObjects)
+        // Holiday (frame spikes): this listed EVERY GameObject in the scene (thousands of grass tufts, rocks and
+        // trees) and read each name, every tick. Animals are now counted from their brains only, and tree objects
+        // (placed once at load) are counted once and remembered.
+        foreach (var brain in FindObjectsByType<AnimalBrain>(FindObjectsInactive.Exclude))
         {
-            if (obj.name.Contains("BlueSheep")) sheepCount++;
-            else if (obj.name.Contains("SnowLeopard")) leopardCount++;
-            else if (obj.name.Contains("Tree") || obj.name.Contains("Pinus")) treeCount++;
+            string n = brain.gameObject.name;
+            if (n.Contains("BlueSheep")) sheepCount++;
+            else if (n.Contains("SnowLeopard")) leopardCount++;
         }
+        if (treeObjects < 0)
+        {
+            treeObjects = 0;
+            foreach (GameObject obj in FindObjectsByType<GameObject>(FindObjectsInactive.Exclude))
+                if (obj.name.Contains("Tree") || obj.name.Contains("Pinus")) treeObjects++;
+        }
+        treeCount += treeObjects;
 
         dataLogging.RecordTick(check, sheepCount, leopardCount, treeCount);
     }

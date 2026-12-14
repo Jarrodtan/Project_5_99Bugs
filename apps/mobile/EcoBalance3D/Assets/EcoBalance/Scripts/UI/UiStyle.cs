@@ -45,12 +45,6 @@ public class UiStyle : ScriptableObject
     [Tooltip("Free: seconds after the HUD shows before the mascot's intro pops in.")]
     public float freeIntroDelay = 0.3f;
 
-    [Header("Free mode camera buttons (same as Shu Min's Guided ones)")]
-    [Tooltip("Centre Y of Overview / your animal / other animal, from the middle of a 2560x1600 screen.")]
-    public float[] freeCameraButtonY = { -80f, -235f, -390f };
-    public float freeCameraButtonX = -1173.8f;
-    public Vector2 freeCameraButtonSize = new Vector2(135f, 144f);
-    public Vector2 freeCameraIconSize = new Vector2(92f, 92f);
 
     [Header("Left round tabs (weather, mission): same round button as Shu Min's camera buttons")]
     [Tooltip("Centre of the round button, from the middle of a 2560x1600 screen (camera buttons sit at x -1173.8).")]
@@ -79,6 +73,44 @@ public class UiStyle : ScriptableObject
     [Tooltip("Red rounded button, e.g. Quit / Leave.")] public Sprite redButton;
     [Tooltip("Cream rounded button and panel, e.g. Field Journal.")] public Sprite creamButton;
     [Tooltip("Small round button, e.g. Settings / Back.")] public Sprite roundButton;
+
+    [Header("Confetti (happy endings, badges) and snow (sad endings)")]
+    [Tooltip("Confetti piece colours, used in turn.")]
+    public Color[] confettiColors =
+    {
+        new Color32(0xFF, 0xC8, 0x3D, 0xFF), new Color32(0x4C, 0xC9, 0x7A, 0xFF), new Color32(0x3D, 0xA5, 0xFF, 0xFF),
+        new Color32(0xFF, 0x6B, 0x8B, 0xFF), new Color32(0xB2, 0x7B, 0xFF, 0xFF), new Color32(0xFF, 0x8F, 0x3D, 0xFF),
+    };
+    [Tooltip("1 = as many pieces as the game asks for; 0.5 = half, 2 = double.")]
+    [Range(0f, 3f)] public float confettiAmount = 1f;
+    public Vector2 confettiSize = new Vector2(14f, 26f);
+    [Tooltip("Launch speed range of the two corner cannons.")]
+    public Vector2 confettiSpeed = new Vector2(900f, 1500f);
+    public float confettiSeconds = 4.5f;
+    public int snowCount = 60;
+    public Vector2 snowSize = new Vector2(12f, 24f);
+    public Vector2 snowFallSpeed = new Vector2(60f, 120f);
+    public float snowSeconds = 7f;
+    public Color snowColorA = new Color(0.55f, 0.74f, 0.93f, 0.85f);
+    public Color snowColorB = new Color(0.8f, 0.9f, 1f, 0.95f);
+
+    [Header("Field Journal graph (Observations, My Runs)")]
+    [Tooltip("Animal lines, in species order (sheep, leopard, ...).")]
+    public Color[] graphAnimalColors =
+    {
+        new Color32(0x2F, 0x6D, 0xB5, 0xFF), new Color32(0xD9, 0x82, 0x2B, 0xFF),
+        new Color32(0x8E, 0x5B, 0xB5, 0xFF), new Color32(0xC8, 0x46, 0x3D, 0xFF),
+    };
+    [Tooltip("Food and water lines (grass, water, ...).")]
+    public Color[] graphResourceColors =
+    {
+        new Color32(0x3E, 0x9B, 0x4F, 0xFF), new Color32(0x2A, 0xA3, 0xB8, 0xFF), new Color32(0x9A, 0x7B, 0x4F, 0xFF),
+    };
+    public float graphLineThickness = 6f;
+    public float graphDotRadius = 11f;
+    [Range(0f, 1f)] public float graphFillAlpha = 0.16f;
+    public Color graphGridColor = new Color(0.12f, 0.16f, 0.2f, 0.12f);
+    public float graphLabelSize = 30f;
 
     public const string Path = "UI/UiStyle";   // under Resources
     static UiStyle current;

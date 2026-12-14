@@ -200,7 +200,7 @@ public class TerrainCameraController : MonoBehaviour
         if (ear == null)
         {
             var own = GetComponentInChildren<AudioListener>();
-            if (own == null) own = FindFirstObjectByType<AudioListener>();
+            if (own == null) own = FindAnyObjectByType<AudioListener>();
             if (own != null && own.transform == transform) own.enabled = false;
             else if (own != null) { ear = own.transform; ear.SetParent(null); }
             if (ear == null) ear = new GameObject("[Ears]", typeof(AudioListener)).transform;
@@ -336,7 +336,7 @@ public class TerrainCameraController : MonoBehaviour
     void HandleKeyboard()
     {
         var kb = Keyboard.current;
-        if (kb == null) return;
+        if (kb == null || !Debug.isDebugBuild) return;   // keyboard camera (WASD, Q/E, R/F, +/-, Z/X, V, Esc): Editor and Development builds only, tablets use touch
         float dt = Time.unscaledDeltaTime;
 
         var move = Vector2.zero;

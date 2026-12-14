@@ -67,7 +67,7 @@ public class EcosystemSimulator : MonoBehaviour, IEcosystemReset
         foreach (var r in resources)
             r.currentAmount = Mathf.Min(r.startingAmount, r.maxAmount);
         TickCount = 0;
-        EcosystemReset?.Invoke();
+        TimedEvents.Invoke(EcosystemReset, "EcosystemSimulator.EcosystemReset");   // Holiday: names a slow listener (Free Start delay)
         // [AI-GENERATED END]
     }
 
@@ -116,7 +116,7 @@ public class EcosystemSimulator : MonoBehaviour, IEcosystemReset
         if (!ValidateConfiguration()) return;
         Step();
         TickCount++;
-        Ticked?.Invoke();
+        TimedEvents.Invoke(Ticked, "EcosystemSimulator.Ticked");   // Holiday (frame spikes): names a slow listener
     }
 
     void Step()

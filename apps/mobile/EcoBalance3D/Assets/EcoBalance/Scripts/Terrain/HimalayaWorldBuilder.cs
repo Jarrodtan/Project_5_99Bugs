@@ -170,8 +170,12 @@ public class HimalayaWorldBuilder : MonoBehaviour
             else if (config.landCover != null) Debug.Log("[Himalaya] Location came from another script, but the land-cover image only covers the configured box. Using elevation and slope rules instead.");
             else Debug.Log("[Himalaya] No land-cover image set; using elevation and slope rules only.");
 
+            // Holiday (frame spikes): each load step gets its own frame, so the loading card keeps moving
+            // (they all ran in one 0.3-0.9 s frame before).
+            yield return null;
             if (splatPainter != null) splatPainter.Paint(terrainBuilder, landCover);
             tPaint = sw.ElapsedMilliseconds;
+            yield return null;
             Progress = 0.55f;
             // [AI-GENERATED] Claude Code (Claude Opus 5.5): maxTrees 0 in the config = no trees at all (not wanted for M2)
 
@@ -180,10 +184,12 @@ public class HimalayaWorldBuilder : MonoBehaviour
             {
                 resourcePlacer.Clear();
                 resourcePlacer.PlaceRiver(terrainBuilder);   // [AI-GENERATED] Claude Code (Claude Opus 5.5): before the bake, so it blocks walking
+                yield return null;
                 if (PlaceGrassPatches)
                     resourcePlacer.PlaceGrass(terrainBuilder, landCover);
             }
             tGrass = sw.ElapsedMilliseconds;
+            yield return null;
             // Trees after the river exists, so none are placed on the water.
             if (PlaceTrees && treePlacer != null && config.maxTrees > 0) treePlacer.Place(terrainBuilder, landCover, treeCap);
 
@@ -193,7 +199,9 @@ public class HimalayaWorldBuilder : MonoBehaviour
             Progress = 0.8f;
             yield return null;                       // let the TerrainCollider pick up the new heights
             yield return null;
-            var vertCount = BakeWalkSurface();
+            // Holiday (frame spikes): baked in the background; the loading card keeps animating meanwhile.
+            int vertCount = 0;
+            yield return BakeWalkSurface(v => vertCount = v);
             if (vertCount == 0)
             {
                 yield return null;
@@ -218,7 +226,7 @@ public class HimalayaWorldBuilder : MonoBehaviour
                     if (editor == null) editor = gameObject.AddComponent<TerrainEditTool>();
                     editor.Init(terrainBuilder, resourcePlacer, navSurface, splatPainter);
                 }
-                Built?.Invoke();
+                TimedEvents.Invoke(Built, "HimalayaWorldBuilder.Built");   // Holiday (frame spikes): names a slow listener
             }
 
             // [AI-GENERATED BEGIN] Claude Code (Claude Opus 5.5, claude-opus-5-5) - reviewed by Tan Wei Leong
@@ -240,14 +248,15 @@ public class HimalayaWorldBuilder : MonoBehaviour
         }
     }
 
-    int BakeWalkSurface()
+    IEnumerator BakeWalkSurface(Action<int> done)
     {
         if (navSurface == null && terrainBuilder != null)
             navSurface = terrainBuilder.NavSurface;
         if (navSurface == null)
         {
             Debug.LogError("[Himalaya] No NavMeshSurface — animals cannot path.", this);
-            return 0;
+            done(0);
+            yield break;
         }
 
         var terrain = terrainBuilder != null ? terrainBuilder.Terrain : navSurface.GetComponent<Terrain>();
@@ -271,7 +280,7 @@ public class HimalayaWorldBuilder : MonoBehaviour
             navSurface.AddData();
             int loadedVerts = CountNavVerts();
             Debug.Log($"[Himalaya] NavMesh loaded pre-baked ({key}), {loadedVerts} verts.");
-            if (loadedVerts > 0) return loadedVerts;
+            if (loadedVerts > 0) { done(loadedVerts); yield break; }
             navSurface.RemoveData();
         }
         else Debug.Log(prebaked != null && prebaked.Find(key) != null
@@ -279,7 +288,12 @@ public class HimalayaWorldBuilder : MonoBehaviour
             : $"[Himalaya] No pre-baked NavMesh for {key}; baking now.");
         // [AI-GENERATED END]
 
-        var verts = BakeFromTerrain(navSurface, terrain);
+        int verts = 0;
+        if (terrain != null && terrain.terrainData != null)
+        {
+            yield return BakeFromTerrain(navSurface);
+            verts = CountNavVerts();
+        }
         if (verts == 0)
         {
             navSurface.collectObjects = CollectObjects.All;
@@ -287,14 +301,14 @@ public class HimalayaWorldBuilder : MonoBehaviour
             navSurface.layerMask = ~(1 << 2);   // skip "Ignore Raycast" (decor trees)
             navSurface.defaultArea = 0;
             Coarse(navSurface);
-            navSurface.BuildNavMesh();
+            yield return NavBakeAsync.Bake(navSurface, true);
             verts = CountNavVerts();
         }
 
 #if UNITY_EDITOR
         if (verts > 0) PrebakedNavMesh.SaveInEditor(key, navSurface.navMeshData);
 #endif
-        return verts;
+        done(verts);
     }
 
     // [AI-GENERATED BEGIN] Claude Code (Claude Opus 5.5) - reviewed by Tan Wei Leong
@@ -343,11 +357,8 @@ public class HimalayaWorldBuilder : MonoBehaviour
         surface.tileSize = 128;
     }
 
-    static int BakeFromTerrain(NavMeshSurface surface, Terrain terrain)
+    static IEnumerator BakeFromTerrain(NavMeshSurface surface)
     {
-        if (surface == null || terrain == null || terrain.terrainData == null)
-            return 0;
-
         // Collect all applicable scene geometry and NavMesh modifiers,
         // including the river's NavMeshModifierVolume components.
         surface.collectObjects = CollectObjects.All;
@@ -356,12 +367,8 @@ public class HimalayaWorldBuilder : MonoBehaviour
         surface.defaultArea = 0;
         Coarse(surface);
 
-        Physics.SyncTransforms();
-
-        // Build the NavMesh using the NavMeshSurface collection system.
-        surface.BuildNavMesh();
-
-        return CountNavVerts();
+        // Holiday (frame spikes): BuildNavMesh() froze the main thread for 0.5-2 s; this bakes on worker threads.
+        yield return NavBakeAsync.Bake(surface, true);
     }
 
 

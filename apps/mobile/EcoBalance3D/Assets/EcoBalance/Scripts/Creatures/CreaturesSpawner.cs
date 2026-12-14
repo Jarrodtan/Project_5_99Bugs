@@ -110,7 +110,7 @@ public class CreatureSpawner : MonoBehaviour {
     // [AI-GENERATED END]
 
     void OnEnable() { if (world != null) world.Built += RefreshVisuals; }
-    void OnDisable() { if (world != null) world.Built -= RefreshVisuals; }
+    void OnDisable() { if (world != null) world.Built -= RefreshVisuals; resumeSpawning = null; }   // coroutines stop on disable
 
     bool TryGetSpawnPoint(out Vector3 point)
     {
@@ -217,6 +217,16 @@ public class CreatureSpawner : MonoBehaviour {
     }
     // [AI-GENERATED END]
 
+    const float SpawnBudgetMs = 4f;   // spawning time per frame (a 60 fps frame is 16.7 ms)
+    Coroutine resumeSpawning;
+
+    System.Collections.IEnumerator ResumeSpawningNextFrame()
+    {
+        yield return null;
+        resumeSpawning = null;
+        RefreshVisuals();
+    }
+
     public void RefreshVisuals() {
         if (!simulator.populations.ContainsKey(species)) return;
         if (species.visualPrefab == null) return;
@@ -239,8 +249,17 @@ public class CreatureSpawner : MonoBehaviour {
         // [AI-GENERATED END]
 
         SizeGroupsFor(targetCount);
+        // Holiday (frame spikes): Free mode created up to 100 animals in ONE frame (each: Instantiate, a mesh copy
+        // for the body deformer, up to 400 NavMesh probes), a 0.5-2 s freeze right after Start. Now at most
+        // SpawnBudgetMs of spawning per frame; the rest carry on next frame. Removals below still happen at once.
+        var budget = System.Diagnostics.Stopwatch.StartNew();
         while (spawned.Count < targetCount)
         {
+            if (budget.Elapsed.TotalMilliseconds > SpawnBudgetMs)
+            {
+                if (resumeSpawning == null) resumeSpawning = StartCoroutine(ResumeSpawningNextFrame());
+                break;
+            }
             // [AI-GENERATED BEGIN] Claude Code (Claude Opus 5.5, claude-opus-5-5) - reviewed by Tan Wei Leong
             // A birth: the new model appears as a baby right beside its mother.
             var mother = TakePendingMother(species);

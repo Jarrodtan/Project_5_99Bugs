@@ -145,9 +145,25 @@ public static class EndingCelebration
         rt.SetParent(target, false);
         rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
         if (behind) rt.SetAsFirstSibling();
-        var g = rt.gameObject.AddComponent<EndingLandscapeGraphic>();
+        // Real art first: Resources/UI/Endings/END01.png ... END05.png (Design drops them in, no code).
+        // No picture yet: the code-drawn placeholder landscape.
+        var art = EndingArt(ending);
+        Graphic g;
+        if (art != null)
+        {
+            var img = rt.gameObject.AddComponent<Image>();
+            img.sprite = art;
+            img.preserveAspect = true;
+            if (!unlocked) img.color = new Color(0.12f, 0.12f, 0.16f, 1f);   // locked: dark silhouette
+            g = img;
+        }
+        else
+        {
+            var land = rt.gameObject.AddComponent<EndingLandscapeGraphic>();
+            land.Set(ending, unlocked);
+            g = land;
+        }
         g.raycastTarget = false;
-        g.Set(ending, unlocked);
         if (!unlocked)
         {
             var q = Text(rt, "?", 90f, new Color(1f, 1f, 1f, 0.85f), FontStyles.Bold);
@@ -158,6 +174,21 @@ public static class EndingCelebration
             // On the ending screen the picture sits behind the stat cards, softened so the numbers stay readable.
             g.color = new Color(1f, 1f, 1f, 0.55f);
         }
+    }
+
+    /// <summary>Folder for the ending pictures, under Resources. File names = the design doc ids (END01 ... END05).</summary>
+    public const string EndingArtFolder = "UI/Endings/";
+
+    /// <summary>The ending's picture from Resources/UI/Endings/&lt;id&gt; (also when the PNG wasn't imported as a Sprite).</summary>
+    public static Sprite EndingArt(int ending)
+    {
+        var all = GuidedEndings.All;
+        if (all == null || ending < 0 || ending >= all.Length) return null;
+        string path = EndingArtFolder + all[ending].id;
+        var sp = Resources.Load<Sprite>(path);
+        if (sp != null) return sp;
+        var tex = Resources.Load<Texture2D>(path);
+        return tex != null ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f) : null;
     }
 
     // The mock-up's picture box inside a card: an Image with no text and no button under it.
@@ -303,7 +334,8 @@ public static class EndingCelebration
         var c = layer.gameObject.AddComponent<Canvas>();   // above everything on that screen, never catching taps
         c.overrideSorting = true;
         c.sortingOrder = 200;
-        layer.gameObject.AddComponent<ConfettiLayer>().Begin(snow ? 60 : count, snow, Party);
+        var st = UiStyle.Current;   // amounts, colours, sizes: Resources/UI/UiStyle (Confetti)
+        layer.gameObject.AddComponent<ConfettiLayer>().Begin(snow ? st.snowCount : Mathf.RoundToInt(count * st.confettiAmount), snow, st.confettiColors != null && st.confettiColors.Length > 0 ? st.confettiColors : Party);
     }
 
     // ---------- Helpers ----------
@@ -355,26 +387,27 @@ public class ConfettiLayer : MaskableGraphic
     {
         snow = isSnow;
         raycastTarget = false;
-        life = snow ? 7f : 4.5f;
+        var st = UiStyle.Current;
+        life = snow ? st.snowSeconds : st.confettiSeconds;
         var r = rectTransform.rect;
         for (int i = 0; i < count; i++)
         {
             var p = new Piece
             {
-                size = snow ? Random.Range(12f, 24f) : Random.Range(14f, 26f),
+                size = snow ? Random.Range(st.snowSize.x, st.snowSize.y) : Random.Range(st.confettiSize.x, st.confettiSize.y),
                 rot = Random.Range(0f, 360f),
                 spin = Random.Range(-360f, 360f),
                 wobble = Random.Range(0f, 10f),
-                color = snow ? Color.Lerp(new Color(0.55f, 0.74f, 0.93f), new Color(0.8f, 0.9f, 1f), Random.value) * new Color(1f, 1f, 1f, Random.Range(0.75f, 0.95f)) /* soft blue: shows on the cream screens */ : palette[i % palette.Length],
+                color = snow ? Color.Lerp(st.snowColorA, st.snowColorB, Random.value) /* soft blue: shows on the cream screens */ : palette[i % palette.Length],
             };
-            if (snow) { p.pos = new Vector2(Random.Range(r.xMin, r.xMax), r.yMax + Random.Range(0f, r.height)); p.vel = new Vector2(0f, -Random.Range(60f, 120f)); }
+            if (snow) { p.pos = new Vector2(Random.Range(r.xMin, r.xMax), r.yMax + Random.Range(0f, r.height)); p.vel = new Vector2(0f, -Random.Range(st.snowFallSpeed.x, st.snowFallSpeed.y)); }
             else
             {
                 // Two cannons from the bottom corners, aimed up and in.
                 bool left = i % 2 == 0;
                 p.pos = new Vector2(left ? r.xMin + 60f : r.xMax - 60f, r.yMin + 40f);
                 float ang = Random.Range(55f, 80f) * Mathf.Deg2Rad;
-                float speed = Random.Range(900f, 1500f);
+                float speed = Random.Range(st.confettiSpeed.x, st.confettiSpeed.y);
                 p.vel = new Vector2(Mathf.Cos(ang) * speed * (left ? 1f : -1f), Mathf.Sin(ang) * speed);
             }
             pieces.Add(p);

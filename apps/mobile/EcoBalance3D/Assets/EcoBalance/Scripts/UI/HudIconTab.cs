@@ -34,13 +34,18 @@ public class HudIconTab : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(2560f, 1600f);   // as the camera buttons
         scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         var go = UiPrefab.LoadOrBuild(PrefabPath, canvasGo.transform, Build);
         go.name = name;
         var style = UiStyle.Current;
         var rt = (RectTransform)go.transform;
-        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = position;
+        // Pinned to the left (or right) screen edge like the camera buttons, so wide phones keep it at the edge.
+        // UiStyle positions are measured from the centre of the 2560-wide layout: +1280 turns them into "from the left edge".
+        bool left = position.x < 0f;
+        rt.anchorMin = rt.anchorMax = new Vector2(left ? 0f : 1f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = position + new Vector2(left ? 1280f : -1280f, 0f);
         rt.sizeDelta = style.tabButtonSize;
         var icon = UiPrefab.Part<Image>(go, "Icon");
         if (icon != null)

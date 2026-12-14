@@ -123,9 +123,19 @@ public class ProcAnimator : MonoBehaviour
         headYaw.Reset();
     }
 
+    /// <summary>Holiday (tablet performance): set while the animal is off screen; the pose is not updated (nobody sees
+    /// it), only the last position, so nothing jumps when it comes back into view.</summary>
+    [System.NonSerialized] public bool Culled;
+
     void LateUpdate()
     {
         float dt = Time.deltaTime;
+        if (Culled)
+        {
+            lastPosition = transform.position;
+            lastYaw = transform.eulerAngles.y;
+            return;
+        }
         if (dt <= 0f || pivot == null) return;
 
         Vector3 moved = transform.position - lastPosition;

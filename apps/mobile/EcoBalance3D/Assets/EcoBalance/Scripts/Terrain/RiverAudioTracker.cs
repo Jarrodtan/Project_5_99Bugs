@@ -31,6 +31,9 @@ public class RiverAudioTracker : MonoBehaviour
     Vector3 target;
     bool hasTarget;
     float nextDebugTime;
+    float lastVolume = -1f, nextVolumeCheck;
+    static readonly Unity.Profiling.ProfilerMarker VolumeMarker = new Unity.Profiling.ProfilerMarker("River.Volume");
+    static readonly Unity.Profiling.ProfilerMarker MoveMarker = new Unity.Profiling.ProfilerMarker("River.Move");
 
     void Awake()
     {
@@ -85,7 +88,7 @@ public class RiverAudioTracker : MonoBehaviour
             // Water that appears later (lakes, side streams, online river data) joins in.
             if (Time.unscaledTime >= refindAt) { refindAt = Time.unscaledTime + 10f; FindWater(); }
             // The camera hands its AudioListener to an "ears" point on the ground: always use the enabled one.
-            foreach (var l in FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+            foreach (var l in FindObjectsByType<AudioListener>())
                 if (l.isActiveAndEnabled) { listener = l.transform; break; }
             UpdateTarget();
             yield return new WaitForSeconds(0.2f);
@@ -94,9 +97,24 @@ public class RiverAudioTracker : MonoBehaviour
 
     void Update()
     {
-        if (source != null) source.volume = volume * AudioPrefs.Sounds;   // Sounds slider
-        if (hasTarget)
-            transform.position = Vector3.MoveTowards(transform.position, target, followSpeed * Time.deltaTime);
+        // Holiday (frame spikes): setting AudioSource.volume every frame made Unity load the 6 MB river clip on the
+        // main thread (SoundManager.LoadFMODSound, 300-470 ms freezes). Only touch it when the Sounds slider changed.
+        // Still froze after that, so each step has its own Profiler marker: the next CULPRIT line names the slow one.
+        using (VolumeMarker.Auto())
+        {
+            if (Time.unscaledTime >= nextVolumeCheck)
+            {
+                nextVolumeCheck = Time.unscaledTime + 0.5f;
+                // Holiday (Free start): silent while the map loads and on the setup menu; only music plays there.
+                float v = AudioPrefs.WorldSoundsMuted ? 0f : volume * AudioPrefs.Sounds;
+                if (source != null && !Mathf.Approximately(v, lastVolume)) { source.volume = v; lastVolume = v; }
+            }
+        }
+        using (MoveMarker.Auto())
+        {
+            if (hasTarget && (transform.position - target).sqrMagnitude > 0.01f)
+                transform.position = Vector3.MoveTowards(transform.position, target, followSpeed * Time.deltaTime);
+        }
     }
 
     void FindWater()
@@ -109,16 +127,15 @@ public class RiverAudioTracker : MonoBehaviour
         // so there are no silent gaps along a long river.
         AddLine(HimalayaRiver.Path);
         foreach (var t in HimalayaRiver.Tributaries) AddLine(t);
-        foreach (Transform t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+        // Holiday (frame spikes): ran every 10 s and listed every Transform in the scene TWICE (thousands of grass
+        // tufts and rocks). One pass now.
+        foreach (Transform t in FindObjectsByType<Transform>())
         {
             string n = t.name;
-            if (!(n.StartsWith("Lake") || n.StartsWith("Stream") || n.StartsWith("Glacier stream"))) continue;
-            foreach (var r in t.GetComponentsInChildren<Renderer>()) fallbackRenderers.Add(r);
-        }
+            if (n.StartsWith("Lake") || n.StartsWith("Stream") || n.StartsWith("Glacier stream"))
+                foreach (var r in t.GetComponentsInChildren<Renderer>()) fallbackRenderers.Add(r);
 
-        foreach (Transform t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
-        {
-            if (!t.name.Contains(waterNameContains)) continue;
+            if (!n.Contains(waterNameContains)) continue;
 
             MeshFilter mf = t.GetComponent<MeshFilter>();
             Mesh m = mf != null ? mf.sharedMesh : null;

@@ -86,7 +86,7 @@ public class ClockService : MonoBehaviour, IClockProvider
         {
             _day++;
             _timeOfDay = Mathf.Clamp01(config.startTimeOfDay);
-            OnDayChanged?.Invoke(_day);
+            TimedEvents.Invoke(OnDayChanged, _day, "Clock.OnDayChanged");
             Debug.Log($"[Clock] Test skip: now Day {_day}.");
         }
 #endif
@@ -104,7 +104,7 @@ public class ClockService : MonoBehaviour, IClockProvider
         {
             _timeOfDay -= 1f;
             _day++;
-            OnDayChanged?.Invoke(_day);
+            TimedEvents.Invoke(OnDayChanged, _day, "Clock.OnDayChanged");
         }
     }
 
@@ -121,7 +121,7 @@ public class ClockService : MonoBehaviour, IClockProvider
     {
         _day = Mathf.Max(1, day);
         _timeOfDay = Mathf.Clamp01(timeOfDay01);
-        OnDayChanged?.Invoke(_day);
+        TimedEvents.Invoke(OnDayChanged, _day, "Clock.OnDayChanged");
     }
 
     void ApplyStartState()

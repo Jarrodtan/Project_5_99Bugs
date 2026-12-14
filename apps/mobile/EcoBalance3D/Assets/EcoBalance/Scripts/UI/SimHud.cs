@@ -46,11 +46,11 @@ public class SimHud : MonoBehaviour
             if (root.GetComponent<EventSystem>() != null)
             {
                 bool another = false;
-                foreach (var es in FindObjectsByType<EventSystem>(FindObjectsSortMode.None)) if (es.gameObject != root) another = true;
+                foreach (var es in FindObjectsByType<EventSystem>()) if (es.gameObject != root) another = true;
                 if (another) root.SetActive(false);
                 continue;
             }
-            if (root.GetComponent<Canvas>() != null) canvas = root;
+            if (canvas == null && root.GetComponent<Canvas>() != null && !root.name.StartsWith("[")) canvas = root;   // the scene's own canvas, not a code-made one
         }
         if (canvas != null) canvas.AddComponent<SimHud>();
         else ScreenFlow.AddLeaveButton();   // no HUD found: at least keep a way back
@@ -108,7 +108,25 @@ public class SimHud : MonoBehaviour
         b.onClick.AddListener(action);
     }
 
-    void Awake() { started = false; hudLoadedAt = Time.unscaledTime; }
+    void Awake() { started = false; hudLoadedAt = Time.unscaledTime; ShowWholeHud(false); }
+
+    // [AI-GENERATED BEGIN] Claude Code (Claude Opus 5.5, claude-opus-5-5) - to be reviewed by Tan Wei Leong
+    // Holiday (Free start): the HUD's Back / Settings showed on their own over the map before the rest of the HUD.
+    // The whole HUD now stays invisible until its first Update has worked out "started"; in Free it also stays
+    // invisible before Start (the setup screen has its own Back / Settings), so every HUD piece appears together.
+    CanvasGroup wholeHud;
+    void ShowWholeHud(bool show)
+    {
+        if (wholeHud == null)
+        {
+            var c = GetComponentInParent<Canvas>();
+            var root = c != null ? c.rootCanvas.gameObject : gameObject;
+            if (!root.TryGetComponent(out wholeHud)) wholeHud = root.AddComponent<CanvasGroup>();
+        }
+        wholeHud.alpha = show ? 1f : 0f;
+        wholeHud.blocksRaycasts = show;
+    }
+    // [AI-GENERATED END]
 
     void Start()
     {
@@ -118,8 +136,8 @@ public class SimHud : MonoBehaviour
             if (!byName.TryGetValue(key, out var l)) byName[key] = l = new List<Transform>();
             l.Add(t);
         }
-        speed = FindFirstObjectByType<SimulationSpeedController>();
-        clock = FindFirstObjectByType<ClockService>();
+        speed = FindAnyObjectByType<SimulationSpeedController>();
+        clock = FindAnyObjectByType<ClockService>();
         Active = true;
         SeeThrough();
 
@@ -158,6 +176,7 @@ public class SimHud : MonoBehaviour
         }
 
         ScreenFlow.AddLeaveButton(ownButton: false);   // the confirm box, opened by BackBtn
+        { var c = GetComponentInParent<Canvas>(); hudCanvas = c != null ? c.rootCanvas.transform : transform; }
         HideOldHud(true);
         SetText("EcosystemTxt", StoryText.Get("SimHud.himalayan_highlands", "Himalayan Highlands"));
         foreach (var n in new[] { "EcosystemTxt", "EcosystemTxt (1)" })   // [AI-GENERATED] Claude Code (Claude Opus 5.5): "Free Exploration" wrapped onto two lines
@@ -205,54 +224,20 @@ public class SimHud : MonoBehaviour
         }
     }
 
-    /// <summary>Finds WeatherManager's live weather line: before the HUD it stays invisible; withHud puts it in the
-    /// cream weather tab (CollapsibleWeather). Returns true once that is done.</summary>
+    /// <summary>Puts the live weather pill (prefab Resources/UI/WeatherPill, editable in Unity) on the HUD once the
+    /// simulation is loaded. Returns true once it is there. Text comes from WeatherManager.LiveText.</summary>
     public static bool HideOldHud(bool withHud)
     {
-        var sim = SceneManager.GetSceneByName(ScreenFlow.Simulation);
-        if (!sim.IsValid()) return false;
-        bool moved = false;
-        var roots = new List<GameObject>();
-        for (int si = 0; si < SceneManager.sceneCount; si++) { var sc = SceneManager.GetSceneAt(si); if (sc.isLoaded) roots.AddRange(sc.GetRootGameObjects()); }   // holiday: every scene (StatsTabs builds its own canvas)
-        foreach (var root in roots)
-            foreach (var t in root.GetComponentsInChildren<Transform>(true))
-            {
-                if (withHud && t.name != "Weather Shown" && t.TryGetComponent(out TMP_Text txt) && txt.text != null && (txt.text.StartsWith("Live Everest") || txt.text.Contains("Temp:")) && t is RectTransform rt && !movedWeather.Contains(rt))
-                {
-                    movedWeather.Add(rt);
-                    // Top-left, under the "Himalayan Highlands" title box: the bottom-left is the control bar.
-                    rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
-                    var style = UiStyle.Current;   // holiday: position / size / colour editable in Resources/UI/UiStyle
-                    rt.anchoredPosition = style.weatherPosition;   // default clear of the title box and the Back button
-                    txt.alignment = TextAlignmentOptions.TopLeft;
-
-                    // White text was lost on the snowy peaks: the same dark pill as the day panel behind it.
-                    var bg = new GameObject("Weather Bg", typeof(RectTransform), typeof(Image));
-                    bg.transform.SetParent(rt.parent, false);
-                    bg.transform.SetSiblingIndex(rt.GetSiblingIndex());   // drawn just before (under) the text
-                    var brt = (RectTransform)bg.transform;
-                    brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(0f, 1f);
-                    Vector2 size = txt.GetPreferredValues(txt.text);
-                    brt.anchoredPosition = rt.anchoredPosition + new Vector2(-30f, 14f);
-                    brt.sizeDelta = size + style.weatherPadding;
-                    var img = bg.GetComponent<Image>();
-                    img.color = new Color(0.08f, 0.1f, 0.14f, 0.75f);
-                    img.raycastTarget = false;
-                    // M3: same cream panel + dark ink as Shu Min's title box, so the HUD reads as one set.
-                    var cream = ScreenFlow.ShuminSprite("SpeedBtn", "FieldJournalBtn");
-                    if (cream != null) { img.sprite = cream; img.type = Image.Type.Sliced; img.color = Color.white; }
-                    else img.color = new Color(0.98f, 0.94f, 0.84f, 0.95f);
-                    txt.color = style.weatherText;
-                    var font = ScreenFlow.ShuminFont("Playpen");
-                    if (font != null) txt.font = font;
-                    txt.fontSize *= style.weatherTextScale;   // smaller than the title box, it is secondary info
-                    bg.AddComponent<CollapsibleWeather>().Setup(txt);   // holiday: small pill, tap to open (keeps it sized to the text)
-                }
-                if (withHud && t is RectTransform r2 && movedWeather.Contains(r2)) moved = true;
-            }
-        return moved;
+        if (!withHud) return false;
+        if (weatherPill != null) return true;
+        if (!SceneManager.GetSceneByName(ScreenFlow.Simulation).IsValid() || hudCanvas == null) return false;
+        weatherPill = UiPrefab.LoadOrBuild(CollapsibleWeather.PrefabPath, hudCanvas, CollapsibleWeather.Build);
+        weatherPill.name = "WeatherPill";
+        weatherPill.AddComponent<CollapsibleWeather>().Setup();
+        return true;
     }
-    static readonly HashSet<RectTransform> movedWeather = new HashSet<RectTransform>();
+    static GameObject weatherPill;
+    static Transform hudCanvas;
 
     /// <summary>Holiday: moves a top-left panel (the daily mission tracker) to just under the weather box, so it
     /// moves down when the weather opens and back up when it closes. Works across canvases (screen space).</summary>
@@ -278,13 +263,7 @@ public class SimHud : MonoBehaviour
     // [AI-GENERATED] Claude Code (Claude Opus 5.5): hide the live weather line (and its dark box) while the Guided intro card is up.
     public static void SetWeatherVisible(bool on)
     {
-        foreach (var rt in movedWeather)
-        {
-            if (rt == null) continue;
-            rt.gameObject.SetActive(on);
-            var bg = rt.parent != null ? rt.parent.Find("Weather Bg") : null;
-            if (bg != null) bg.gameObject.SetActive(on);
-        }
+        if (weatherPill != null) weatherPill.SetActive(on);
     }
 
     // ---------- Controls ----------
@@ -383,9 +362,9 @@ public class SimHud : MonoBehaviour
         if (started) return;
         float waited = Time.unscaledTime - hudLoadedAt;
         if (ScreenFlow.GuidedMode)
-            started = FindFirstObjectByType<GuidedChallenge>() != null ? !GuidedChallenge.IntroPending : waited > 3f;
+            started = FindAnyObjectByType<GuidedChallenge>() != null ? !GuidedChallenge.IntroPending : waited > 3f;
         else
-            started = FindFirstObjectByType<ConfigurationScreen>() != null ? !ConfigurationScreen.Open : waited > 3f;
+            started = FindAnyObjectByType<ConfigurationScreen>() != null ? !ConfigurationScreen.Open : waited > 3f;
     }
     public static bool HudHidden => BeforeStart || ScreenFlow.LeaveOpen || ScreenFlow.JournalOpen;   // holiday: round tabs no longer show over the Field Journal
     void HideBeforeStart()
@@ -416,6 +395,7 @@ public class SimHud : MonoBehaviour
     void Update()
     {
         CheckStarted();
+        ShowWholeHud(ScreenFlow.GuidedMode || !BeforeStart);   // holiday: Free HUD appears all at once after Start
         HideBeforeStart();
         LockControlsDuringIntro();
         // Holiday: the Pause button stops sounds too (animal calls, river, wind), same as before Start; music and
@@ -423,9 +403,8 @@ public class SimHud : MonoBehaviour
         AudioManager.MenuPause(Frozen || (speed != null && !speed.IsRunning), ScreenFlow.LeaveOpen);
         ScreenFlow.PauseScreenTick();
         if (expanded != null && expanded.activeSelf && Time.unscaledTime > expandedCloseAt) ShowExpanded(false);
-        // The old grey card stays hidden; its selection drives Shumin's inspection panel.
+        // The tapped animal (AnimalInfoUI only remembers it) drives Shumin's inspection panel.
         var info = AnimalInfoUI.Instance;
-        if (info != null && info.panel != null && info.panel.activeSelf) info.panel.SetActive(false);
         var selected = info != null ? info.SelectedAnimal : null;
         if (selected != null && selected.IsCaught) selected = null;
         ExpectingMark.Follow(selected);   // holiday step 9: small icon above a pregnant animal while she is picked
@@ -441,7 +420,7 @@ public class SimHud : MonoBehaviour
         UpdatePlayLabel();
         UpdateSpeedLabel();
         // The live weather line gets its text a moment after loading: keep looking until it is moved clear of the controls.
-        if (!weatherMoved) weatherMoved = HideOldHud(true);   // once: after that nothing walks the scenes any more
+        if (!weatherMoved) weatherMoved = HideOldHud(true);   // once the simulation scene is loaded
         RefreshOverview();
         if (shown != null) RefreshInspection(shown);
     }
@@ -462,7 +441,7 @@ public class SimHud : MonoBehaviour
         // models didn't match the numbers chosen on the setup screen. Free shows the simulator's real populations.
         if (!ScreenFlow.GuidedMode)
         {
-            var simulator = FindFirstObjectByType<EcosystemSimulator>();
+            var simulator = FindAnyObjectByType<EcosystemSimulator>();
             if (simulator != null && simulator.populations.Count > 0)
             {
                 sheep = leopards = 0;
@@ -757,52 +736,62 @@ public class FitBehindText : MonoBehaviour
 
 
 // [AI-GENERATED] Claude Code (Claude Opus 5.5): holiday, less clutter on the left. The live weather box is a small
-// pill ("Everest -43°C" + the Ecosystem Overview arrow); tap it to open the full two lines, it closes itself after
-// a few seconds. Things under it (the daily mission tracker) follow its bottom edge via SimHud.PlaceUnderWeather.
-// WeatherManager keeps writing the full text into the original line, which stays hidden; we show a copy.
+// pill behind a round Weather tab. Things under it (the daily mission tracker) follow its bottom edge via
+// SimHud.PlaceUnderWeather. Look: prefab Resources/UI/WeatherPill. Text: WeatherManager.LiveText.
 public class CollapsibleWeather : MonoBehaviour
 {
-    TMP_Text source, shown;
-    RectTransform arrow;
+    /// <summary>Prefab for the weather pill: Resources/UI/WeatherPill. Keep the child named "Text".</summary>
+    public const string PrefabPath = "UI/WeatherPill";
+    TMP_Text shown;
     HudIconTab tab;
     string last;
     public static CollapsibleWeather Current { get; private set; }
 
-    public void Setup(TMP_Text text)
+    /// <summary>Default look (used by EcoBalance > Content > Regenerate UI Prefabs and when the prefab is missing):
+    /// Shumin's cream box, top-left under the title, dark ink text.</summary>
+    public static GameObject Build(Transform parent)
     {
-        source = text;
-        Current = this;
-        // Fix: keep the box's top-left where Shu Min put it and grow right/down, and put the text and arrow INSIDE
-        // the box so they always line up. The box goes last among its siblings so nothing on top steals the tap.
-        var rt = (RectTransform)transform;
-        var corners = new Vector3[4]; rt.GetWorldCorners(corners);
-        rt.pivot = new Vector2(0f, 1f);
-        rt.position = corners[1];
-        transform.SetAsLastSibling();
-        var copy = Instantiate(text.gameObject, transform, false);
-        copy.name = "Weather Shown";
-        foreach (var extra in copy.GetComponents<MonoBehaviour>()) if (!(extra is TMP_Text)) Destroy(extra);   // only the text, not WeatherManager
-        shown = copy.GetComponent<TMP_Text>();
-        shown.raycastTarget = false;
-        // Fix (weather box empty): the copy inherited the original's hidden state. WeatherManager switches the original
-        // text off (enabled = false) while the setup screen is open, and SimHud fades it (alpha 0) before Start.
-        shown.enabled = true;
-        shown.alpha = 1f;
-        var trt = shown.rectTransform;
-        var pad = UiStyle.Current.weatherPadding * 0.5f;
+        var style = UiStyle.Current;
+        var go = new GameObject("WeatherPill", typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        var rt = (RectTransform)go.transform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
+        rt.anchoredPosition = style.weatherPosition;
+        rt.sizeDelta = new Vector2(520f, 110f);
+        var img = go.GetComponent<Image>();
+        var cream = ScreenFlow.ShuminSprite("SpeedBtn", "FieldJournalBtn");
+        if (cream != null) { img.sprite = cream; img.type = Image.Type.Sliced; img.color = Color.white; }
+        else img.color = new Color(0.98f, 0.94f, 0.84f, 0.95f);
+
+        var t = new GameObject("Text", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+        t.transform.SetParent(go.transform, false);
+        var trt = t.rectTransform;
+        var pad = style.weatherPadding * 0.5f;
         trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one; trt.pivot = new Vector2(0f, 0.5f);
         trt.offsetMin = new Vector2(pad.x, pad.y); trt.offsetMax = new Vector2(-pad.x, -pad.y);
-        shown.alignment = TextAlignmentOptions.MidlineLeft;
-        source.alpha = 0f;   // WeatherManager still updates it; we read from it
-        source.raycastTarget = false;   // the hidden text sat on top of the box and ate the tap
+        t.alignment = TextAlignmentOptions.MidlineLeft;
+        t.color = style.weatherText;
+        t.fontSize = 40f * style.weatherTextScale;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        t.raycastTarget = false;
+        var font = ScreenFlow.ShuminFont("Playpen");
+        if (font != null) t.font = font;
+        t.text = StoryText.Get("Weather.loading", "Live Everest weather: loading...");
+        return go;
+    }
 
+    public void Setup()
+    {
+        Current = this;
+        shown = UiPrefab.Part<TMP_Text>(gameObject, "Text");
+        var rt = (RectTransform)transform;
         var img = GetComponent<Image>();
-        img.raycastTarget = true;
-        var btn = gameObject.AddComponent<Button>();
+        if (img != null) img.raycastTarget = true;
+        var btn = UiPrefab.GetOrAdd<Button>(gameObject);
         btn.transition = UnityEngine.UI.Selectable.Transition.None;
         btn.onClick.AddListener(Toggle);
 
-        // Holiday: folds into a round button on the left (same as Shu Min's camera buttons); opens to its right.
+        // Folds into a round button on the left (same as Shu Min's camera buttons); opens to its right.
         tab = HudIconTab.Create("WeatherTab", "Weather", UiStyle.Current.weatherTabPosition, rt);
     }
 
@@ -815,45 +804,18 @@ public class CollapsibleWeather : MonoBehaviour
         return tex != null ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f) : null;
     }
 
-    /// <summary>The Ecosystem Overview arrow (Icons Assets_9) just inside the right edge of a panel, pointing left.</summary>
-    public static RectTransform Chevron(Transform parent, Color color)
-    {
-        Sprite chevron = null;
-        foreach (var sp in Resources.FindObjectsOfTypeAll<Sprite>()) if (sp != null && sp.name == "Icons Assets_9") { chevron = sp; break; }
-        if (chevron == null) return null;
-        var go = new GameObject("Arrow", typeof(RectTransform), typeof(Image));
-        go.transform.SetParent(parent, false);
-        var rt = (RectTransform)go.transform;
-        rt.anchorMin = rt.anchorMax = new Vector2(1f, 0.5f);
-        rt.pivot = new Vector2(1f, 0.5f);
-        rt.anchoredPosition = new Vector2(-30f, 0f);   // inset like the Ecosystem Overview's arrow, not on the edge
-        rt.sizeDelta = new Vector2(26f, 26f);
-        rt.localRotation = Quaternion.Euler(0f, 0f, 90f);   // points left: "tap to fold back"
-        var img = go.GetComponent<Image>(); img.sprite = chevron; img.preserveAspect = true; img.raycastTarget = false; img.color = color;
-        return rt;
-    }
-
     void Toggle() { if (tab != null) tab.Close(); }   // tapping the open panel folds it back
-
-    static string Short(string full)
-    {
-        if (string.IsNullOrEmpty(full)) return "";
-        var m = System.Text.RegularExpressions.Regex.Match(full, @"-?\d+(\.\d+)?\s*°C");
-        return m.Success ? $"Everest {m.Value.Replace(" ", "")}" : full.Split('\n')[0];
-    }
 
     void LateUpdate()
     {
-        if (source == null || shown == null) { gameObject.SetActive(false); return; }
-        if (!shown.enabled) shown.enabled = true;   // never inherit the original's on/off again
-        string want = source.text;
+        if (shown == null) return;
+        string want = WeatherManager.LiveText;
         if (want == last) return;
         last = want;
         shown.text = want;
-        var rt = (RectTransform)transform;
-        rt.sizeDelta = shown.GetPreferredValues(want) + UiStyle.Current.weatherPadding + new Vector2(arrow != null ? 56f : 0f, 0f);
+        // The box grows with the text (two lines when open); padding is in UiStyle.
+        ((RectTransform)transform).sizeDelta = shown.GetPreferredValues(want) + UiStyle.Current.weatherPadding;
     }
-
 }
 
 
@@ -911,7 +873,7 @@ public class EcoClock : MonoBehaviour
 
     void Update()
     {
-        if (speed == null && Time.unscaledTime > nextLook) { nextLook = Time.unscaledTime + 1f; speed = FindFirstObjectByType<SimulationSpeedController>(); }
+        if (speed == null && Time.unscaledTime > nextLook) { nextLook = Time.unscaledTime + 1f; speed = FindAnyObjectByType<SimulationSpeedController>(); }
         bool running = (speed == null || speed.IsRunning) && !SimHud.Frozen;   // Pause button / Leave screen / cards pause the controller; holiday: river and grass also still before Start (Guided intro)
         if (running) t += Time.deltaTime;   // scaled time: also stops while timeScale is 0 (setup menu)
         if (t > 10000f) t -= 10000f;   // keep float precision (ripples repeat long before this)
