@@ -24,7 +24,7 @@ MonoBehaviour:
   weatherPosition: {x: 48, y: -215}
   weatherTextScale: 0.8
   weatherText: {r: 0.22, g: 0.16, b: 0.1, a: 1}
-  weatherPadding: {x: 60, y: 28}
+  weatherPadding: {x: 76, y: 28}
   terrainPanel: {r: 0.97, g: 0.94, b: 0.87, a: 0.97}
   terrainButton: {r: 0.9, g: 0.85, b: 0.74, a: 1}
   terrainActiveButton: {r: 0.2, g: 0.52, b: 0.38, a: 1}
